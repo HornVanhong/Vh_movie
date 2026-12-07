@@ -203,9 +203,9 @@ test("BUG-006: footer shows the official TMDB logo asset and non-endorsement not
   await expect(
     page.locator("footer").getByText("This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.")
   ).toBeVisible();
-  // The TMDB logo stays less prominent than the CineVault brand mark.
+  // The TMDB logo stays less prominent than the VH Movie brand mark.
   const logoBox = await logo.boundingBox();
-  const brandBox = await page.locator("header").getByRole("link", { name: /CineVault/ }).boundingBox();
+  const brandBox = await page.locator("header").getByRole("link", { name: /VH Movie/ }).boundingBox();
   expect(logoBox!.height).toBeLessThan(brandBox!.height);
 });
 

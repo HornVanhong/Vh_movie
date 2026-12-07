@@ -9,6 +9,7 @@ import { useAuth } from "@/context/auth-context";
 import { ApiClientError } from "@/lib/api-client";
 import { FieldError, fieldErrorProps, useFocusFirstInvalid } from "@/components/auth/FieldError";
 import { getSafeRedirectPath } from "@/lib/safe-redirect";
+import { APP_NAME } from "@/lib/brand";
 
 export function LoginClient() {
   const router = useRouter();
@@ -80,7 +81,7 @@ export function LoginClient() {
             <Film className="h-5 w-5" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
-            Sign in to CineVault
+            Sign in to {APP_NAME}
           </h1>
           <p className="text-sm text-zinc-400">
             Access your personal watchlist and movie reviews.

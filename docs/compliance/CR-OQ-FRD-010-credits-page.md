@@ -7,16 +7,16 @@
 
 ## 1. Why
 
-TMDB's developer FAQ says attribution "must be within your application's 'About' or 'Credits' type section". CineVault currently shows the notice and logo only in the global footer. The owner decided (D-2) to add a dedicated Credits page and a footer link to it.
+TMDB's developer FAQ says attribution "must be within your application's 'About' or 'Credits' type section". VH Movie currently shows the notice and logo only in the global footer. The owner decided (D-2) to add a dedicated Credits page and a footer link to it.
 
 ## 2. Proposed scope (minimal)
 
 | Item | Proposal |
 |------|----------|
-| Route | `/credits`. A static Next.js App Router page (`frontend/src/app/credits/page.tsx`): server component, no API calls, no auth. Page `<title>`: "Credits · CineVault". |
+| Route | `/credits`. A static Next.js App Router page (`frontend/src/app/credits/page.tsx`): server component, no API calls, no auth. Page `<title>`: "Credits · VH Movie". |
 | Heading | `<h1>Credits</h1>` |
 | TMDB section | `<h2>Movie data and images</h2>`, then: (1) the official TMDB "Alt short (blue)" SVG already in `frontend/public/attribution/`, unmodified, with alt text "TMDB (The Movie Database) logo"; (2) the attribution notice from the shared constant `TMDB_ATTRIBUTION_NOTICE` (D-1 wording); (3) a text link "Visit The Movie Database (TMDB)" to `https://www.themoviedb.org/` with `rel="noopener noreferrer"`. It opens in the same tab, so no new-window surprise. |
-| Logo prominence | On `/credits` the TMDB logo stays smaller than the CineVault brand mark in the header, as TMDB's FAQ and API Terms §3 require. A proposed size of 20px tall is suggested, against the 32px brand icon plus text. |
+| Logo prominence | On `/credits` the TMDB logo stays smaller than the VH Movie brand mark in the header, as TMDB's FAQ and API Terms §3 require. A proposed size of 20px tall is suggested, against the 32px brand icon plus text. |
 | Footer | Add a "Credits" link to the existing footer link group (Home · Discover · Search · **Credits**), on every page. The footer notice and logo stay as they are. |
 | Navbar | No change. |
 | Out of scope | Credits for other sources (for example YouTube trailers), legal/privacy pages, and backend changes. Any of these would need a separate CR. |
@@ -30,7 +30,7 @@ TMDB's developer FAQ says attribution "must be within your application's 'About'
 
 Proposed acceptance criteria:
 - **AC-1 Footer link.** **Given** any page, **when** a visitor activates the footer "Credits" link by mouse or keyboard, **then** `/credits` opens.
-- **AC-2 Content and layout.** **Given** `/credits`, **when** it renders at 375, 768 and 1280px, signed in or out, **then** it shows the official TMDB logo (unmodified, smaller than the CineVault mark), the exact notice text, and a working link to `https://www.themoviedb.org/`, with no horizontal overflow.
+- **AC-2 Content and layout.** **Given** `/credits`, **when** it renders at 375, 768 and 1280px, signed in or out, **then** it shows the official TMDB logo (unmodified, smaller than the VH Movie mark), the exact notice text, and a working link to `https://www.themoviedb.org/`, with no horizontal overflow.
 - **AC-3 Accessibility.** **Given** `/credits`, **when** it is read by assistive technology, **then** it has one `h1`, a labelled logo image, and a link with a descriptive name.
 
 Added after review (§7):
@@ -77,7 +77,7 @@ Sources: TMDB API Terms of Use (2023-10-20) §1.C and §3, developer FAQ, and th
 | "You must use the TMDB logo" | Terms §3; FAQ | Official "Alt short (blue)" SVG on `/credits` and in the footer | Meets |
 | Use "one of our approved logos" | FAQ | Asset downloaded from the logos page; hash matches TMDB's filename | Meets |
 | Logo "should not be modified in color, aspect ratio, flipped or rotated" | FAQ | Not stated before this review | **Gap → AC-4 / TC-056** |
-| Logo "less prominent than the logo or mark that primarily describes" the app | FAQ; Terms §3 | Logo about 20px tall vs the 32px CineVault mark plus wordmark in the header | Meets; tested by TC-056 |
+| Logo "less prominent than the logo or mark that primarily describes" the app | FAQ; Terms §3 | Logo about 20px tall vs the 32px VH Movie mark plus wordmark in the header | Meets; tested by TC-056 |
 | Logo use must not imply endorsement | FAQ; Terms §3 | Notice next to the logo; no partnership wording | **Gap made explicit → AC-5, AC-6 / TC-054** |
 | Do not use TMDB "in a manner that is confusing or misleading as to the source" | Terms §1.C | Page credits TMDB as the source of movie data and images | Meets |
 | Link to TMDB | Not required by TMDB (owner request) | `https://www.themoviedb.org/` text link | Meets the owner request; AC-9 |

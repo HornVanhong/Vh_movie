@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Film } from "lucide-react";
 import { TMDB_ATTRIBUTION_NOTICE } from "@/lib/attribution";
+import { APP_NAME } from "@/lib/brand";
 
 export function Footer() {
   return (
@@ -10,7 +11,7 @@ export function Footer() {
         <div className="space-y-2">
           <div className="flex items-center gap-2 font-semibold text-white">
             <Film className="h-4 w-4 text-red-500" aria-hidden="true" />
-            <span>CineVault</span>
+            <span>{APP_NAME}</span>
           </div>
           <p className="max-w-md text-xs text-zinc-400">
             {TMDB_ATTRIBUTION_NOTICE}
@@ -31,7 +32,7 @@ export function Footer() {
           </div>
           {/* Official TMDB "Alt short (blue)" logo, unmodified, from
               themoviedb.org/about/logos-attribution. Kept smaller than the
-              CineVault mark, as TMDB's logo guidelines require. */}
+              site's own brand mark, as TMDB's logo guidelines require. */}
           <Image
             src="/attribution/tmdb-logo-alt-short-blue.svg"
             alt="TMDB (The Movie Database) logo"

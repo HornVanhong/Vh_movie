@@ -22,12 +22,12 @@
 This was verified in a browser on 2026-12-07.
 - Components pass `https://image.tmdb.org/t/p/{size}/{path}` (from `getTmdbImageUrl`) to `next/image`.
 - Because `next.config.ts` allows `image.tmdb.org` in `images.remotePatterns` and no `unoptimized` or custom loader is set, the browser requests `/_next/image?url=https://image.tmdb.org/...`.
-- The Next server then downloads the original, re-encodes it to WebP, stores it in `.next/cache/images` (no size cap: `maximumDiskCacheSize` is undefined in Next 15.5.29) and serves it from CineVault's origin.
-- Side effect: anyone can use CineVault's `/_next/image` endpoint as a proxy for TMDB images.
+- The Next server then downloads the original, re-encodes it to WebP, stores it in `.next/cache/images` (no size cap: `maximumDiskCacheSize` is undefined in Next 15.5.29) and serves it from VH Movie's origin.
+- Side effect: anyone can use VH Movie's `/_next/image` endpoint as a proxy for TMDB images.
 
 ### Target behaviour
 
-The browser loads TMDB's own pre-sized files (`w185`, `w342`, `w500`, `w780`, `w1280`, `original`) directly from `image.tmdb.org`. CineVault never downloads, converts, stores or serves TMDB images. `/_next/image` refuses TMDB URLs.
+The browser loads TMDB's own pre-sized files (`w185`, `w342`, `w500`, `w780`, `w1280`, `original`) directly from `image.tmdb.org`. VH Movie never downloads, converts, stores or serves TMDB images. `/_next/image` refuses TMDB URLs.
 
 ### Changes (on approval)
 
@@ -40,7 +40,7 @@ The browser loads TMDB's own pre-sized files (`w185`, `w342`, `w500`, `w780`, `w
 | `frontend/src/components/watchlist/WatchlistClient.tsx` | Poster (w342) → `<TmdbImage>` |
 | `frontend/next.config.ts` | **Remove** the `image.tmdb.org` entry from `images.remotePatterns`, so `/_next/image?url=https://image.tmdb.org/...` returns 400. |
 | `frontend/src/lib/tmdb-images.ts` | No functional change. Optionally a size-by-context helper, so each component asks for the smallest TMDB size that fits (performance). |
-| `frontend/src/components/layout/Footer.tsx` | No change. The local TMDB logo SVG is CineVault's own static asset, not TMDB API content. |
+| `frontend/src/components/layout/Footer.tsx` | No change. The local TMDB logo SVG is VH Movie's own static asset, not TMDB API content. |
 | Existing environments | Delete `frontend/.next/cache/images` (local builds only; nothing is deployed). |
 
 ### Tests (proposed IDs)
@@ -62,13 +62,13 @@ Existing TC-047 (layout and overflow) and TC-053 (poster fallbacks) must still p
 
 | Table (migration) | Column | Origin | Classification | Proposed rule |
 |-------------------|--------|--------|----------------|---------------|
-| `users` (V1) | all | CineVault | Not TMDB | — |
-| `refresh_tokens` (V2) | all | CineVault | Not TMDB | — |
+| `users` (V1) | all | VH Movie | Not TMDB | — |
+| `refresh_tokens` (V2) | all | VH Movie | Not TMDB | — |
 | `watchlist_items` (V3) | `tmdb_movie_id` BIGINT NOT NULL | TMDB identifier | **Durable reference** | Keep for as long as the user keeps the item (R3; pending Q1) |
 | `watchlist_items` | `movie_title` VARCHAR(300) **NOT NULL** | TMDB content snapshot | **Retention-limited** | Refresh at 30 days; clear at 150 days (R4) |
 | `watchlist_items` | `poster_path` VARCHAR(255) NULL | TMDB content snapshot | **Retention-limited** | Same |
 | `watchlist_items` | `release_year` SMALLINT NULL | TMDB content snapshot | **Retention-limited** | Same |
-| `watchlist_items` | `id`, `user_id`, `created_at` | CineVault | Not TMDB | — |
+| `watchlist_items` | `id`, `user_id`, `created_at` | VH Movie | Not TMDB | — |
 | `reviews` (V4) | `tmdb_movie_id` BIGINT NOT NULL | TMDB identifier | **Durable reference** | Keep with the user's review (R3; pending Q1) |
 | `reviews` | `rating`, `content`, timestamps | User-written | Not TMDB | — |
 | `flyway_schema_history` | all | Tooling | Not TMDB | — |

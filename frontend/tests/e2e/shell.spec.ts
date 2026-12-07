@@ -29,7 +29,7 @@ test.describe("Phase 3 Shell & Responsive Navigation (TC-006, TC-007)", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
 
-    await expect(page.getByRole("link", { name: /CineVault/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /VH Movie/i })).toBeVisible();
     await expect(
       page.getByText(/This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB\./i)
     ).toBeVisible();

@@ -9,6 +9,8 @@
 
 > **Revision 2a note (`CHORE-012`, owner decision D-1):** after revision 2, the footer notice changed to the TMDB API Terms §3 wording: "This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." Agent re-check: Vitest 35/35, Playwright 17/17 (TC-047 overflow on all 8 routes in both auth states still 0), typecheck, lint and build pass. Footer captures at 375/768/1280 (overflow 0) are in `docs/verify/evidence/TMDB-COMPLIANCE/footer-d1-*.png`. The 48 route screenshots in §5 were taken before this text change and still show the previous wording. Owner §9 T1 should be checked against the new wording.
 
+> **Rename note (`CHORE-017`):** the site is now called **VH Movie** (formerly CineVault). Evidence and screenshots in this report were captured under the old name, and references to the "CineVault" brand mark mean the site's header brand mark. Re-check: Vitest 36/36 and Playwright 17/17 pass, including TC-047 (no 768px header overflow with the new name) and TC-052 (TMDB logo smaller than the brand mark). The owner's manual checks should use the new name.
+
 ## 1. Purpose and rules
 
 This document is the Section 4 manual acceptance checklist from `docs/tests/TEST-PLAN.md`, organised across all 8 routes, for the owner to review.

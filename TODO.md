@@ -19,7 +19,6 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-017 | Rebrand site name CineVault → VH Movie (owner request 2026-12-07): UI text, page titles, tests, current docs | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
 | - | No active tasks claimed; CHORE-016 handed off to owner: `docs/compliance/REVIEW-2026-12-07-tmdb-compliance-handoff.md` (Q-O1–Q-O9). D-2/D-3/D-4 pending owner approval; NFR-004 owner sign-off pending | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS

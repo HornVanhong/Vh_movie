@@ -1,7 +1,7 @@
 # Draft — Written Clarification Request to TMDB (D-3, D-4)
 
 > **Tasks:** CHORE-014, revised in CHORE-016 · **Status:** **Draft for the owner to review and send. The agent has not contacted TMDB and will not.**
-> **Send from:** the TMDB account that owns CineVault's API key.
+> **Send from:** the TMDB account that owns VH Movie's API key.
 > **Suggested channel:** `sales@themoviedb.org` (listed in TMDB's developer FAQ for commercial-use questions; subject should include "Commercial API Use" and your country). This letter includes a commercial-use classification question (Q7), so it fits there. Other options: the "Get in Touch" page linked from `themoviedb.org/about/logos-attribution` (the agent has not reviewed it), or the TMDB support forums (community, not an official answer).
 > **Before sending:** fill in every `[bracketed]` field. Do not include API keys, passwords or user data. Keep a copy of the sent message and file TMDB's reply under `docs/compliance/` (with personal details redacted).
 
@@ -69,7 +69,7 @@ Kind regards,
 
 ---
 
-## How the answers map to CineVault work
+## How the answers map to VH Movie work
 
 | Answer | Decides |
 |--------|---------|

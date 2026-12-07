@@ -45,7 +45,7 @@
 2. **Approve R1 now.** It removes the high-risk image hosting and re-encoding (C-9) and the open proxy. It does not depend on TMDB's reply, because direct loading is the conservative option either way.
 3. **Send the TMDB letter before starting R4.** Approve the R4 design in principle, with the thresholds finalized from TMDB's answers to Q2/Q3. If TMDB rejects snapshots, switch to W-B.
 4. **Accept the R5/R6 rules** as deployment-phase prerequisites, documented now and configured only when deployment is authorized.
-5. **Keep CineVault non-commercial.** Add nothing from the commercial doc §2a "future" table until TMDB confirms in writing (Q7).
+5. **Keep VH Movie non-commercial.** Add nothing from the commercial doc §2a "future" table until TMDB confirms in writing (Q7).
 
 ## 4. Proposed implementation scope (only after explicit approval)
 

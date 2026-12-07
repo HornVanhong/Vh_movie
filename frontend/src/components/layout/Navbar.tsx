@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Film, LogOut, Menu, Search, User, X } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
+import { APP_NAME } from "@/lib/brand";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -65,7 +66,7 @@ export function Navbar() {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600 text-white">
               <Film className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span>CineVault</span>
+            <span>{APP_NAME}</span>
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-4 lg:gap-6">

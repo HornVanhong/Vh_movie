@@ -22,6 +22,7 @@ import {
   updateReview,
 } from "@/lib/reviews-api";
 import type { MovieReviewsResponseDto, ReviewDto } from "@/types/review";
+import { APP_NAME } from "@/lib/brand";
 
 interface MovieReviewsSectionProps {
   movieId: number;
@@ -208,7 +209,7 @@ export function MovieReviewsSection({
             Community Reviews
           </h2>
           <p className="text-sm text-zinc-400">
-            Ratings and reviews from CineVault members for {movieTitle}.
+            Ratings and reviews from {APP_NAME} members for {movieTitle}.
           </p>
         </div>
 

@@ -1,8 +1,8 @@
 # TMDB Commercial-Use Restriction and Confirmation Questions (D-4)
 
 > **Task:** CHORE-015 · **Owner decision:** D-4 (2026-12-07) · **Open question:** OQ-FRD-012
-> **Status:** **No commercial authorization is assumed.** CineVault must not add any of the revenue features listed in §2a until this is resolved.
-> **Current classification (CHORE-016):** **Non-commercial portfolio project — pending TMDB confirmation** (clarification letter Q7). This is CineVault's own working classification, not TMDB's determination. TMDB decides "at the time that you apply".
+> **Status:** **No commercial authorization is assumed.** VH Movie must not add any of the revenue features listed in §2a until this is resolved.
+> **Current classification (CHORE-016):** **Non-commercial portfolio project — pending TMDB confirmation** (clarification letter Q7). This is VH Movie's own working classification, not TMDB's determination. TMDB decides "at the time that you apply".
 
 ## 1. What TMDB's rules say
 
@@ -20,7 +20,7 @@ Source: TMDB API Terms of Use §2 (last updated 2023-10-20) and the developer FA
 - **FAQ test:** a project is commercial "if the primary purpose is to create revenue for the benefit of the owner".
 - **FAQ contact:** `sales@themoviedb.org` (subject "Commercial API Use"; include your country), and `https://www.themoviedb.org/api-for-business`.
 
-## 2. CineVault today (facts)
+## 2. VH Movie today (facts)
 
 | Item | Finding |
 |------|---------|
@@ -58,20 +58,20 @@ This is documentation only. None of the "future" items are approved, planned for
 | Chatbot or AI assistant answering with TMDB data | Not in requirements | §2.A "interactive query-response system (including large language model … Chatbots)" | **Commercial agreement** |
 | Public user profiles and social sharing | BRD "Potential later scope" | Not commercial by itself; shared pages must keep attribution | Attribution review only, unless combined with revenue |
 | OAuth login, localization, admin/moderation dashboard | BRD/PRD post-MVP | No TMDB commercial impact | None for TMDB (normal CR process) |
-| Data export or a public CineVault API exposing TMDB data | Not in requirements | §2.A "Selling, leasing, or sublicensing … TMDB Content"; §1.C | **Not permitted without written agreement** |
+| Data export or a public VH Movie API exposing TMDB data | Not in requirements | §2.A "Selling, leasing, or sublicensing … TMDB Content"; §1.C | **Not permitted without written agreement** |
 
 ## 3. Questions for the owner (intended use)
 
 The answers decide whether to contact TMDB before launch.
 
 1. **Operator.** Who will operate the public site: an individual, an educational programme, or a company or organisation? Is it run on behalf of an employer or a training centre whose activities earn revenue?
-2. **Purpose.** Is the only purpose to showcase skills (portfolio/demo), or is CineVault intended to become a product with real users?
+2. **Purpose.** Is the only purpose to showcase skills (portfolio/demo), or is VH Movie intended to become a product with real users?
 3. **Advertising.** Will the site show any ads, now or later, including free-tier hosting ads or "sponsored" placements?
 4. **Fees.** Will any feature ever be paid (premium accounts, subscriptions, paid API access)?
 5. **Affiliate or referral links.** Will links to streaming or retail services earn commission or referral credit?
 6. **Donations and sponsorship.** Will there be donation buttons, sponsors, or grants tied to the site?
 7. **Traffic generation.** Is the site meant to drive traffic to another revenue-earning site or business (§2.A "driving traffic or generating revenue")?
-8. **Data reuse.** Will TMDB data be exported, resold, offered through CineVault's own API to third parties, or used to train or evaluate AI or ML models?
+8. **Data reuse.** Will TMDB data be exported, resold, offered through VH Movie's own API to third parties, or used to train or evaluate AI or ML models?
 9. **AI features.** Are any chatbot or recommendation-assistant features planned that would answer questions using TMDB data (named in §2.A)?
 10. **Scale.** What traffic do you expect, and what country will you operate from (the FAQ asks for country)?
 
@@ -87,7 +87,7 @@ The answers decide whether to contact TMDB before launch.
 
 > These are now included as **Q7** in `TMDB-CLARIFICATION-REQUEST-DRAFT.md` (revision 2), so the owner can send a single message.
 
-- "CineVault is a free, ad-free movie discovery website built and run by [individual/organisation] as a [portfolio project]. It has no fees, ads, affiliate links, sponsorship, data resale or AI training. Does this count as non-commercial use under §2, given the 'directly or indirectly' wording?"
+- "VH Movie is a free, ad-free movie discovery website built and run by [individual/organisation] as a [portfolio project]. It has no fees, ads, affiliate links, sponsorship, data resale or AI training. Does this count as non-commercial use under §2, given the 'directly or indirectly' wording?"
 - "If we later add [specific feature from Q3–Q9], which would require a commercial agreement, and what is the process?"
 
 ## 6. Guard rails until resolved
