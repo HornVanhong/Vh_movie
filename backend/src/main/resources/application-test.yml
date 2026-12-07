@@ -9,3 +9,11 @@ app:
   tmdb:
     base-url: http://localhost:9999
     api-key: test-placeholder-key
+    connect-timeout-ms: 1000
+    read-timeout-ms: 1000
+    cache:
+      collections-ttl-minutes: 10
+      genres-ttl-hours: 24
+      discover-ttl-minutes: 5
+      details-ttl-minutes: 15
+      search-ttl-minutes: 2

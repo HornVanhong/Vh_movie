@@ -27,6 +27,14 @@ app:
   tmdb:
     base-url: ${TMDB_BASE_URL:https://api.themoviedb.org/3}
     api-key: ${TMDB_API_KEY:}
+    connect-timeout-ms: ${TMDB_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${TMDB_READ_TIMEOUT_MS:5000}
+    cache:
+      collections-ttl-minutes: ${TMDB_CACHE_COLLECTIONS_TTL_MINUTES:10}
+      genres-ttl-hours: ${TMDB_CACHE_GENRES_TTL_HOURS:24}
+      discover-ttl-minutes: ${TMDB_CACHE_DISCOVER_TTL_MINUTES:5}
+      details-ttl-minutes: ${TMDB_CACHE_DETAILS_TTL_MINUTES:15}
+      search-ttl-minutes: ${TMDB_CACHE_SEARCH_TTL_MINUTES:2}
 
 springdoc:
   swagger-ui:

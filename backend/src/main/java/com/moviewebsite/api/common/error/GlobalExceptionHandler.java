@@ -2,10 +2,16 @@ package com.moviewebsite.api.common.error;
 
 import com.moviewebsite.api.common.dto.ErrorResponse;
 import com.moviewebsite.api.common.dto.ErrorResponse.FieldErrorDetail;
+import com.moviewebsite.api.movie.error.InvalidMovieRequestException;
+import com.moviewebsite.api.movie.error.MovieNotFoundException;
+import com.moviewebsite.api.movie.error.UpstreamProviderException;
+import com.moviewebsite.api.movie.error.UpstreamRateLimitException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -39,14 +45,61 @@ public class GlobalExceptionHandler {
                         details));
     }
 
-    @ExceptionHandler(HandlerMethodValidationException.class)
+    @ExceptionHandler({HandlerMethodValidationException.class, ConstraintViolationException.class})
     public ResponseEntity<ErrorResponse> handleMethodValidation(
-            HandlerMethodValidationException ex, HttpServletRequest request) {
+            Exception ex, HttpServletRequest request) {
         return ResponseEntity.badRequest()
                 .body(ErrorResponse.of(
                         HttpStatus.BAD_REQUEST.value(),
                         "VALIDATION_ERROR",
                         "Request parameter validation failed",
+                        request.getRequestURI()));
+    }
+
+    @ExceptionHandler(InvalidMovieRequestException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidMovieRequest(
+            InvalidMovieRequestException ex, HttpServletRequest request) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.of(
+                        HttpStatus.BAD_REQUEST.value(),
+                        ex.getCode(),
+                        ex.getMessage(),
+                        request.getRequestURI()));
+    }
+
+    @ExceptionHandler(MovieNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleMovieNotFound(
+            MovieNotFoundException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(
+                        HttpStatus.NOT_FOUND.value(),
+                        "MOVIE_NOT_FOUND",
+                        ex.getMessage(),
+                        request.getRequestURI()));
+    }
+
+    @ExceptionHandler(UpstreamRateLimitException.class)
+    public ResponseEntity<ErrorResponse> handleUpstreamRateLimit(
+            UpstreamRateLimitException ex, HttpServletRequest request) {
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE);
+        if (ex.getRetryAfterSeconds() != null && ex.getRetryAfterSeconds() > 0) {
+            builder.header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()));
+        }
+        return builder.body(ErrorResponse.of(
+                HttpStatus.SERVICE_UNAVAILABLE.value(),
+                "UPSTREAM_RATE_LIMITED",
+                ex.getMessage(),
+                request.getRequestURI()));
+    }
+
+    @ExceptionHandler(UpstreamProviderException.class)
+    public ResponseEntity<ErrorResponse> handleUpstreamFailure(
+            UpstreamProviderException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(ErrorResponse.of(
+                        HttpStatus.BAD_GATEWAY.value(),
+                        "UPSTREAM_PROVIDER_ERROR",
+                        ex.getMessage(),
                         request.getRequestURI()));
     }
 
