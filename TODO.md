@@ -1,6 +1,6 @@
 # TODO — Movie Website
 
-> **Status:** Phase 3 complete (`CHORE-004` handed off for review) — ready for Phase 4 after approval
+> **Status:** Phase 4 in progress (`CHORE-005` claimed)
 > **Last Updated:** 2026-12-07
 
 ## CRITICAL RULES
@@ -19,15 +19,15 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-004 | Phase 3: Bootstrap `frontend/`, `backend/`, `docker-compose.yml`, Flyway baseline (`SPEC-001`) | NFR-001, NFR-003, NFR-004, NFR-005 | owner | handoff→owner | 2026-12-07 |
-| CHORE-005 | Phase 4–6: Implement TMDB integration, collections, search, genre discover, and movie details (`SPEC-002`) | FR-001, FR-002, FR-003, FR-012, NFR-003, NFR-004 | - | ready | - |
+| CHORE-005 | Phase 4: Implement TMDB API adapter, caching, collections, search, genre discover, details, and WireMock tests (`SPEC-002`) | FR-001, FR-002, FR-003, FR-012, NFR-003, NFR-005 | AI developer | in-progress | 2026-12-07 |
+| CHORE-009 | Phase 5–6: Implement Homepage, Discover, Search, and Movie Detail UI + Playwright E2E (`SPEC-002`) | FR-001, FR-002, FR-003, FR-012, NFR-004, NFR-005 | - | blocked | - |
 | CHORE-006 | Phase 7: Implement auth, HttpOnly cookies, refresh rotation, CSRF, and `/users/me` (`SPEC-003`) | FR-004, FR-005, FR-006, FR-014, FR-015, NFR-001, NFR-002 | - | ready | - |
 | CHORE-007 | Phase 8A: Implement personal watchlist (`SPEC-004`) | FR-007, FR-008, FR-009, NFR-002, NFR-004 | - | blocked | - |
 | CHORE-008 | Phase 8B: Implement public & owned movie reviews (`SPEC-005`) | FR-010, FR-011, FR-013, NFR-002, NFR-004 | - | blocked | - |
 
 ## BLOCKED / OPEN QUESTIONS
 
-- Start Docker Desktop before Phase 4 so `FlywayMigrationIT` (`TC-002`) and Testcontainers integration tests can run.
-- `CHORE-005` awaits owner confirmation to proceed to Phase 4 (`SPEC-002` TMDB integration).
+- Docker Desktop is not running locally; `TC-002` (`FlywayMigrationIT`) remains `Blocked` until Docker starts.
+- `CHORE-009` (Phase 5–6 frontend movie UI) is blocked until Phase 4 (`CHORE-005`) is reviewed and approved.
 
 > **Completed work:** DONE.md · **Lessons learned:** LESSONS_LEARNED.md · **Workflow:** docs/WORKFLOW.md
