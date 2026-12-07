@@ -19,14 +19,14 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-012 | D-1: adopt TMDB API Terms attribution wording (footer + SPEC-001 + tests) | NFR-004 | claude-code (analyst/developer) | in-progress | 2026-12-07 |
-| CHORE-013 | D-2: Credits page change request proposal (OQ-FRD-010; docs only, no code) | NFR-004 | claude-code (analyst/developer) | in-progress | 2026-12-07 |
-| CHORE-014 | D-3: TMDB-derived persistent data audit, retention/refresh proposal, TMDB clarification draft (docs only) | NFR-003, NFR-004, FR-007, FR-008 | claude-code (analyst/developer) | in-progress | 2026-12-07 |
-| CHORE-015 | D-4: document commercial-use restriction and confirmation questions (docs only) | NFR-004 | claude-code (analyst/developer) | in-progress | 2026-12-07 |
+| - | No active tasks claimed; awaiting owner review of OQ-FRD-010 (Credits CR), OQ-FRD-011 (retention proposal + TMDB clarification), OQ-FRD-012 (commercial-use questions), and NFR-004 owner sign-off | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS
 
-- NFR-004 owner final review: `BUG-001`–`BUG-007` fixed and agent-verified; owner checklist + sign-off pending. Owner decisions D-1 (notice wording), D-2 (About/Credits placement), D-3 (watchlist snapshot 6-month caching rule), D-4 (commercial use) are open in the report §10.
+- NFR-004 owner final review: `BUG-001`–`BUG-007` fixed and agent-verified; D-1 wording adopted (`CHORE-012`). Owner checklist and sign-off pending.
+- OQ-FRD-010: `/credits` CR awaiting owner approval (`docs/compliance/CR-OQ-FRD-010-credits-page.md`); not implemented.
+- OQ-FRD-011: TMDB 6-month caching. Watchlist snapshots are unbounded and TMDB images are proxied/re-encoded via `/_next/image`. Owner to choose options and send the TMDB clarification (`docs/compliance/TMDB-DATA-RETENTION-PROPOSAL.md`).
+- OQ-FRD-012: commercial use not confirmed; no revenue/AI features until resolved (`docs/compliance/TMDB-COMMERCIAL-USE-QUESTIONS.md`).
 
 - Note: `docker-compose.yml` default port `5432` conflicts with an already-running local system PostgreSQL 18 daemon on this macOS host; Testcontainers provisions dedicated `postgres:16-alpine` containers cleanly on ephemeral ports.
 
