@@ -1,6 +1,6 @@
 # TODO — Movie Website
 
-> **Status:** Phase 7 complete (`CHORE-006` handed off to owner); awaiting review before Phase 8
+> **Status:** Phase 8 in progress (`CHORE-007` claimed)
 > **Last Updated:** 2026-12-07
 
 ## CRITICAL RULES
@@ -19,12 +19,11 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-006 | Phase 7: Implement auth, HttpOnly cookies, refresh rotation, CSRF, and `/users/me` (`SPEC-003`) | FR-004, FR-005, FR-006, FR-014, FR-015, NFR-001, NFR-002 | AI developer | handoff→owner | 2026-12-07 |
-| CHORE-007 | Phase 8A: Implement personal watchlist (`SPEC-004`) | FR-007, FR-008, FR-009, NFR-002, NFR-004 | - | blocked | - |
-| CHORE-008 | Phase 8B: Implement public & owned movie reviews (`SPEC-005`) | FR-010, FR-011, FR-013, NFR-002, NFR-004 | - | blocked | - |
+| CHORE-007 | Phase 8A: Implement personal watchlist (`SPEC-004`) | FR-007, FR-008, FR-009, NFR-002, NFR-004 | AI developer | in-progress | 2026-12-07 |
+| CHORE-008 | Phase 8B: Implement public & owned movie reviews (`SPEC-005`) | FR-010, FR-011, FR-013, NFR-002, NFR-004 | - | ready | - |
 
 ## BLOCKED / OPEN QUESTIONS
 
-- `CHORE-007` and `CHORE-008` (Phase 8 watchlist and reviews) remain blocked until Phase 7 (`CHORE-006`) receives final owner authorization. (Note: `docker-compose.yml` default port `5432` conflicts with an already-running local system PostgreSQL 18 daemon on this macOS host; Testcontainers provisions dedicated `postgres:16-alpine` containers cleanly on ephemeral ports.)
+- Note: `docker-compose.yml` default port `5432` conflicts with an already-running local system PostgreSQL 18 daemon on this macOS host; Testcontainers provisions dedicated `postgres:16-alpine` containers cleanly on ephemeral ports.
 
 > **Completed work:** DONE.md · **Lessons learned:** LESSONS_LEARNED.md · **Workflow:** docs/WORKFLOW.md
