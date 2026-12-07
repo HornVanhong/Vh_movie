@@ -1,13 +1,27 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Phase 3 Shell & Responsive Navigation (TC-006, TC-007)", () => {
-  test("renders home shell, navigation, and TMDB attribution across desktop and mobile", async ({
+  test("renders navigation and TMDB attribution across desktop and mobile", async ({
     page,
   }) => {
+    await page.route("**/api/v1/movies/collections/**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [],
+          page: 1,
+          size: 0,
+          totalItems: 0,
+          totalPages: 0,
+        }),
+      });
+    });
+
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { name: /Discover films worth watching/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /CineVault/i })).toBeVisible();
     await expect(
       page.getByText(/This product uses the TMDB API but is not endorsed or certified by TMDB\./i)
     ).toBeVisible();

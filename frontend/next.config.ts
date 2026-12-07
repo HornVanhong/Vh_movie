@@ -1,3 +1,4 @@
+import path from "path";
 import type { NextConfig } from "next";
 
 const backendOrigin =
@@ -5,6 +6,7 @@ const backendOrigin =
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingRoot: path.join(__dirname),
   images: {
     remotePatterns: [
       {

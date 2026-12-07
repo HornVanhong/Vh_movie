@@ -36,8 +36,8 @@ Commands are intentionally not filled in until the AI agent creates the actual a
 # Setup: see SETUP.md
 # Backend unit tests (verified on JDK 25 targeting Java 21):
 ./backend/mvnw -f backend/pom.xml test
-# Frontend typecheck, lint, build, and Vitest (verified on Node v24.16.0):
-cd frontend && npm run typecheck && npm run lint && npm run build && npm run test
+# Frontend typecheck, lint, build, Vitest, and Playwright E2E (verified on Node v24.16.0):
+cd frontend && npm run typecheck && npm run lint && npm run build && npm run test && npm run test:e2e
 # Guards:
 python3 -m unittest discover -s .claude/hooks -p "test_*.py"
 python3 .claude/hooks/trace_check.py

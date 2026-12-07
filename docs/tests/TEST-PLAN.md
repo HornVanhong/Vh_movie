@@ -10,7 +10,7 @@
 | Backend unit | JUnit 5 + Mockito | `./backend/mvnw -f backend/pom.xml test` (verified) | yes |
 | Backend integration | Spring Boot Test + Testcontainers (PostgreSQL 16) + WireMock | `./backend/mvnw -f backend/pom.xml verify` (requires Docker) | yes |
 | Frontend unit/component | Vitest + React Testing Library | `cd frontend && npm run test` (verified) | yes |
-| End-to-end | Playwright | `cd frontend && npm run test:e2e` (pending Phase 4+ server run) | yes |
+| End-to-end | Playwright | `cd frontend && npm run test:e2e` (verified on Chromium) | yes |
 | API contract | OpenAPI 3.0 validation (`openapi.yaml`) + MockMvc/RestAssured assertions | `./backend/mvnw -f backend/pom.xml test` | yes |
 | Guards | Python unit tests + traceability check | `python3 .claude/hooks/trace_check.py` (verified) | yes |
 | Manual | Browser, responsive, keyboard, and TMDB compliance checklist | checklist below | no |
@@ -24,12 +24,12 @@
 | TC-003 | NFR-003 | SPEC-001 | integration | Send malformed JSON and invalid DTO payload to `/api/v1/*` | Returns `400 Bad Request` structured `ErrorResponse` without stack trace | `backend/src/test/java/com/moviewebsite/api/common/GlobalExceptionHandlerTest.java` | Pass |
 | TC-004 | NFR-001 | SPEC-001 | integration | Send browser request through Next.js `/api/v1/*` proxy including cookies and `X-CSRF-TOKEN` | Backend receives request & headers; `Set-Cookie` headers return intact | `frontend/tests/lib/api-client.test.ts` (unit); E2E proxy pending | Not run |
 | TC-005 | NFR-001 | SPEC-001 | unit | Build Next.js production bundle and scan `.next/static` output for `TMDB_` or `JWT_` strings | Zero matches found in browser-delivered assets | `frontend/tests/security/bundle-secrets.test.ts` | Pass |
-| TC-006 | NFR-004 | SPEC-001 | e2e | Render core routes at `375px`, `768px`, and `1280px` and navigate controls using Tab/Enter/Escape | No horizontal overflow; all interactive controls reachable and focus-visible | `frontend/tests/e2e/shell.spec.ts` | Not run |
+| TC-006 | NFR-004 | SPEC-001 | e2e | Render core routes at `375px`, `768px`, and `1280px` and navigate controls using Tab/Enter/Escape | No horizontal overflow; all interactive controls reachable and focus-visible | `frontend/tests/e2e/shell.spec.ts` + `home-discovery.spec.ts` | Pass |
 | TC-007 | NFR-004 | SPEC-001 | unit | Render `Footer` component | Displays TMDB attribution text and logo without claiming TMDB endorsement | `frontend/tests/components/Footer.test.tsx` | Pass |
 | TC-008 | NFR-001 | SPEC-001 | integration | Inspect HTTP response headers from `/api/v1/health` and auth endpoints | Security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`) present | `backend/src/test/java/com/moviewebsite/api/common/HealthControllerTest.java` | Pass |
 | TC-009 | FR-001 | SPEC-002 | integration | Call `GET /api/v1/movies/collections/{type}` for `trending`, `popular`, `top-rated`, `upcoming` against WireMock TMDB | Each returns `200 OK` with `PagedResponse<MovieSummaryDto>` | `backend/src/test/java/com/moviewebsite/api/movie/MovieControllerWireMockTest.java` | Pass |
 | TC-010 | FR-001 | SPEC-002 | integration | Call `GET /api/v1/movies/collections/unknown` | Returns `400 Bad Request` (`INVALID_COLLECTION`) | `backend/src/test/java/com/moviewebsite/api/movie/MovieControllerWireMockTest.java` | Pass |
-| TC-011 | FR-001, NFR-004 | SPEC-002 | e2e | Open `/` with mocked collections, empty response, and error response | Displays hero + 4 collections, skeletons during load, empty state, and retry error banner | `frontend/tests/e2e/home-discovery.spec.ts` | Not run |
+| TC-011 | FR-001, NFR-004 | SPEC-002 | e2e | Open `/` with mocked collections, empty response, and error response | Displays hero + 4 collections, skeletons during load, empty state, and retry error banner | `frontend/tests/components/HomeDiscoveryClient.test.tsx` + `tests/e2e/home-discovery.spec.ts` | Pass |
 | TC-012 | FR-002 | SPEC-002 | integration | Call `GET /api/v1/movies/search` with valid query, blank query, and 101-char query | Valid returns `200` paginated matches; blank or `>100` chars returns `400` | `backend/src/test/java/com/moviewebsite/api/movie/MovieControllerWireMockTest.java` | Pass |
 | TC-013 | FR-002, NFR-004 | SPEC-002 | e2e | Navigate to `/search`, submit matching query, non-matching query, and simulated API failure | Displays results, clear no-results state, and recoverable error state | `frontend/tests/e2e/search.spec.ts` | Not run |
 | TC-014 | FR-012 | SPEC-002 | integration | Call `GET /api/v1/movies/genres` twice within cache TTL | Both return `200 OK` genre list; WireMock receives only 1 upstream call | `backend/src/test/java/com/moviewebsite/api/movie/MovieControllerWireMockTest.java` | Pass |
