@@ -19,7 +19,7 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| - | No active tasks claimed; awaiting owner review of OQ-FRD-010 (Credits CR), OQ-FRD-011 (retention proposal + TMDB clarification), OQ-FRD-012 (commercial-use questions), and NFR-004 owner sign-off | - | - | - | - |
+| CHORE-016 | TMDB compliance review & approval preparation (D-2 CR review, D-3 remediation plan, clarification letter, D-4, register, handoff) — docs only | NFR-004, NFR-003, FR-007, FR-008 | claude-code (analyst) | in-progress | 2026-12-07 |
 
 ## BLOCKED / OPEN QUESTIONS
 
