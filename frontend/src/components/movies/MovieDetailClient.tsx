@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TrailerModal, getSafeTrailers } from "@/components/movies/TrailerModal";
+import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { ApiClientError } from "@/lib/api-client";
 import { fetchMovieDetail } from "@/lib/movies-api";
 import {
@@ -342,6 +343,7 @@ export function MovieDetailClient({ rawId }: MovieDetailClientProps) {
                     Watch Trailer
                   </Button>
                 )}
+                <WatchlistButton movieId={movie.tmdbMovieId} movieTitle={movie.title} />
               </div>
             </div>
           </div>

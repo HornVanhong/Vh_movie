@@ -1,17 +1,29 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MovieDetailClient } from "@/components/movies/MovieDetailClient";
+import { AuthProvider } from "@/context/auth-context";
+
+const pushMock = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: pushMock, replace: vi.fn() }),
+}));
 
 describe("MovieDetailClient (SPEC-002 / TC-018)", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    pushMock.mockReset();
   });
 
   it("renders metadata, cast, and opens/closes accessible YouTube trailer modal", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() =>
-        Promise.resolve(
+      vi.fn((input: string | URL) => {
+        const url = String(input);
+        if (url.includes("/users/me") || url.includes("/auth/refresh")) {
+          return Promise.resolve(new Response(null, { status: 401 }));
+        }
+        return Promise.resolve(
           new Response(
             JSON.stringify({
               tmdbMovieId: 550,
@@ -46,11 +58,15 @@ describe("MovieDetailClient (SPEC-002 / TC-018)", () => {
             }),
             { status: 200 }
           )
-        )
-      )
+        );
+      })
     );
 
-    render(<MovieDetailClient rawId="550" />);
+    render(
+      <AuthProvider>
+        <MovieDetailClient rawId="550" />
+      </AuthProvider>
+    );
 
     expect(
       await screen.findByRole("heading", { name: "Fight Club", level: 1 })
@@ -58,6 +74,9 @@ describe("MovieDetailClient (SPEC-002 / TC-018)", () => {
     expect(screen.getByText("2h 19m")).toBeInTheDocument();
     expect(screen.getByText("8.4 / 10")).toBeInTheDocument();
     expect(screen.getByText("Edward Norton")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Add Fight Club to watchlist/i })
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Watch Trailer/i }));
 
@@ -78,8 +97,12 @@ describe("MovieDetailClient (SPEC-002 / TC-018)", () => {
   it("renders cleanly when optional fields (poster, runtime, cast, videos) are absent", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() =>
-        Promise.resolve(
+      vi.fn((input: string | URL) => {
+        const url = String(input);
+        if (url.includes("/users/me") || url.includes("/auth/refresh")) {
+          return Promise.resolve(new Response(null, { status: 401 }));
+        }
+        return Promise.resolve(
           new Response(
             JSON.stringify({
               tmdbMovieId: 101,
@@ -98,11 +121,15 @@ describe("MovieDetailClient (SPEC-002 / TC-018)", () => {
             }),
             { status: 200 }
           )
-        )
-      )
+        );
+      })
     );
 
-    render(<MovieDetailClient rawId="101" />);
+    render(
+      <AuthProvider>
+        <MovieDetailClient rawId="101" />
+      </AuthProvider>
+    );
 
     expect(
       await screen.findByRole("heading", { name: "Minimal Indie Film", level: 1 })
@@ -116,22 +143,36 @@ describe("MovieDetailClient (SPEC-002 / TC-018)", () => {
   });
 
   it("shows not-found state for invalid ID or 404 response", async () => {
-    render(<MovieDetailClient rawId="abc" />);
-    expect(screen.getByRole("heading", { name: "Movie not found" })).toBeInTheDocument();
-
     vi.stubGlobal(
       "fetch",
-      vi.fn(() =>
-        Promise.resolve(
+      vi.fn((input: string | URL) => {
+        const url = String(input);
+        if (url.includes("/users/me") || url.includes("/auth/refresh")) {
+          return Promise.resolve(new Response(null, { status: 401 }));
+        }
+        return Promise.resolve(
           new Response(
             JSON.stringify({ status: 404, code: "MOVIE_NOT_FOUND", message: "Not found" }),
             { status: 404 }
           )
-        )
-      )
+        );
+      })
     );
 
-    render(<MovieDetailClient rawId="999999" />);
-    expect((await screen.findAllByRole("heading", { name: "Movie not found" })).length).toBeGreaterThanOrEqual(1);
+    render(
+      <AuthProvider>
+        <MovieDetailClient rawId="abc" />
+      </AuthProvider>
+    );
+    expect(screen.getByRole("heading", { name: "Movie not found" })).toBeInTheDocument();
+
+    render(
+      <AuthProvider>
+        <MovieDetailClient rawId="999999" />
+      </AuthProvider>
+    );
+    expect(
+      (await screen.findAllByRole("heading", { name: "Movie not found" })).length
+    ).toBeGreaterThanOrEqual(1);
   });
 });

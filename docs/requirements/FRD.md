@@ -97,7 +97,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given the movie is already saved by that user, when the user adds it again, then no duplicate entry is created.
   - Given an unauthenticated visitor, when add-to-watchlist is requested, then access is denied (`401`).
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-008: List a user's watchlist
 - **Links:** PRD-005
@@ -110,7 +110,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given a user with no saved movies, when they request their watchlist, then an empty page is returned.
   - Given another user's identifier is supplied as a query or body parameter, when the endpoint is called, then it is ignored or rejected and never exposes another user's data.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-009: Remove a movie from a watchlist
 - **Links:** PRD-005
@@ -122,7 +122,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given a user has saved a movie, when they remove it, then it is deleted from their watchlist.
   - Given a user attempts to remove a movie saved only by another user, when the request is made, then `404` is returned and no other user's data is modified.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-010: Submit a movie review
 - **Links:** PRD-006
@@ -271,3 +271,4 @@ Do not store raw passwords, raw refresh tokens, or TMDB secrets in application t
 | 2026-12-07 | FR-001–FR-015, NFR-001–NFR-005 | Updated existing FRs/NFRs for owner decisions and added FR-012 (genre browse/filter/sort), FR-013 (public reviews), FR-014 (refresh session), FR-015 (current user profile); OQ-FRD-007 and OQ-FRD-008 resolved; approved for Phase 2 | Human project owner |
 | 2026-12-07 | FR-001, FR-002, FR-003, FR-012 | Promoted to Verified with Phase 4–6 verification evidence (`TC-009`–`TC-020`) | Human project owner |
 | 2026-12-07 | FR-004, FR-005, FR-006, FR-014, FR-015 | Promoted to Verified after live PostgreSQL 16 Testcontainers (`TC-002`, `AuthAndSessionIT`), backend security, Vitest, and Playwright E2E verification (`VERIFY-2026-12-07-phase7-auth.md`) | AI verifier (evidence-backed) |
+| 2026-12-07 | FR-007, FR-008, FR-009 | Promoted to Verified after `WatchlistServiceUnitTest`, PostgreSQL 16 `WatchlistControllerIT` (`TC-034`–`TC-038`), Vitest (`WatchlistFlow.test.tsx`), and Playwright E2E (`TC-039`) | AI verifier (evidence-backed) |

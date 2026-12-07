@@ -9,6 +9,8 @@ import com.moviewebsite.api.movie.error.InvalidMovieRequestException;
 import com.moviewebsite.api.movie.error.MovieNotFoundException;
 import com.moviewebsite.api.movie.error.UpstreamProviderException;
 import com.moviewebsite.api.movie.error.UpstreamRateLimitException;
+import com.moviewebsite.api.watchlist.error.WatchlistAlreadyExistsException;
+import com.moviewebsite.api.watchlist.error.WatchlistItemNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
@@ -174,6 +176,28 @@ public class GlobalExceptionHandler {
                         HttpStatus.FORBIDDEN.value(),
                         "FORBIDDEN",
                         "You do not have permission to perform this action",
+                        request.getRequestURI()));
+    }
+
+    @ExceptionHandler(WatchlistAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleWatchlistExists(
+            WatchlistAlreadyExistsException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(
+                        HttpStatus.CONFLICT.value(),
+                        "WATCHLIST_ALREADY_EXISTS",
+                        ex.getMessage(),
+                        request.getRequestURI()));
+    }
+
+    @ExceptionHandler(WatchlistItemNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleWatchlistNotFound(
+            WatchlistItemNotFoundException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(
+                        HttpStatus.NOT_FOUND.value(),
+                        "WATCHLIST_ITEM_NOT_FOUND",
+                        ex.getMessage(),
                         request.getRequestURI()));
     }
 

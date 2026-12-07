@@ -18,6 +18,7 @@ import com.moviewebsite.api.auth.repository.RefreshTokenRepository;
 import com.moviewebsite.api.auth.security.AuthCookieService;
 import com.moviewebsite.api.user.domain.UserEntity;
 import com.moviewebsite.api.user.repository.UserRepository;
+import com.moviewebsite.api.watchlist.repository.WatchlistRepository;
 import jakarta.servlet.http.Cookie;
 import java.time.Instant;
 import java.util.List;
@@ -122,6 +123,12 @@ class AuthControllerSecurityTest {
                         return count;
                     });
             return repo;
+        }
+
+        @Bean
+        @Primary
+        WatchlistRepository watchlistRepository() {
+            return mock(WatchlistRepository.class);
         }
     }
 
