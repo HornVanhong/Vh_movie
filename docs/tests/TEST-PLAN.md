@@ -75,6 +75,8 @@
 
 ## 4. Manual Test Checklist
 
+> Expanded per-route checklist with agent pre-check results and owner sign-off: `docs/verify/VERIFY-2026-12-07-nfr004-manual-acceptance.md` (owner review pending; boxes below stay unchecked until owner sign-off).
+
 - [ ] Core pages (`/`, `/discover`, `/search`, `/movies/[id]`, `/login`, `/register`, `/watchlist`, `/account`) work at mobile (`375px`), tablet (`768px`), and desktop (`1280px+`) viewport sizes.
 - [ ] Keyboard-only navigation can reach and operate navbar, search, filters, trailer modal, watchlist toggle, and review star picker.
 - [ ] Loading skeletons, empty, not-found, and provider-error retry states are clear.

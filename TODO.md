@@ -19,9 +19,11 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-011 | Prepare NFR-004 Section 4 manual acceptance checklist for owner review (docs only; no code/deploy) | NFR-004 | claude-code (verifier) | in-progress | 2026-12-07 |
+| - | No active tasks claimed; NFR-004 manual checklist awaiting owner review (`VERIFY-2026-12-07-nfr004-manual-acceptance.md`) | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS
+
+- NFR-004 owner review: agent pre-check found F-1 (signed-in navbar overflows 33px at 768px) plus F-2–F-7; awaiting owner decision on which become `BUG-###` tasks. No fixes started.
 
 - Note: `docker-compose.yml` default port `5432` conflicts with an already-running local system PostgreSQL 18 daemon on this macOS host; Testcontainers provisions dedicated `postgres:16-alpine` containers cleanly on ephemeral ports.
 

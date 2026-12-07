@@ -1,0 +1,732 @@
+[
+  {
+    "route": "/",
+    "auth": false,
+    "viewport": "375",
+    "finalUrl": "/",
+    "screenshot": "home-375.jpg",
+    "interactiveCount": 34,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 0,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Fight Club"
+    ],
+    "lang": "en",
+    "tabStops": 34,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "mobileMenuOpensByKeyboard": true,
+      "mobileMenuAriaExpanded": "true",
+      "mobileMenuClosesOnEscape": false
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/",
+    "auth": false,
+    "viewport": "768",
+    "finalUrl": "/",
+    "screenshot": "home-768.jpg",
+    "interactiveCount": 47,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 1,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Fight Club"
+    ],
+    "lang": "en",
+    "tabStops": 47,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {},
+    "pageErrors": []
+  },
+  {
+    "route": "/",
+    "auth": false,
+    "viewport": "1280",
+    "finalUrl": "/",
+    "screenshot": "home-1280.jpg",
+    "interactiveCount": 47,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 1,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Fight Club"
+    ],
+    "lang": "en",
+    "tabStops": 47,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {},
+    "pageErrors": []
+  },
+  {
+    "route": "/discover",
+    "auth": false,
+    "viewport": "375",
+    "finalUrl": "/discover?genreId=28",
+    "screenshot": "discover-375.jpg",
+    "interactiveCount": 20,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 2,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Discover Movies"
+    ],
+    "lang": "en",
+    "tabStops": 20,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "mobileMenuOpensByKeyboard": true,
+      "mobileMenuAriaExpanded": "true",
+      "mobileMenuClosesOnEscape": false,
+      "genreChipPressed": "true",
+      "selects": [
+        "Sort movies by"
+      ]
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/discover",
+    "auth": false,
+    "viewport": "768",
+    "finalUrl": "/discover?genreId=28",
+    "screenshot": "discover-768.jpg",
+    "interactiveCount": 25,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 3,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Discover Movies"
+    ],
+    "lang": "en",
+    "tabStops": 25,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "genreChipPressed": "true",
+      "selects": [
+        "Sort movies by"
+      ]
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/discover",
+    "auth": false,
+    "viewport": "1280",
+    "finalUrl": "/discover?genreId=28",
+    "screenshot": "discover-1280.jpg",
+    "interactiveCount": 25,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 3,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Discover Movies"
+    ],
+    "lang": "en",
+    "tabStops": 25,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "genreChipPressed": "true",
+      "selects": [
+        "Sort movies by"
+      ]
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/search",
+    "auth": false,
+    "viewport": "375",
+    "finalUrl": "/search?query=fight",
+    "screenshot": "search-375.jpg",
+    "interactiveCount": 13,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 2,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Search Movies"
+    ],
+    "lang": "en",
+    "tabStops": 10,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "mobileMenuOpensByKeyboard": true,
+      "mobileMenuAriaExpanded": "true",
+      "mobileMenuClosesOnEscape": false
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/search",
+    "auth": false,
+    "viewport": "768",
+    "finalUrl": "/search?query=fight",
+    "screenshot": "search-768.jpg",
+    "interactiveCount": 18,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 3,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Search Movies"
+    ],
+    "lang": "en",
+    "tabStops": 10,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {},
+    "pageErrors": []
+  },
+  {
+    "route": "/search",
+    "auth": false,
+    "viewport": "1280",
+    "finalUrl": "/search?query=fight",
+    "screenshot": "search-1280.jpg",
+    "interactiveCount": 18,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 3,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Search Movies"
+    ],
+    "lang": "en",
+    "tabStops": 10,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {},
+    "pageErrors": []
+  },
+  {
+    "route": "/movies/550",
+    "auth": true,
+    "viewport": "375",
+    "finalUrl": "/movies/550",
+    "screenshot": "movies-550-375.jpg",
+    "interactiveCount": 16,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 1,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Fight Club"
+    ],
+    "lang": "en",
+    "tabStops": 16,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "mobileMenuOpensByKeyboard": true,
+      "mobileMenuAriaExpanded": "true",
+      "mobileMenuClosesOnEscape": false,
+      "trailerOpensByKeyboard": true,
+      "trailerFocusMovedIntoDialog": true,
+      "trailerFocusTrapped": false,
+      "trailerClosesOnEscape": true,
+      "trailerFocusReturnedTo": "Watch Trailer",
+      "watchlistBefore": {
+        "label": "Add Fight Club to watchlist",
+        "pressed": "false"
+      },
+      "watchlistAfterEnter": {
+        "label": "Remove Fight Club from watchlist",
+        "pressed": "true"
+      },
+      "starSpaceSelects4": true,
+      "starArrowKeyMoves": false,
+      "starTabStopsInGroup": 5
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/movies/550",
+    "auth": true,
+    "viewport": "768",
+    "finalUrl": "/movies/550",
+    "screenshot": "movies-550-768.jpg",
+    "interactiveCount": 21,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 2,
+    "overflowPx": 33,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Fight Club"
+    ],
+    "lang": "en",
+    "tabStops": 21,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "trailerOpensByKeyboard": true,
+      "trailerFocusMovedIntoDialog": true,
+      "trailerFocusTrapped": false,
+      "trailerClosesOnEscape": true,
+      "trailerFocusReturnedTo": "Watch Trailer",
+      "watchlistBefore": {
+        "label": "Add Fight Club to watchlist",
+        "pressed": "false"
+      },
+      "watchlistAfterEnter": {
+        "label": "Remove Fight Club from watchlist",
+        "pressed": "true"
+      },
+      "starSpaceSelects4": true,
+      "starArrowKeyMoves": false,
+      "starTabStopsInGroup": 5
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/movies/550",
+    "auth": true,
+    "viewport": "1280",
+    "finalUrl": "/movies/550",
+    "screenshot": "movies-550-1280.jpg",
+    "interactiveCount": 21,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 2,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Fight Club"
+    ],
+    "lang": "en",
+    "tabStops": 21,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "trailerOpensByKeyboard": true,
+      "trailerFocusMovedIntoDialog": true,
+      "trailerFocusTrapped": false,
+      "trailerClosesOnEscape": true,
+      "trailerFocusReturnedTo": "Watch Trailer",
+      "watchlistBefore": {
+        "label": "Add Fight Club to watchlist",
+        "pressed": "false"
+      },
+      "watchlistAfterEnter": {
+        "label": "Remove Fight Club from watchlist",
+        "pressed": "true"
+      },
+      "starSpaceSelects4": true,
+      "starArrowKeyMoves": false,
+      "starTabStopsInGroup": 5
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/login",
+    "auth": false,
+    "viewport": "375",
+    "finalUrl": "/login",
+    "screenshot": "login-375.jpg",
+    "interactiveCount": 10,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 2,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Sign in to CineVault"
+    ],
+    "lang": "en",
+    "tabStops": 10,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "mobileMenuOpensByKeyboard": true,
+      "mobileMenuAriaExpanded": "true",
+      "mobileMenuClosesOnEscape": false,
+      "emptySubmitErrors": {
+        "ariaInvalid": 2,
+        "describedBy": 0,
+        "alerts": [],
+        "nativeInvalid": 0,
+        "focusOn": "BUTTON"
+      }
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/login",
+    "auth": false,
+    "viewport": "768",
+    "finalUrl": "/login",
+    "screenshot": "login-768.jpg",
+    "interactiveCount": 15,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 3,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Sign in to CineVault"
+    ],
+    "lang": "en",
+    "tabStops": 15,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "emptySubmitErrors": {
+        "ariaInvalid": 2,
+        "describedBy": 0,
+        "alerts": [],
+        "nativeInvalid": 0,
+        "focusOn": "BUTTON"
+      }
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/login",
+    "auth": false,
+    "viewport": "1280",
+    "finalUrl": "/login",
+    "screenshot": "login-1280.jpg",
+    "interactiveCount": 15,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 3,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Sign in to CineVault"
+    ],
+    "lang": "en",
+    "tabStops": 15,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "emptySubmitErrors": {
+        "ariaInvalid": 2,
+        "describedBy": 0,
+        "alerts": [],
+        "nativeInvalid": 0,
+        "focusOn": "BUTTON"
+      }
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/register",
+    "auth": false,
+    "viewport": "375",
+    "finalUrl": "/register",
+    "screenshot": "register-375.jpg",
+    "interactiveCount": 12,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 4,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Create your account"
+    ],
+    "lang": "en",
+    "tabStops": 12,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "mobileMenuOpensByKeyboard": true,
+      "mobileMenuAriaExpanded": "true",
+      "mobileMenuClosesOnEscape": false,
+      "emptySubmitErrors": {
+        "ariaInvalid": 3,
+        "describedBy": 0,
+        "alerts": [],
+        "nativeInvalid": 0,
+        "focusOn": "BUTTON"
+      }
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/register",
+    "auth": false,
+    "viewport": "768",
+    "finalUrl": "/register",
+    "screenshot": "register-768.jpg",
+    "interactiveCount": 17,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 5,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Create your account"
+    ],
+    "lang": "en",
+    "tabStops": 17,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "emptySubmitErrors": {
+        "ariaInvalid": 3,
+        "describedBy": 0,
+        "alerts": [],
+        "nativeInvalid": 0,
+        "focusOn": "BUTTON"
+      }
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/register",
+    "auth": false,
+    "viewport": "1280",
+    "finalUrl": "/register",
+    "screenshot": "register-1280.jpg",
+    "interactiveCount": 17,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 5,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Create your account"
+    ],
+    "lang": "en",
+    "tabStops": 17,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "emptySubmitErrors": {
+        "ariaInvalid": 3,
+        "describedBy": 0,
+        "alerts": [],
+        "nativeInvalid": 0,
+        "focusOn": "BUTTON"
+      }
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/watchlist",
+    "auth": true,
+    "viewport": "375",
+    "finalUrl": "/watchlist",
+    "screenshot": "watchlist-375.jpg",
+    "interactiveCount": 8,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 0,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Your Watchlist"
+    ],
+    "lang": "en",
+    "tabStops": 8,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "mobileMenuOpensByKeyboard": true,
+      "mobileMenuAriaExpanded": "true",
+      "mobileMenuClosesOnEscape": false
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/watchlist",
+    "auth": true,
+    "viewport": "768",
+    "finalUrl": "/watchlist",
+    "screenshot": "watchlist-768.jpg",
+    "interactiveCount": 13,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 1,
+    "overflowPx": 33,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Your Watchlist"
+    ],
+    "lang": "en",
+    "tabStops": 13,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {},
+    "pageErrors": []
+  },
+  {
+    "route": "/watchlist",
+    "auth": true,
+    "viewport": "1280",
+    "finalUrl": "/watchlist",
+    "screenshot": "watchlist-1280.jpg",
+    "interactiveCount": 13,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 1,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "Your Watchlist"
+    ],
+    "lang": "en",
+    "tabStops": 13,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {},
+    "pageErrors": []
+  },
+  {
+    "route": "/account",
+    "auth": true,
+    "viewport": "375",
+    "finalUrl": "/account",
+    "screenshot": "account-375.jpg",
+    "interactiveCount": 7,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 0,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "AuditUser"
+    ],
+    "lang": "en",
+    "tabStops": 7,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {
+      "mobileMenuOpensByKeyboard": true,
+      "mobileMenuAriaExpanded": "true",
+      "mobileMenuClosesOnEscape": false
+    },
+    "pageErrors": []
+  },
+  {
+    "route": "/account",
+    "auth": true,
+    "viewport": "768",
+    "finalUrl": "/account",
+    "screenshot": "account-768.jpg",
+    "interactiveCount": 12,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 1,
+    "overflowPx": 33,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "AuditUser"
+    ],
+    "lang": "en",
+    "tabStops": 12,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {},
+    "pageErrors": []
+  },
+  {
+    "route": "/account",
+    "auth": true,
+    "viewport": "1280",
+    "finalUrl": "/account",
+    "screenshot": "account-1280.jpg",
+    "interactiveCount": 12,
+    "unnamed": [],
+    "unlabeledFields": [],
+    "fieldCount": 1,
+    "overflowPx": 0,
+    "attribution": true,
+    "tmdbMark": true,
+    "endorsementClaim": false,
+    "h1": [
+      "AuditUser"
+    ],
+    "lang": "en",
+    "tabStops": 12,
+    "stopsWithoutIndicator": [],
+    "stopsNotFocusVisible": 0,
+    "scenarios": {},
+    "pageErrors": []
+  },
+  {
+    "route": "/watchlist",
+    "auth": false,
+    "check": "anonymous redirect",
+    "finalUrl": "/login?next=/watchlist"
+  },
+  {
+    "route": "/account",
+    "auth": false,
+    "check": "anonymous redirect",
+    "finalUrl": "/login?next=/account"
+  }
+]
