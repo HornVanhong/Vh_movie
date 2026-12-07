@@ -1,7 +1,7 @@
 # Test Plan
 
 > **Last Updated:** 2026-12-07
-> Concrete test cases (`TC-001`–`TC-046`) created for `SPEC-001` through `SPEC-005` covering `FR-001`–`FR-015` and `NFR-001`–`NFR-005`.
+> Concrete test cases (`TC-001`–`TC-046`) created for `SPEC-001` through `SPEC-005` covering `FR-001`–`FR-015` and `NFR-001`–`NFR-005`. `TC-047`–`TC-053` added as `NFR-004` regression tests for owner-authorized `BUG-001`–`BUG-007`.
 
 ## 1. Strategy
 
@@ -65,6 +65,13 @@
 | TC-044 | FR-011 | SPEC-005 | integration | Owner calls `DELETE /api/v1/reviews/{reviewId}` | Returns `204 No Content`, review removed from DB | `backend/src/test/java/com/moviewebsite/api/review/ReviewControllerIT.java` | Pass |
 | TC-045 | FR-011, NFR-002 | SPEC-005 | integration | Non-owner calls `PATCH` or `DELETE /api/v1/reviews/{reviewId}` | Returns `403 Forbidden`, review remains untouched in DB | `backend/src/test/java/com/moviewebsite/api/review/ReviewControllerIT.java` | Pass |
 | TC-046 | FR-010, FR-011, FR-013 | SPEC-005 | e2e | Guest views public reviews; signed-in user creates, edits, and deletes own review on `/movies/550` | Public reviews visible to guest; owner CRUD updates list and aggregate score | `frontend/tests/components/MovieReviewsSection.test.tsx` + `frontend/tests/e2e/reviews.spec.ts` | Pass |
+| TC-047 | NFR-004 | SPEC-001 | e2e | BUG-001: Load all 8 routes at `375`/`768`/`1280` signed out and signed in; sweep signed-in widths `768`–`1023` with quick search focused | `scrollWidth − innerWidth ≤ 0` everywhere; header `Sign out` visible, one line, inside viewport at ≥768px | `frontend/tests/e2e/nfr004-responsive-a11y.spec.ts` | Pass |
+| TC-048 | NFR-004 | SPEC-002 | e2e + unit | BUG-002: Open trailer dialog by keyboard; Tab/Shift+Tab repeatedly; focus a focus guard; press Escape | Focus never leaves `role=dialog`; guards return focus to first/last control; Escape closes and focus returns to `Watch Trailer` | `frontend/tests/e2e/nfr004-responsive-a11y.spec.ts` + `frontend/tests/components/Nfr004A11yRegressions.test.tsx` | Pass |
+| TC-049 | NFR-004 | SPEC-003 | e2e + unit | BUG-003: Submit empty `/login` and `/register` forms (and register with only display name) | First invalid field focused; `aria-invalid=true`; error text exposed as accessible description via `aria-describedby` | `frontend/tests/e2e/nfr004-responsive-a11y.spec.ts` + `frontend/tests/components/Nfr004A11yRegressions.test.tsx` | Pass |
+| TC-050 | NFR-004 | SPEC-005 | e2e + unit | BUG-004: Tab into star rating; press ArrowRight/ArrowLeft/Home/End; Tab out | Exactly one star tabbable; arrows move focus and set `aria-checked` (wrapping); one Tab leaves the group | `frontend/tests/e2e/nfr004-responsive-a11y.spec.ts` + `frontend/tests/components/Nfr004A11yRegressions.test.tsx` | Pass |
+| TC-051 | NFR-004 | SPEC-001 | e2e + unit | BUG-005: At `375px` open the mobile menu by keyboard and press Escape | Menu closes, `aria-expanded=false`, focus returns to the toggle | `frontend/tests/e2e/nfr004-responsive-a11y.spec.ts` + `frontend/tests/components/Nfr004A11yRegressions.test.tsx` | Pass |
+| TC-052 | NFR-004 | SPEC-001 | e2e + unit | BUG-006: Render footer on `/`; fetch the logo asset | Official unmodified TMDB SVG served as `image/svg+xml` with alt text, shorter than the CineVault brand mark, next to the non-endorsement notice | `frontend/tests/e2e/nfr004-responsive-a11y.spec.ts` + `frontend/tests/components/Nfr004A11yRegressions.test.tsx` + `Footer.test.tsx` | Pass |
+| TC-053 | NFR-004 | SPEC-002 | e2e + unit | BUG-007: Render poster-less movie cards on `/search` and a standalone missing poster | Card link named `Title, Year, TMDB rating N out of 10` with no `No Poster` text; standalone placeholder is `role=img` `No poster available for Title` | `frontend/tests/e2e/nfr004-responsive-a11y.spec.ts` + `frontend/tests/components/Nfr004A11yRegressions.test.tsx` | Pass |
 
 ## 3. Test Data & Environments
 

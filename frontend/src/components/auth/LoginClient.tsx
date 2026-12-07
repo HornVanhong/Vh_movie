@@ -7,6 +7,7 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff, Film, LogIn } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
 import { ApiClientError } from "@/lib/api-client";
+import { FieldError, fieldErrorProps, useFocusFirstInvalid } from "@/components/auth/FieldError";
 import { getSafeRedirectPath } from "@/lib/safe-redirect";
 
 export function LoginClient() {
@@ -24,6 +25,7 @@ export function LoginClient() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const focusFirstInvalid = useFocusFirstInvalid(fieldErrors, [["email", "login-email"], ["password", "login-password"]]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -47,7 +49,10 @@ export function LoginClient() {
     event.preventDefault();
     setError(null);
 
-    if (!validateClient()) return;
+    if (!validateClient()) {
+      focusFirstInvalid();
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -115,12 +120,10 @@ export function LoginClient() {
               onChange={(e) => setEmail(e.target.value)}
               maxLength={255}
               placeholder="you@example.com"
-              aria-invalid={Boolean(fieldErrors.email)}
+              {...fieldErrorProps("login-email", fieldErrors.email)}
               className="h-11 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
             />
-            {fieldErrors.email && (
-              <p className="text-xs text-red-400">{fieldErrors.email}</p>
-            )}
+            <FieldError inputId="login-email" message={fieldErrors.email} />
           </div>
 
           <div className="space-y-1.5">
@@ -136,7 +139,7 @@ export function LoginClient() {
                 onChange={(e) => setPassword(e.target.value)}
                 maxLength={128}
                 placeholder="Enter your password"
-                aria-invalid={Boolean(fieldErrors.password)}
+                {...fieldErrorProps("login-password", fieldErrors.password)}
                 className="h-11 w-full rounded-lg border border-zinc-700 bg-zinc-950 pl-3.5 pr-10 text-sm text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
               />
               <button
@@ -152,9 +155,7 @@ export function LoginClient() {
                 )}
               </button>
             </div>
-            {fieldErrors.password && (
-              <p className="text-xs text-red-400">{fieldErrors.password}</p>
-            )}
+            <FieldError inputId="login-password" message={fieldErrors.password} />
           </div>
 
           <Button type="submit" disabled={submitting} className="mt-2 h-11 w-full">

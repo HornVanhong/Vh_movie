@@ -19,6 +19,34 @@ export function getSafeTrailers(videos: VideoDto[]): VideoDto[] {
   );
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), iframe, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function getFocusable(container: HTMLElement): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+  ).filter((el) => !el.hasAttribute("data-focus-guard"));
+}
+
+/** Keeps Tab / Shift+Tab focus cycling inside the open dialog (WCAG 2.4.3). */
+function trapFocus(event: KeyboardEvent, container: HTMLElement | null) {
+  if (!container) return;
+  const focusable = getFocusable(container);
+  if (focusable.length === 0) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+  const outside = !container.contains(active);
+
+  if (event.shiftKey && (active === first || outside)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || outside)) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 export function TrailerModal({
   movieTitle,
   videos,
@@ -29,6 +57,7 @@ export function TrailerModal({
   const safeVideos = getSafeTrailers(videos);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -43,6 +72,10 @@ export function TrailerModal({
       if (event.key === "Escape") {
         event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key === "Tab") {
+        trapFocus(event, dialogRef.current);
       }
     };
 
@@ -55,6 +88,15 @@ export function TrailerModal({
 
   if (!open || safeVideos.length === 0) return null;
 
+  // Focus guards catch Tab leaving the cross-origin YouTube iframe, whose key
+  // events never reach this window, and send focus back into the dialog.
+  const focusEdge = (edge: "first" | "last") => {
+    const container = dialogRef.current;
+    if (!container) return;
+    const focusable = getFocusable(container);
+    (edge === "first" ? focusable[0] : focusable[focusable.length - 1])?.focus();
+  };
+
   const activeVideo = safeVideos[selectedIndex] ?? safeVideos[0];
   const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(
     activeVideo.key.trim()
@@ -62,6 +104,7 @@ export function TrailerModal({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="trailer-modal-title"
@@ -72,6 +115,11 @@ export function TrailerModal({
         }
       }}
     >
+      <span
+        tabIndex={0}
+        data-focus-guard
+        onFocus={() => focusEdge("last")}
+      />
       <div className="w-full max-w-4xl overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl">
         <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -128,6 +176,11 @@ export function TrailerModal({
           </div>
         )}
       </div>
+      <span
+        tabIndex={0}
+        data-focus-guard
+        onFocus={() => focusEdge("first")}
+      />
     </div>
   );
 }

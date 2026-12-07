@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Film, Star } from "lucide-react";
+import { Star } from "lucide-react";
+import { PosterPlaceholder } from "@/components/movies/PosterPlaceholder";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatRating, getReleaseYear, getTmdbImageUrl } from "@/lib/tmdb-images";
 import type { MovieSummaryDto } from "@/types/movie";
@@ -18,10 +19,18 @@ export function MovieCard({ movie, className = "" }: MovieCardProps) {
   const posterUrl = imgError ? null : getTmdbImageUrl(movie.posterPath, "w500");
   const releaseYear = getReleaseYear(movie.releaseDate);
   const rating = formatRating(movie.voteAverage);
+  const accessibleName = [
+    movie.title,
+    releaseYear ? String(releaseYear) : null,
+    rating ? `TMDB rating ${rating} out of 10` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <Link
       href={`/movies/${movie.tmdbMovieId}`}
+      aria-label={accessibleName}
       className={`group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 ${className}`}
     >
       <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-900 shadow-lg transition-all duration-300 group-hover:-translate-y-1 group-hover:border-zinc-700 group-hover:shadow-red-950/20">
@@ -35,10 +44,12 @@ export function MovieCard({ movie, className = "" }: MovieCardProps) {
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-zinc-800/60 to-zinc-950 px-3 text-center text-zinc-500">
-            <Film className="h-8 w-8 text-zinc-600" aria-hidden="true" />
-            <span className="text-xs font-medium">No Poster</span>
-          </div>
+          <PosterPlaceholder
+            title={movie.title}
+            decorative
+            className="bg-gradient-to-b from-zinc-800/60 to-zinc-950 px-3 text-center text-zinc-500"
+            iconClassName="h-8 w-8 text-zinc-600"
+          />
         )}
 
         <div

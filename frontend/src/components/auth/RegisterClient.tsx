@@ -7,6 +7,7 @@ import { AlertCircle, Eye, EyeOff, Film, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
 import { ApiClientError } from "@/lib/api-client";
+import { FieldError, fieldErrorProps, useFocusFirstInvalid } from "@/components/auth/FieldError";
 import { getSafeRedirectPath } from "@/lib/safe-redirect";
 
 export function RegisterClient() {
@@ -25,6 +26,7 @@ export function RegisterClient() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const focusFirstInvalid = useFocusFirstInvalid(fieldErrors, [["displayName", "register-display-name"], ["email", "register-email"], ["password", "register-password"], ["confirmPassword", "register-confirm"]]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -58,7 +60,10 @@ export function RegisterClient() {
     event.preventDefault();
     setError(null);
 
-    if (!validateClient()) return;
+    if (!validateClient()) {
+      focusFirstInvalid();
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -81,6 +86,7 @@ export function RegisterClient() {
             mapped[item.field] = item.message;
           }
           setFieldErrors(mapped);
+          focusFirstInvalid();
         }
       } else {
         setError("Unable to create account right now. Please try again.");
@@ -128,12 +134,10 @@ export function RegisterClient() {
               onChange={(e) => setDisplayName(e.target.value)}
               maxLength={50}
               placeholder="e.g. Alex Chen"
-              aria-invalid={Boolean(fieldErrors.displayName)}
+              {...fieldErrorProps("register-display-name", fieldErrors.displayName)}
               className="h-11 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
             />
-            {fieldErrors.displayName && (
-              <p className="text-xs text-red-400">{fieldErrors.displayName}</p>
-            )}
+            <FieldError inputId="register-display-name" message={fieldErrors.displayName} />
           </div>
 
           <div className="space-y-1.5">
@@ -148,12 +152,10 @@ export function RegisterClient() {
               onChange={(e) => setEmail(e.target.value)}
               maxLength={255}
               placeholder="you@example.com"
-              aria-invalid={Boolean(fieldErrors.email)}
+              {...fieldErrorProps("register-email", fieldErrors.email)}
               className="h-11 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
             />
-            {fieldErrors.email && (
-              <p className="text-xs text-red-400">{fieldErrors.email}</p>
-            )}
+            <FieldError inputId="register-email" message={fieldErrors.email} />
           </div>
 
           <div className="space-y-1.5">
@@ -169,7 +171,7 @@ export function RegisterClient() {
                 onChange={(e) => setPassword(e.target.value)}
                 maxLength={128}
                 placeholder="Minimum 8 characters"
-                aria-invalid={Boolean(fieldErrors.password)}
+                {...fieldErrorProps("register-password", fieldErrors.password)}
                 className="h-11 w-full rounded-lg border border-zinc-700 bg-zinc-950 pl-3.5 pr-10 text-sm text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
               />
               <button
@@ -185,9 +187,7 @@ export function RegisterClient() {
                 )}
               </button>
             </div>
-            {fieldErrors.password && (
-              <p className="text-xs text-red-400">{fieldErrors.password}</p>
-            )}
+            <FieldError inputId="register-password" message={fieldErrors.password} />
           </div>
 
           <div className="space-y-1.5">
@@ -202,12 +202,10 @@ export function RegisterClient() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               maxLength={128}
               placeholder="Re-enter password"
-              aria-invalid={Boolean(fieldErrors.confirmPassword)}
+              {...fieldErrorProps("register-confirm", fieldErrors.confirmPassword)}
               className="h-11 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
             />
-            {fieldErrors.confirmPassword && (
-              <p className="text-xs text-red-400">{fieldErrors.confirmPassword}</p>
-            )}
+            <FieldError inputId="register-confirm" message={fieldErrors.confirmPassword} />
           </div>
 
           <Button type="submit" disabled={submitting} className="mt-2 h-11 w-full">

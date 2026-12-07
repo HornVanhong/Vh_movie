@@ -14,6 +14,7 @@ import {
   Star,
   User,
 } from "lucide-react";
+import { PosterPlaceholder } from "@/components/movies/PosterPlaceholder";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TrailerModal, getSafeTrailers } from "@/components/movies/TrailerModal";
@@ -265,10 +266,11 @@ export function MovieDetailClient({ rawId }: MovieDetailClientProps) {
                     className="object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-zinc-900 text-zinc-500">
-                    <Film className="h-10 w-10" aria-hidden="true" />
-                    <span className="text-xs font-medium">No Poster</span>
-                  </div>
+                  <PosterPlaceholder
+                    title={movie.title}
+                    className="bg-zinc-900 text-zinc-500"
+                    iconClassName="h-10 w-10"
+                  />
                 )}
               </div>
             </div>

@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, Bookmark, Film, RefreshCw, Trash2 } from "lucide-react";
+import { AlertCircle, Bookmark, RefreshCw, Trash2 } from "lucide-react";
+import { PosterPlaceholder } from "@/components/movies/PosterPlaceholder";
 import { PaginationControls } from "@/components/movies/PaginationControls";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,6 +32,7 @@ function WatchlistCard({
     <article className="group flex flex-col overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-900/70 transition-colors hover:border-zinc-700">
       <Link
         href={`/movies/${item.tmdbMovieId}`}
+        aria-label={`${item.movieTitle} poster`}
         className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
       >
         {posterUrl ? (
@@ -43,10 +45,12 @@ function WatchlistCard({
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-zinc-500">
-            <Film className="h-9 w-9" aria-hidden="true" />
-            <span className="text-xs font-medium">No Poster</span>
-          </div>
+          <PosterPlaceholder
+            title={item.movieTitle}
+            decorative
+            className="text-zinc-500"
+            iconClassName="h-9 w-9"
+          />
         )}
       </Link>
 

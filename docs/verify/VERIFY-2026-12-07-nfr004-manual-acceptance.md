@@ -1,171 +1,188 @@
 # Verification Report — NFR-004 Manual Acceptance Checklist (Section 4)
 
-> **Date:** 2026-12-07
-> **Requirement IDs:** NFR-004 (related: TC-006, TC-007, TC-011, TC-013)
-> **SPEC:** SPEC-001, SPEC-002, SPEC-004, SPEC-005
-> **Task:** CHORE-011
+> **Date:** 2026-12-07 (revision 2, after owner-authorized `BUG-001`–`BUG-007`)
+> **Requirement IDs:** NFR-004 (TC-006, TC-007, TC-011, TC-013, TC-047–TC-053)
+> **SPEC:** SPEC-001, SPEC-002, SPEC-003, SPEC-004, SPEC-005
+> **Tasks:** CHORE-011 (checklist), BUG-001–BUG-007 (fixes)
 > **Verifier:** AI verifier (agent pre-check). **Owner manual review: pending.**
-> **Result:** **Awaiting owner review.** The agent pre-check found 1 responsive defect and 5 accessibility or compliance findings (see §9). `NFR-004` stays **`Approved`**. It is **not** `Verified`.
+> **Result:** **Awaiting owner final review.** All 7 findings from revision 1 (F-1–F-7) are fixed, covered by regression tests, and re-checked by the agent. `NFR-004` stays **`Approved`**. It is **not** `Verified`.
 
 ## 1. Purpose and rules
 
 This document is the Section 4 manual acceptance checklist from `docs/tests/TEST-PLAN.md`, organised across all 8 routes, for the owner to review.
 
 - **Agent result** columns hold what the AI verifier measured in a real Chromium browser with keyboard input. The evidence is in `docs/verify/evidence/NFR-004/`.
-- **Owner result** columns are blank on purpose. Only the owner fills them in.
-- `NFR-004` may be promoted to `Verified` only after the owner completes §3–§8 and signs §11.
-- No application code was changed for this task. The findings in §9 are proposals only. Fixing them is a development task and needs owner authorisation.
+- **Owner result** columns are blank on purpose. Only the owner fills them in. The agent has not recorded any manual result on the owner's behalf.
+- `NFR-004` may be promoted to `Verified` only after the owner completes §3–§8 and signs §12.
+- Revision 1 (commit `41473a0`) evidence is kept unchanged in `docs/verify/evidence/NFR-004/before-fixes/` for before/after comparison.
 
-## 2. Environment and method
+## 2. Changes since revision 1 (owner-authorized fixes)
+
+| Bug | Finding | Change | Files |
+|-----|---------|--------|-------|
+| BUG-001 | F-1: signed-in navbar 33px overflow at 768px | Tighter `md` spacing. Quick search is `w-36` (focus `w-44`) below `lg`, with the original `w-52`/`w-64` at `lg+`. Display name truncates at 80px below `lg`. Auth buttons use `whitespace-nowrap`/`shrink-0`. No redesign; layout at `lg+` is unchanged. | `frontend/src/components/layout/Navbar.tsx` |
+| BUG-002 | F-2: trailer dialog did not trap focus | Tab/Shift+Tab now cycle inside the dialog. Two focus guards catch Tab leaving the cross-origin YouTube iframe, whose key events never reach the page, and return focus to the dialog. Escape and focus-return behaviour are kept. | `frontend/src/components/movies/TrailerModal.tsx` |
+| BUG-003 | F-3: login/register errors not linked or announced | New shared `FieldError` component plus `fieldErrorProps` (`aria-invalid` + `aria-describedby`) and `useFocusFirstInvalid`. After a failed submit, focus moves to the first invalid field in visual order. This also covers server-side `fieldErrors` on register. Validation rules are unchanged. | `frontend/src/components/auth/FieldError.tsx` (new), `LoginClient.tsx`, `RegisterClient.tsx` |
+| BUG-004 | F-4: star picker had 5 Tab stops and no arrow keys | WAI-ARIA radio-group pattern: roving `tabIndex` (one stop, on the checked star or star 1). Arrow keys move and select with wrapping, and Home/End go to the ends. Mouse/hover behaviour is unchanged. | `frontend/src/components/reviews/StarRatingInput.tsx` |
+| BUG-005 | F-5: Escape did not close the mobile menu | Escape closes the menu and returns focus to the toggle. Toggle icons are now `aria-hidden`. | `frontend/src/components/layout/Navbar.tsx` |
+| BUG-006 | F-6: TMDB mark was a text badge | Replaced with TMDB's official **"Alt short (blue)"** SVG, unmodified. Its SHA-256 `8e7b30f7…95f6c` equals the content hash in TMDB's published filename. Rendered at 12px tall, smaller than the CineVault mark, with alt text "TMDB (The Movie Database) logo", beside the existing non-endorsement notice. This matches SPEC-001 ("TMDB SVG logo asset complying with TMDB brand guidelines"). The notice text is unchanged (see §10 for owner decisions). | `frontend/public/attribution/tmdb-logo-alt-short-blue.svg` (new), `frontend/src/components/layout/Footer.tsx` |
+| BUG-007 | F-7: card names read "No Poster 8.1 …" | New shared `PosterPlaceholder`. It is decorative inside named links and `role="img"` "No poster available for {title}" when standalone (detail page). Movie-card links are named "{Title}, {Year}, TMDB rating {N} out of 10". The watchlist poster link is named "{Title} poster". | `frontend/src/components/movies/PosterPlaceholder.tsx` (new), `MovieCard.tsx`, `MovieDetailClient.tsx`, `WatchlistClient.tsx` |
+
+No backend, API contract, auth, watchlist or review logic was changed.
+
+## 3. Environment and method
 
 | Item | Value |
 |------|-------|
-| Commit under test | `307fa06` (frontend rebuilt with `npm run build` before the run) |
+| Code under test | Working tree for this commit (frontend rebuilt with `npm run build`) |
 | Server | `npm run start -- -H 127.0.0.1 -p 3000` (Next.js 15 production build) |
-| Browser | Playwright Chromium (`@playwright/test` from `frontend/node_modules`) |
-| API | `/api/v1/**` intercepted in the browser with synthetic fixtures, the same approach as `frontend/tests/e2e/*`. TMDB image and YouTube iframe requests were blocked, so posters show the "No Poster" fallback. |
-| Auth state | Guest for `/`, `/discover`, `/search`, `/login`, `/register`. Signed in as a synthetic `USER` for `/movies/550`, `/watchlist`, `/account`. Guest redirects for protected routes were checked separately. |
-| Viewports | `375×812` (mobile), `768×1024` (tablet), `1280×800` (desktop) |
-| Script | `docs/verify/evidence/NFR-004/agent-precheck-audit.cjs` (run: `node docs/verify/evidence/NFR-004/agent-precheck-audit.cjs <out-dir>` with the frontend server running) |
-| Raw results | `docs/verify/evidence/NFR-004/results.json` (24 route×viewport records + 2 redirect checks) |
-| Screenshots | `docs/verify/evidence/NFR-004/<route>-<viewport>.jpg` (24 full-page captures) |
+| Browser | Playwright Chromium |
+| API | `/api/v1/**` intercepted in the browser with synthetic fixtures (same approach as `frontend/tests/e2e/*`). TMDB image and YouTube iframe requests were blocked, so posters show the fallback and the trailer iframe is empty. |
+| Auth states | **Every route was run both signed out and signed in.** Signed out: `/watchlist` and `/account` redirect to `/login?next=…`. Signed in: `/login` and `/register` redirect to `/account`. The audit records the final URL. |
+| Viewports | `375×812`, `768×1024`, `1280×800` |
+| Script | `docs/verify/evidence/NFR-004/agent-precheck-audit.cjs` (run: `node docs/verify/evidence/NFR-004/agent-precheck-audit.cjs docs/verify/evidence/NFR-004` with the server running) |
+| Raw results | `docs/verify/evidence/NFR-004/results.json`: 48 records (8 routes × 3 viewports × 2 auth states) + 2 redirect checks |
+| Screenshots | `docs/verify/evidence/NFR-004/<route>-<viewport>-<signedin\|signedout>.jpg`: 48 full-page captures |
 
-**What the script measures on each route and viewport:**
-- Horizontal overflow: `scrollWidth − innerWidth`.
-- An accessible name on every visible interactive element.
-- A programmatic label on every form field.
-- A full Tab walk that records each stop and whether it shows a focus indicator (outline or ring).
-- The footer TMDB notice and mark.
-- Any text that implies TMDB endorsement.
-- Uncaught page errors.
-- Keyboard scenarios for each route.
+**Script changes since revision 1:**
+- It now runs both auth states.
+- It loads `/search?query=fight` directly.
+- The Tab walk no longer stops at the first `body` focus, which caused the revision 1 `/search` undercount.
+- It records header right edge, header Sign Out size, TMDB logo load/size, and the number of tabbable stars.
 
-**Owner method (suggested):** use a real browser with DevTools device mode at the 3 widths, a mouse-free keyboard pass (Tab / Shift+Tab / Enter / Space / Escape / arrows), and optionally VoiceOver (macOS: Cmd+F5) for the form-error and modal items.
+## 4. Automated verification (actual results)
 
-## 3. Responsive usability — route × viewport matrix
+| Command | Result |
+|---------|--------|
+| `cd frontend && npm run typecheck` | Pass (no errors) |
+| `cd frontend && npm run lint` | Pass ("No ESLint warnings or errors") |
+| `cd frontend && npm run build` | Pass (compiled; 10/10 static pages) |
+| `cd frontend && npm run test` (Vitest) | **35/35 pass**, 14 files. Was 26; +9 in `Nfr004A11yRegressions.test.tsx`. `Footer.test.tsx` updated for the logo. |
+| `cd frontend && npm run test:e2e` (Playwright) | **17/17 pass**. 8 existing + 9 in `nfr004-responsive-a11y.spec.ts`. |
+| `python3 -m unittest discover -s .claude/hooks -p "test_*.py"` | Pass (19 tests) |
+| `python3 .claude/hooks/trace_check.py` | `[guard:trace_check] OK` |
+| Regression-test validity | The 9 new Vitest tests were run against the **pre-fix** components: 8 failed as expected. The 9th tests the new `PosterPlaceholder` and cannot exist before the fix. The pre-fix browser measurements in `before-fixes/results.json` show the F-1 overflow (33px) that TC-047 now guards. |
+| Not re-run | Backend Maven suites and live `TC-004` (`test:e2e:live`). No backend or proxy code changed in this work. Their last results are in `VERIFY-2026-12-07-final-hardening.md`. |
 
-Pass criteria: no horizontal scroll; all content and controls are visible and usable; text does not clip or overlap; the footer attribution is visible.
+## 5. Responsive usability — route × viewport × auth-state matrix
 
-| # | Route | State | 375 agent | 768 agent | 1280 agent | Evidence | 375 owner | 768 owner | 1280 owner |
-|---|-------|-------|-----------|-----------|------------|----------|-----------|-----------|------------|
-| R1 | `/` | Guest | Pass (overflow 0) | Pass (0) | Pass (0) | `home-*.jpg` | ☐ | ☐ | ☐ |
-| R2 | `/discover` | Guest | Pass (0) | Pass (0) | Pass (0) | `discover-*.jpg` | ☐ | ☐ | ☐ |
-| R3 | `/search` (query "fight") | Guest | Pass (0) | Pass (0) | Pass (0) | `search-*.jpg` | ☐ | ☐ | ☐ |
-| R4 | `/movies/550` | Signed in | Pass (0) | **Fail (33px overflow, F-1)** | Pass (0) | `movies-550-*.jpg` | ☐ | ☐ | ☐ |
-| R5 | `/login` | Guest | Pass (0) | Pass (0) | Pass (0) | `login-*.jpg` | ☐ | ☐ | ☐ |
-| R6 | `/register` | Guest | Pass (0) | Pass (0) | Pass (0) | `register-*.jpg` | ☐ | ☐ | ☐ |
-| R7 | `/watchlist` | Signed in | Pass (0) | **Fail (33px overflow, F-1)** | Pass (0) | `watchlist-*.jpg` | ☐ | ☐ | ☐ |
-| R8 | `/account` | Signed in | Pass (0) | **Fail (33px overflow, F-1)** | Pass (0) | `account-*.jpg` | ☐ | ☐ | ☐ |
+Pass criteria: no horizontal scroll; content and controls are visible and usable; no clipped or overlapping text; footer attribution is visible. Agent values are `scrollWidth − innerWidth` (0 = no overflow).
 
-Additional responsive checks:
+| # | Route | Signed out 375 / 768 / 1280 (agent) | Signed in 375 / 768 / 1280 (agent) | Evidence | Owner (out) 375/768/1280 | Owner (in) 375/768/1280 |
+|---|-------|------|------|------|------|------|
+| R1 | `/` | 0 / 0 / 0 | 0 / 0 / 0 | `home-*` | ☐ ☐ ☐ | ☐ ☐ ☐ |
+| R2 | `/discover` | 0 / 0 / 0 | 0 / 0 / 0 | `discover-*` | ☐ ☐ ☐ | ☐ ☐ ☐ |
+| R3 | `/search?query=fight` | 0 / 0 / 0 | 0 / 0 / 0 | `search-*` | ☐ ☐ ☐ | ☐ ☐ ☐ |
+| R4 | `/movies/550` | 0 / 0 / 0 | 0 / 0 / 0 (was 33 at 768) | `movies-550-*` | ☐ ☐ ☐ | ☐ ☐ ☐ |
+| R5 | `/login` | 0 / 0 / 0 | → `/account`: 0 / 0 / 0 | `login-*` | ☐ ☐ ☐ | ☐ ☐ ☐ |
+| R6 | `/register` | 0 / 0 / 0 | → `/account`: 0 / 0 / 0 | `register-*` | ☐ ☐ ☐ | ☐ ☐ ☐ |
+| R7 | `/watchlist` | → `/login`: 0 / 0 / 0 | 0 / 0 / 0 (was 33 at 768) | `watchlist-*` | ☐ ☐ ☐ | ☐ ☐ ☐ |
+| R8 | `/account` | → `/login`: 0 / 0 / 0 | 0 / 0 / 0 (was 33 at 768) | `account-*` | ☐ ☐ ☐ | ☐ ☐ ☐ |
 
 | # | Check | Agent result | Owner |
 |---|-------|--------------|-------|
-| R9 | At 375px the desktop nav is replaced by the hamburger toggle, and the mobile menu lists every primary link | Pass (all 8 routes) | ☐ |
-| R10 | Owner spot-check at about 1440–1920px (NFR says "1280px+"): layout stays centred and readable | Not run by agent | ☐ |
-| R11 | Owner check with real TMDB posters and backdrops (live stack): images do not cause layout shift or overflow | Not run (images blocked in pre-check) | ☐ |
+| R9 | Signed-in header at 768px: Sign Out is visible, on one line, and inside the viewport | Pass. Sign Out right edge 744px (24px margin), height 36px, label "Sign Out", on all signed-in routes. At 1280px the right edge is 1248px. | ☐ |
+| R10 | Signed-in header 768–1023px with quick search focused (expands) | Pass. TC-047 sweep in 15px steps, no overflow. | ☐ |
+| R11 | At 375px the hamburger replaces the desktop nav in both auth states | Pass (48/48 records) | ☐ |
+| R12 | Owner spot-check about 1440–1920px | Not run by agent | ☐ |
+| R13 | Owner check with real TMDB posters and backdrops (live stack) | Not run (images blocked in agent run) | ☐ |
 
-## 4. Keyboard accessibility
-
-Pass criteria: every interactive control can be reached with Tab and operated with Enter or Space (or arrow keys where the pattern expects them). There are no keyboard traps. Escape closes overlays.
+## 6. Keyboard accessibility
 
 | # | Route | Check | Agent result | Owner |
 |---|-------|-------|--------------|-------|
-| K1 | All | Tab walk reaches every visible interactive element in a logical order (navbar → main → footer) | Pass. Stops = interactive count on every route and viewport. On `/search` the scripted walk stopped early (10 stops); a follow-up manual walk reached all 18 controls including result cards. | ☐ |
-| K2 | All (375) | The mobile menu toggle opens with Enter and sets `aria-expanded="true"` | Pass (8/8 routes) | ☐ |
-| K3 | All (375) | Escape closes the open mobile menu | **Fail.** The menu stays open; it closes only through the toggle (F-5). | ☐ |
-| K4 | All (768/1280) | Navbar quick-search (`role="search"`) is reachable and Enter submits to `/search` | Reachable (Pass). Submit to be confirmed by owner. | ☐ |
-| K5 | `/discover` | Genre chip operates with Enter (`aria-pressed="true"`, URL gets `genreId`) | Pass (all 3 viewports) | ☐ |
-| K6 | `/discover` | Sort select and year filter can be changed with the keyboard | Reachable and labelled (Pass). Value change to be confirmed by owner. | ☐ |
-| K7 | `/search` | Title input, Clear search, year filter, Search button and result cards are reachable and operable | Pass (reachable). Owner to confirm Clear and pagination. | ☐ |
-| K8 | `/movies/550` | "Watch Trailer" opens the modal with Enter, and focus moves to "Close trailer modal" | Pass | ☐ |
-| K9 | `/movies/550` | Trailer modal keeps focus inside while open | **Fail.** After Close → iframe, Tab moves to navbar links behind the modal (F-2). | ☐ |
-| K10 | `/movies/550` | Escape closes the trailer modal, and focus returns to "Watch Trailer" | Pass | ☐ |
-| K11 | `/movies/550` | Watchlist toggle operates with Enter. `aria-pressed` goes false→true and the label changes "Add…" → "Remove Fight Club from watchlist" | Pass | ☐ |
-| K12 | `/movies/550` | Star picker operates with the keyboard (Space on "4 stars" → `aria-checked="true"`) | Pass (operable) | ☐ |
-| K13 | `/movies/550` | Star picker follows the ARIA radio-group pattern (single Tab stop, arrow keys move selection) | **Deviation.** 5 separate Tab stops, and arrow keys do nothing (F-4). | ☐ |
-| K14 | `/movies/550` | Review textarea and Submit, plus Edit/Delete on your own review, are reachable and operable | Reachable (Pass). Owner to confirm the create/edit/delete cycle. | ☐ |
-| K15 | `/login`, `/register` | All fields, the show/hide password toggle and Submit are reachable, and Enter submits | Pass | ☐ |
-| K16 | `/watchlist` | Movie link and Remove control are reachable and operable | Reachable (Pass). Owner to confirm Remove → empty state. | ☐ |
-| K17 | `/account` | "Browse Movies" and "Sign Out" are reachable and operable | Reachable (Pass). Owner to confirm sign-out. | ☐ |
+| K1 | All | Tab reaches every visible interactive element in logical order (navbar → main → footer) | Pass. Tab stops equal the interactive count on every record. The one exception is signed-in `/movies/550`, which has 4 fewer stops; that is the intended effect of BUG-004 (5 stars → 1 stop). `/search` now reaches 18/18 at 768/1280 and 13/13 at 375. | ☐ |
+| K2 | All (375) | Mobile toggle opens with Enter; `aria-expanded="true"` | Pass (16/16 mobile records) | ☐ |
+| K3 | All (375) | Escape closes the mobile menu and focus returns to the toggle | **Pass** (was Fail). 16/16 records; TC-051. | ☐ |
+| K4 | All (768/1280) | Quick search reachable; Enter submits to `/search` | Reachable (Pass). Owner to confirm submit. | ☐ |
+| K5 | `/discover` | Genre chip operates with Enter (`aria-pressed="true"`, URL `genreId=28`) | Pass (6/6) | ☐ |
+| K6 | `/discover` | Sort select and year filter change by keyboard | Reachable and labelled (Pass). Owner to confirm value change. | ☐ |
+| K7 | `/search` | Input, Clear, year filter, Search and result cards reachable and operable | Reachable (Pass). Owner to confirm Clear and pagination. | ☐ |
+| K8 | `/movies/550` | Enter on "Watch Trailer" opens the dialog; focus moves to "Close trailer modal" | Pass (6/6) | ☐ |
+| K9 | `/movies/550` | Focus stays inside the open trailer dialog | **Pass** (was Fail). 6/6 records; TC-048 (Tab/Shift+Tab, 8 steps). **Owner check needed with a real trailer:** in the agent run the YouTube iframe was blocked, so tabbing *through the YouTube player's own controls* and back out through the focus guard was not tested in a browser. Vitest covers the guard logic. | ☐ |
+| K10 | `/movies/550` | Escape closes the dialog; focus returns to "Watch Trailer" | Pass (6/6) | ☐ |
+| K11 | `/movies/550` | Watchlist toggle with Enter: `aria-pressed` false→true, label "Add…" → "Remove Fight Club from watchlist" | Pass (signed in 3/3). Signed out: Enter sends the guest to `/login?next=/movies/550`, which is the existing designed behaviour. | ☐ |
+| K12 | `/movies/550` | Star picker: one Tab stop; arrow keys move and select; Space selects | **Pass** (was Deviation). Tabbable stars = 1; Space on "4 stars" → `aria-checked="true"`; ArrowRight moves focus. TC-050 covers wrap, Home/End and leaving the group with one Tab. | ☐ |
+| K13 | `/movies/550` | Review textarea, Submit, Edit/Delete on own review reachable and operable | Reachable (Pass). TC-046 passes. Owner to confirm CRUD by keyboard. | ☐ |
+| K14 | `/login`, `/register` | Fields, show/hide password and Submit reachable; Enter submits | Pass | ☐ |
+| K15 | `/watchlist` | Poster link, title link and Remove reachable and operable | Reachable (Pass). TC-039 passes. Owner to confirm Remove → empty state. | ☐ |
+| K16 | `/account` | "Browse Movies" and "Sign Out" reachable and operable | Reachable (Pass). Owner to confirm sign-out. | ☐ |
 
-## 5. Focus visibility
+**Script note:** in the signed-out `/movies/550` runs, the watchlist step left the movie page (guest redirect to `/login`), so the later star steps did not run for guests. This is expected because guests see a sign-in prompt instead of the review form. The page-level probes and screenshots were captured on the movie page before that step.
 
-Pass criteria: every focused control shows a clearly visible indicator with enough contrast against the dark theme, and the indicator is not clipped.
+## 7. Focus visibility
 
 | # | Check | Agent result | Owner |
 |---|-------|--------------|-------|
-| F1 | Every Tab stop on all 8 routes × 3 viewports shows an outline or ring when focused | Pass. 0 stops without an indicator across 24 runs (`stopsWithoutIndicator: []`). | ☐ |
-| F2 | The indicator is visually distinct on the dark background. Red `ring-red-500` is used on most controls; footer links rely on the browser default outline. | Needs human visual judgement | ☐ |
-| F3 | The focused element scrolls into view and is not hidden under the sticky navbar | Needs human visual judgement | ☐ |
-| F4 | Focus is visible inside the trailer modal (Close and trailer chips) | Pass (Close button has `focus-visible:ring-2`) | ☐ |
+| F1 | Every Tab stop shows an outline or ring when focused | Pass. 0 stops without an indicator across 48 records. | ☐ |
+| F2 | Indicator is clearly visible on the dark theme (red rings; footer links use the browser default outline) | Needs human visual judgement | ☐ |
+| F3 | Focused element is not hidden under the sticky navbar | Needs human visual judgement | ☐ |
+| F4 | Focus is visible on the star picker after arrow-key moves | Rings present (`focus-visible:ring-2`). Owner to judge visually. | ☐ |
 
-## 6. Form accessibility
-
-Pass criteria: every field has a programmatic label, errors are shown as text, errors are linked to their field and announced, and invalid state is exposed.
+## 8. Form accessibility
 
 | # | Route | Check | Agent result | Owner |
 |---|-------|-------|--------------|-------|
-| A1 | All | Every visible `input`, `select` and `textarea` has a `<label>`, `aria-label` or `aria-labelledby` | Pass (0 unlabelled fields across 24 runs) | ☐ |
-| A2 | All | Every interactive element has a non-empty accessible name | Pass (0 unnamed). Note: movie-card links are named "No Poster 8.1 Fight Club" when there is no poster (F-7). | ☐ |
-| A3 | `/login` | Submitting empty sets `aria-invalid="true"` and shows error text | Pass (2 fields `aria-invalid`, text shown) | ☐ |
-| A4 | `/register` | Submitting empty sets `aria-invalid="true"` and shows error text | Pass (3 fields `aria-invalid`, text shown) | ☐ |
-| A5 | `/login`, `/register` | Field error text is linked to its field (`aria-describedby`) and announced, and focus moves to the first invalid field | **Fail.** Not linked (0 `aria-describedby`), no live region for field errors, focus stays on Submit (F-3). Server/API errors *do* use `role="alert"`. | ☐ |
-| A6 | `/movies/550` | Star picker is a labelled `radiogroup` ("Star rating"); each star is named "N star(s)"; review textarea labelled "Review notes (optional)" with a 2000-character counter | Pass | ☐ |
-| A7 | `/discover`, `/search` | Sort select ("Sort movies by"), year filter ("Filter by release year") and title search ("Movie title search") are labelled | Pass | ☐ |
-| A8 | Navbar | Quick search labelled "Quick search movies" inside `role="search"` | Pass | ☐ |
+| A1 | All | Every visible field has a programmatic label | Pass (0 unlabelled, 48 records) | ☐ |
+| A2 | All | Every interactive element has a non-empty accessible name | Pass (0 unnamed, 48 records) | ☐ |
+| A3 | `/login` | Empty submit: `aria-invalid` + linked error + focus on first invalid field | **Pass** (was Fail). 2 invalid, 2 `aria-describedby`, focus on `login-email` (3/3 viewports). | ☐ |
+| A4 | `/register` | Empty submit: same | **Pass** (was Fail). 3 invalid, 3 `aria-describedby`, focus on `register-display-name` (3/3). TC-049 also checks focus skips a valid first field. | ☐ |
+| A5 | `/login`, `/register` | Screen reader announces the field error when focus lands on the field | Not testable by agent (no screen reader). **Owner check, e.g. VoiceOver Cmd+F5.** | ☐ |
+| A6 | `/movies/550` | Star picker `radiogroup` "Star rating"; stars named "N star(s)"; textarea labelled with a 2000-character counter | Pass | ☐ |
+| A7 | `/discover`, `/search`, navbar | Sort, year, title search and quick search labelled | Pass | ☐ |
+| A8 | `/`, `/discover`, `/search` | Movie-card link names contain no placeholder text | **Pass** (was Fail). e.g. "Fight Club, 1999, TMDB rating 8.1 out of 10"; 0 links named with "No Poster". | ☐ |
+| A9 | `/movies/550` | Missing poster is described: `role="img"` "No poster available for Fight Club" | Pass (TC-053) | ☐ |
 
-## 7. TMDB attribution and compliance
-
-Pass criteria: the required TMDB notice and logo are shown, they follow TMDB's current API terms and logo guidelines, and nothing implies TMDB endorsement.
+## 9. TMDB attribution and compliance
 
 | # | Check | Agent result | Owner |
 |---|-------|--------------|-------|
-| T1 | Footer text "This product uses the TMDB API but is not endorsed or certified by TMDB." is visible on all 8 routes at all 3 viewports | Pass (24/24) | ☐ |
-| T2 | No page text claims TMDB endorsement, certification or partnership | Pass (24/24) | ☐ |
-| T3 | The TMDB mark follows TMDB's logo rules | **Owner decision (F-6).** The footer shows a styled text badge "TMDB", not an official TMDB logo asset. The owner should compare it with TMDB's current attribution/logo guidelines before launch. | ☐ |
-| T4 | The CineVault brand is more prominent than the TMDB mark | Pass (visual, from screenshots) | ☐ |
-| T5 | Attribution renders cleanly at 375px (wraps, not clipped) | Pass (`*-375.jpg`) | ☐ |
+| T1 | Footer notice "This product uses the TMDB API but is not endorsed or certified by TMDB." visible on every route, width and state | Pass (48/48) | ☐ |
+| T2 | No text claims TMDB endorsement, certification or partnership | Pass (48/48) | ☐ |
+| T3 | Official, unmodified TMDB logo shown | **Pass** (was Owner decision). The "Alt short (blue)" SVG from `themoviedb.org/about/logos-attribution` loaded on 48/48 records. Its SHA-256 matches the hash in TMDB's file name; the colour and aspect ratio are untouched. | ☐ |
+| T4 | TMDB logo less prominent than the CineVault mark | Pass. Logo 12px tall vs a 32px brand icon plus text; TC-052 asserts this. | ☐ |
+| T5 | Attribution renders cleanly at 375px | Pass (`*-375-*.jpg`) | ☐ |
 
-## 8. Remaining Section 4 items (cross-referenced to automated evidence)
+Sources read on 2026-12-07: `themoviedb.org/about/logos-attribution`, `developer.themoviedb.org/docs/faq`, `themoviedb.org/api-terms-of-use` (last updated 2023-10-20). TMDB rules confirmed:
+- The logo is required.
+- Use approved logos only, without modifying colour or aspect ratio.
+- The logo must be less prominent than the application's own mark.
+- Use of the logo must not imply endorsement.
 
-These are on the Section 4 list in `TEST-PLAN.md`. Automated tests already cover them; the owner confirms during the manual pass.
+No minimum-size or clear-space rule was published on those pages.
+
+## 10. Owner decisions raised by BUG-006 (not implemented)
+
+These need owner or SPEC decisions. The agent did not change approved SPEC wording or add new scope.
+
+| ID | Topic | Observation | Options |
+|----|-------|-------------|---------|
+| D-1 | Notice wording | The approved SPEC-001 wording matches TMDB's **FAQ**. The binding **API Terms §3** wording is longer: "This [product] uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." | Keep the FAQ wording, or raise a Change Request to SPEC-001 to adopt the Terms wording. This is a one-line text change. |
+| D-2 | Placement | The FAQ says attribution "must be within your application's 'About' or 'Credits' type section". CineVault has no About/Credits page; the notice and logo are in the footer on every page. | Accept footer placement, or approve a new About/Credits page (new scope). |
+| D-3 | Caching duration (pre-launch) | API Terms §1.C prohibits caching TMDB information "for longer than 6 months". The short-TTL server caches comply. However, **watchlist snapshots** (`movie_title`, `poster_path`, `release_year`, SPEC-004) persist for as long as the item stays saved. | Owner/legal review before launch. Possible follow-up: refresh or expire snapshots older than 6 months. Not changed here. |
+| D-4 | Commercial use (pre-launch) | API Terms §2 requires a separate agreement with TMDB for commercial use. | Confirm before any commercial launch. Already listed under "TMDB and Content Rules" in AGENTS.md. |
+
+## 11. Remaining Section 4 items (cross-referenced)
 
 | # | Section 4 item | Agent / automated evidence | Owner |
 |---|----------------|----------------------------|-------|
-| S1 | Loading skeletons, empty, not-found and provider-error retry states are clear | TC-011, TC-013, TC-018 (Vitest + Playwright, Pass) | ☐ |
-| S2 | Anonymous users cannot access protected operations or another user's watchlist | Agent: guest `/watchlist` → `/login?next=/watchlist`, `/account` → `/login?next=/account`. Backend: TC-036, TC-037 (Pass). | ☐ |
-| S3 | Users cannot modify or delete another user's watchlist or reviews | TC-038, TC-045 (Pass) | ☐ |
-| S4 | No secrets in browser bundles, client logs or server logs | TC-032 (Pass), `VERIFY-2026-12-07-final-hardening.md`. Agent run: 0 uncaught page errors. | ☐ |
+| S1 | Loading, empty, not-found and provider-error retry states are clear | TC-011, TC-013, TC-018 (Pass) | ☐ |
+| S2 | Anonymous users cannot access protected operations or another user's watchlist | Agent: guest `/watchlist` and `/account` redirect to `/login?next=…`. TC-036, TC-037 (last run Pass, backend unchanged). | ☐ |
+| S3 | Users cannot modify or delete another user's watchlist or reviews | TC-038, TC-045 (last run Pass, backend unchanged) | ☐ |
+| S4 | No secrets in browser bundles, client logs or server logs | `tests/security/bundle-secrets.test.ts` (Pass in this run), TC-032. 0 uncaught page errors in 48 records. | ☐ |
 
-## 9. Findings (proposed, not fixed)
+## 12. Production security requirements (maintained, unchanged)
 
-None of these were fixed. Each would need an owner-approved `BUG-###` task before any code changes.
-
-| ID | Severity (proposed) | Routes / viewport | Finding | Suggested direction |
-|----|---------------------|-------------------|---------|---------------------|
-| F-1 | **High: blocks NFR-004 as written** | `/movies/550`, `/watchlist`, `/account` (any signed-in page) at 768px | The signed-in desktop navbar group (`hidden md:flex`: user button + Sign Out) ends at x=801 in a 768px viewport. This causes 33px of horizontal scroll, and "Sign Out" wraps onto 2 lines and is clipped. Guests at 768px are not affected. Evidence: `account-768.jpg`. TC-006 did not catch this because its viewport tests run as a guest. | Switch to the hamburger menu below `lg`, or shrink/hide the quick-search box at `md` when signed in. Add a signed-in 768px case to TC-006. |
-| F-2 | Medium | `/movies/550` (all) | The trailer dialog has `aria-modal="true"`, but focus is not trapped: Tab leaves the dialog to page content behind it. | Add a Tab/Shift+Tab focus loop inside `TrailerModal`, or make the background `inert`. |
-| F-3 | Medium | `/login`, `/register` | Client-side field errors are visible and `aria-invalid` is set, but the error `<p>` is not linked to its field with `aria-describedby`, it is not announced, and focus is not moved to the first invalid field. | Add `id` + `aria-describedby`, and focus the first invalid field on submit. |
-| F-4 | Low | `/movies/550` | `StarRatingInput` uses `role="radiogroup"`/`radio` but gives 5 Tab stops and no arrow-key handling. It works, but it does not match the ARIA pattern that screen-reader users expect. | Use a roving `tabIndex` with Left/Right arrow keys, or use native radio inputs. |
-| F-5 | Low | All at 375px | Escape does not close the open mobile menu. | Close on Escape and return focus to the toggle. |
-| F-6 | Owner decision | All (footer) | The TMDB mark is a text badge, not an official TMDB logo asset. The footer also puts `aria-label` on a plain `<span>`, which screen readers may ignore. | The owner confirms what TMDB's current terms require. If a logo is required, use the official asset as TMDB's guidelines specify. |
-| F-7 | Low | `/`, `/discover`, `/search` | Movie-card link names include the placeholder and score ("No Poster 8.1 Fight Club"). | Give the link `aria-label={title}`, or hide the placeholder text from assistive technology. |
-
-**Agent recommendation:** at least **F-1** should be fixed and re-checked before `NFR-004` is promoted, because it breaks the requirement's own "core journeys work at 768px" criterion. The owner decides whether F-2–F-7 block acceptance or become follow-ups.
-
-## 10. Production security requirements (maintained, unchanged)
-
-This task changed no code, configuration or infrastructure. The production requirements documented in `VERIFY-2026-12-07-final-hardening.md` still apply before any deployment:
+This work changed only frontend UI components, one static public asset, and tests/docs. The production requirements in `VERIFY-2026-12-07-final-hardening.md` still apply before any deployment:
 - `COOKIE_SECURE=true`
 - a strong `JWT_SECRET` (≥32 characters)
 - a real server-side `TMDB_API_KEY`, never exposed to the client
 - `OPENAPI_UI_ENABLED=false`
-- no secrets committed
+- no committed secrets
 
-No deployment or infrastructure work was started.
+The new SVG is a static file with no scripts. No deployment or infrastructure work was started.
 
-## 11. Owner sign-off
+## 13. Owner sign-off
 
 | Field | Value |
 |-------|-------|
@@ -173,17 +190,16 @@ No deployment or infrastructure work was started.
 | Date | |
 | Browser(s) / device(s) used | |
 | Screen reader used (optional) | |
-| §3 Responsive | ☐ Pass ☐ Fail |
-| §4 Keyboard | ☐ Pass ☐ Fail |
-| §5 Focus visibility | ☐ Pass ☐ Fail |
-| §6 Forms | ☐ Pass ☐ Fail |
-| §7 TMDB attribution | ☐ Pass ☐ Fail |
-| §8 Other Section 4 items | ☐ Pass ☐ Fail |
-| Findings accepted as follow-ups (IDs) | |
-| Findings that must be fixed before Verified (IDs) | |
-| Decision | ☐ Promote NFR-004 to Verified ☐ Keep Approved pending fixes |
+| §5 Responsive (both auth states) | ☐ Pass ☐ Fail |
+| §6 Keyboard | ☐ Pass ☐ Fail |
+| §7 Focus visibility | ☐ Pass ☐ Fail |
+| §8 Forms | ☐ Pass ☐ Fail |
+| §9 TMDB attribution | ☐ Pass ☐ Fail |
+| §10 Decisions D-1 / D-2 / D-3 / D-4 | |
+| §11 Other Section 4 items | ☐ Pass ☐ Fail |
+| Decision | ☐ Promote NFR-004 to Verified ☐ Keep Approved pending further work |
 | Notes | |
 
 ## Decision
 
-`NFR-004` remains **`Approved`**. The AI verifier does not promote it. Promotion requires the owner to complete and sign §11. Given F-1, the agent recommends a fix-and-recheck cycle first, which needs owner authorisation.
+`NFR-004` remains **`Approved`**. The AI verifier does not promote it. All agent-measurable checks pass after `BUG-001`–`BUG-007`. Promotion requires the owner to complete the checklist and sign §13. Items only a human can judge are marked "Owner check" (K9 with a live trailer, A5 screen reader, F2–F4 visual focus, R12–R13).

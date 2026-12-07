@@ -19,17 +19,11 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| BUG-001 | Fix signed-in navbar overflow at 768px (F-1) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
-| BUG-002 | Trap focus inside trailer dialog (F-2) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
-| BUG-003 | Link/announce login & register field errors, focus first invalid (F-3) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
-| BUG-004 | Star rating radio-group keyboard pattern (F-4) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
-| BUG-005 | Escape closes mobile menu (F-5) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
-| BUG-006 | Verify/correct official TMDB logo & attribution (F-6) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
-| BUG-007 | Missing-poster accessible names on movie cards (F-7) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
+| - | No active tasks claimed; NFR-004 revision 2 report awaiting owner final manual review (`VERIFY-2026-12-07-nfr004-manual-acceptance.md`) | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS
 
-- NFR-004 owner review: agent pre-check found F-1 (signed-in navbar overflows 33px at 768px) plus F-2–F-7; awaiting owner decision on which become `BUG-###` tasks. No fixes started.
+- NFR-004 owner final review: `BUG-001`–`BUG-007` fixed and agent-verified; owner checklist + sign-off pending. Owner decisions D-1 (notice wording), D-2 (About/Credits placement), D-3 (watchlist snapshot 6-month caching rule), D-4 (commercial use) are open in the report §10.
 
 - Note: `docker-compose.yml` default port `5432` conflicts with an already-running local system PostgreSQL 18 daemon on this macOS host; Testcontainers provisions dedicated `postgres:16-alpine` containers cleanly on ephemeral ports.
 

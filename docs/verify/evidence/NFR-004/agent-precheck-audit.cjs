@@ -1,4 +1,4 @@
-// NFR-004 agent pre-check: 8 routes x 3 viewports. Mocked /api/v1 (same approach as tests/e2e).
+// NFR-004 agent pre-check (post BUG-001..007): 8 routes x 3 viewports x signed-out/signed-in. Mocked /api/v1 (same approach as tests/e2e).
 const path = require("path");
 const fs = require("fs");
 const { chromium } = require(path.resolve(__dirname, "../../../../frontend/node_modules/@playwright/test"));
@@ -13,14 +13,14 @@ const VIEWPORTS = [
   { name: "1280", width: 1280, height: 800 },
 ];
 const ROUTES = [
-  { path: "/", auth: false },
-  { path: "/discover", auth: false },
-  { path: "/search", auth: false, setup: async (p) => { const i = p.getByRole("searchbox").or(p.locator("main input[type=search], main input[type=text]")).first(); await i.fill("fight"); await p.waitForTimeout(900); } },
-  { path: "/movies/550", auth: true },
-  { path: "/login", auth: false },
-  { path: "/register", auth: false },
-  { path: "/watchlist", auth: true },
-  { path: "/account", auth: true },
+  { path: "/" },
+  { path: "/discover" },
+  { path: "/search?query=fight" },
+  { path: "/movies/550" },
+  { path: "/login" },
+  { path: "/register" },
+  { path: "/watchlist" },
+  { path: "/account" },
 ];
 
 const movie = (id, title) => ({ tmdbMovieId: id, title, overview: "Synthetic overview.", posterPath: null, backdropPath: null, releaseDate: "1999-10-15", voteAverage: 8.1, genreIds: [18] });
@@ -73,9 +73,11 @@ const PROBE_STATIC = () => {
     unnamed, unlabeledFields: unlabeled, fieldCount: fields.length,
     overflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
     attribution: !!footer && /uses the TMDB API but is not endorsed or certified by TMDB/i.test(footer.innerText),
-    tmdbMark: !!footer && /\bTMDB\b/.test(footer.querySelector("[aria-label*='TMDB']")?.textContent || ""),
     endorsementClaim: /(endorsed|certified|partnered|official)\s+(by|with)\s+TMDB/i.test(document.body.innerText.replace(/not endorsed or certified by TMDB/gi, "")),
     h1: [...document.querySelectorAll("h1")].map((h) => h.textContent.trim()),
+    headerRightEdge: Math.max(0, ...[...document.querySelectorAll("header *")].filter(vis).map((e) => Math.round(e.getBoundingClientRect().right))),
+    headerSignOut: (() => { const b = document.querySelector("header button[aria-label='Sign out']"); if (!b || !vis(b)) return null; const r = b.getBoundingClientRect(); return { right: Math.round(r.right), height: Math.round(r.height), text: b.innerText.trim() }; })(),
+    tmdbLogo: (() => { const i = footer?.querySelector("img[alt*='TMDB']"); return i ? { alt: i.alt, src: i.getAttribute("src"), height: Math.round(i.getBoundingClientRect().height), loaded: i.complete && i.naturalWidth > 0 } : null; })(),
     lang: document.documentElement.lang,
   };
 };
@@ -93,12 +95,12 @@ const PROBE_FOCUS = () => {
 async function tabWalk(page, max = 80) {
   await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
   await page.locator("body").focus().catch(() => {});
-  const stops = []; const seen = new Set();
+  const stops = []; const seen = new Set(); let bodyHits = 0;
   for (let i = 0; i < max; i++) {
     await page.keyboard.press("Tab");
     await page.waitForTimeout(40);
     const f = await page.evaluate(PROBE_FOCUS);
-    if (!f) { if (stops.length) break; else continue; }
+    if (!f) { if (stops.length && ++bodyHits >= 2) break; continue; }
     const key = `${f.tag}|${f.role}|${f.label}`;
     if (seen.has(key) && stops.length > 3 && key === `${stops[0].tag}|${stops[0].role}|${stops[0].label}`) break; // wrapped
     seen.add(key); stops.push(f);
@@ -121,6 +123,7 @@ async function scenarios(page, route, vp) {
       if (!r.mobileMenuClosesOnEscape) { await t.focus(); await kb.press("Enter"); }
     }
     if (route.path === "/movies/550") {
+      r.cardOrPosterNamesWithPlaceholder = await page.evaluate(() => [...document.querySelectorAll("a")].filter((a) => /No Poster/.test(a.getAttribute("aria-label") || a.innerText)).length);
       const trig = page.getByRole("button", { name: /trailer/i }).first();
       await trig.focus(); await kb.press("Enter");
       const dlg = page.getByRole("dialog");
@@ -145,9 +148,10 @@ async function scenarios(page, route, vp) {
         await page.getByRole("radio", { name: "1 star" }).focus();
         let tabs = 0; for (; tabs < 6; tabs++) { await kb.press("Tab"); if (!/^\d stars?$/.test(await focusedName())) break; }
         r.starTabStopsInGroup = tabs + 1;
+        r.starTabbableCount = await page.evaluate(() => [...document.querySelectorAll("[role=radiogroup] [role=radio]")].filter((b) => b.tabIndex === 0).length);
       } else r.starPicker = "not rendered";
     }
-    if (route.path === "/login" || route.path === "/register") {
+    if (page.url().endsWith("/login") || page.url().endsWith("/register")) {
       const submit = page.locator("main form button[type=submit], main form button:not([type])").first();
       await submit.focus(); await kb.press("Enter"); await page.waitForTimeout(300);
       r.emptySubmitErrors = await page.evaluate(() => {
@@ -171,25 +175,28 @@ async function scenarios(page, route, vp) {
   const browser = await chromium.launch();
   const results = [];
   for (const route of ROUTES) {
+   for (const auth of [false, true]) {
     for (const vp of VIEWPORTS) {
       const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
       const page = await ctx.newPage();
       const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
-      await mock(page, route.auth);
+      await mock(page, auth);
       await page.goto(BASE + route.path, { waitUntil: "networkidle" });
       if (route.setup) await route.setup(page);
       await page.waitForTimeout(400);
       const stat = await page.evaluate(PROBE_STATIC);
-      const shot = `${route.path === "/" ? "home" : route.path.slice(1).replace(/\//g, "-")}-${vp.name}.jpg`;
+      const slug = route.path === "/" ? "home" : route.path.slice(1).split("?")[0].replace(/\//g, "-");
+      const shot = `${slug}-${vp.name}-${auth ? "signedin" : "signedout"}.jpg`;
       await page.screenshot({ path: path.join(OUT, shot), type: "jpeg", quality: 55, fullPage: true });
       const stops = await tabWalk(page);
       await page.goto(BASE + route.path, { waitUntil: "networkidle" });
       if (route.setup) await route.setup(page);
       const sc = await scenarios(page, route, vp);
-      results.push({ route: route.path, auth: route.auth, viewport: vp.name, finalUrl: page.url().replace(BASE, ""), screenshot: shot, ...stat, tabStops: stops.length, stopsWithoutIndicator: stops.filter((s) => !s.indicator).map((s) => `${s.tag}:${s.label}`), stopsNotFocusVisible: stops.filter((s) => !s.focusVisible).length, scenarios: sc, pageErrors: errors });
+      results.push({ route: route.path, auth, viewport: vp.name, finalUrl: page.url().replace(BASE, ""), screenshot: shot, ...stat, tabStops: stops.length, stopsWithoutIndicator: stops.filter((s) => !s.indicator).map((s) => `${s.tag}:${s.label}`), stopsNotFocusVisible: stops.filter((s) => !s.focusVisible).length, scenarios: sc, pageErrors: errors });
       await ctx.close();
       process.stdout.write(".");
     }
+   }
   }
   // Anonymous access to protected routes
   for (const p of ["/watchlist", "/account"]) {

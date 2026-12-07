@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Film, LogOut, Menu, Search, User, X } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 
@@ -18,6 +18,19 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        menuToggleRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen]);
 
   const handleQuickSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -44,7 +57,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-8">
+        <div className="flex min-w-0 items-center gap-5 lg:gap-8">
           <Link
             href="/"
             className="flex items-center gap-2 text-lg font-bold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-md"
@@ -55,7 +68,7 @@ export function Navbar() {
             <span>CineVault</span>
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-4 lg:gap-6">
             {navLinks.map((item) => (
               <Link
                 key={item.href}
@@ -68,7 +81,7 @@ export function Navbar() {
           </nav>
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex shrink-0 items-center gap-2 lg:gap-3">
           <form onSubmit={handleQuickSearch} role="search" className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
@@ -82,7 +95,7 @@ export function Navbar() {
               maxLength={100}
               placeholder="Search titles..."
               aria-label="Quick search movies"
-              className="h-9 w-52 rounded-lg border border-zinc-800 bg-zinc-900 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 transition-all focus:w-64 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+              className="h-9 w-36 rounded-lg border border-zinc-800 bg-zinc-900 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 transition-all focus:w-44 lg:w-52 lg:focus:w-64 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
             />
           </form>
 
@@ -98,14 +111,14 @@ export function Navbar() {
                 className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
               >
                 <User className="h-4 w-4 text-red-400" aria-hidden="true" />
-                <span className="max-w-[120px] truncate">{user.displayName}</span>
+                <span className="max-w-[80px] truncate lg:max-w-[120px]">{user.displayName}</span>
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
                 aria-label="Sign out"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-800 px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-zinc-900 hover:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-800 px-2.5 text-sm font-medium lg:px-3 text-zinc-300 transition-colors hover:bg-zinc-900 hover:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 <span>Sign Out</span>
@@ -115,13 +128,13 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                className="inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className="inline-flex h-9 items-center rounded-lg bg-red-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-red-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
               >
                 Create Account
               </Link>
@@ -130,13 +143,18 @@ export function Navbar() {
         </div>
 
         <button
+          ref={menuToggleRef}
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
           className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:text-white md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileOpen ? (
+            <X className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          )}
         </button>
       </div>
 

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Film } from "lucide-react";
 
@@ -27,12 +28,16 @@ export function Footer() {
               Search
             </Link>
           </div>
-          <span
-            aria-label="Powered by TMDB metadata"
-            className="inline-flex items-center rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-semibold tracking-wider text-sky-400"
-          >
-            TMDB
-          </span>
+          {/* Official TMDB "Alt short (blue)" logo, unmodified, from
+              themoviedb.org/about/logos-attribution. Kept smaller than the
+              CineVault mark, as TMDB's logo guidelines require. */}
+          <Image
+            src="/attribution/tmdb-logo-alt-short-blue.svg"
+            alt="TMDB (The Movie Database) logo"
+            width={92}
+            height={12}
+            className="h-3 w-auto"
+          />
         </div>
       </div>
     </footer>

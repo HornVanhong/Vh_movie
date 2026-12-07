@@ -8,6 +8,6 @@ describe("Footer (TC-007)", () => {
     expect(
       screen.getByText(/This product uses the TMDB API but is not endorsed or certified by TMDB\./i)
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("Powered by TMDB metadata")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "TMDB (The Movie Database) logo" })).toBeInTheDocument();
   });
 });
