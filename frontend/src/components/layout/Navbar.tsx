@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import { Film, Menu, Search, X } from "lucide-react";
 
 const navLinks = [
@@ -11,7 +12,20 @@ const navLinks = [
 ];
 
 export function Navbar() {
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [quickQuery, setQuickQuery] = useState("");
+
+  const handleQuickSearch = (event: FormEvent) => {
+    event.preventDefault();
+    const trimmed = quickQuery.trim();
+    setMobileOpen(false);
+    if (!trimmed) {
+      router.push("/search");
+      return;
+    }
+    router.push(`/search?query=${encodeURIComponent(trimmed)}`);
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
@@ -41,14 +55,21 @@ export function Navbar() {
         </div>
 
         <div className="hidden md:flex items-center gap-3">
-          <Link
-            href="/search"
-            aria-label="Search movies"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-sm text-zinc-400 transition-colors hover:border-zinc-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-          >
-            <Search className="h-4 w-4" aria-hidden="true" />
-            <span>Search titles...</span>
-          </Link>
+          <form onSubmit={handleQuickSearch} role="search" className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={quickQuery}
+              onChange={(e) => setQuickQuery(e.target.value)}
+              maxLength={100}
+              placeholder="Search titles..."
+              aria-label="Quick search movies"
+              className="h-9 w-52 rounded-lg border border-zinc-800 bg-zinc-900 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 transition-all focus:w-64 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+            />
+          </form>
           <Link
             href="/login"
             className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
