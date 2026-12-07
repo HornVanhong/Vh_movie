@@ -20,7 +20,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given TMDB returns no results for a collection, when the page loads, then an empty state is displayed.
   - Given TMDB is unavailable, when the page loads, then an error state is displayed without exposing secrets or stack traces.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-002: Search movies by title
 - **Links:** PRD-002
@@ -33,7 +33,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given a query with no matches, when search completes, then a no-results state is displayed.
   - Given a TMDB timeout or failure, when search is requested, then the UI displays a recoverable error state.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-003: View movie details
 - **Links:** PRD-003
@@ -46,7 +46,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given a movie ID that does not exist in TMDB, when the detail page is requested, then a not-found state is displayed.
   - Given optional fields such as cast or trailer are absent, when details render, then the page renders cleanly without errors.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-004: Register an account
 - **Links:** PRD-004
@@ -161,7 +161,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given valid genre and sort parameters, when a visitor browses the catalogue, then matching paginated movies in the requested order are displayed.
   - Given an unsupported `sortBy` value, when the request is sent, then `400 Bad Request` is returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-013: View public movie reviews
 - **Links:** PRD-006
@@ -269,3 +269,4 @@ Do not store raw passwords, raw refresh tokens, or TMDB secrets in application t
 |------|----|--------|-------------|
 | 2026-12-07 | FR-001–FR-011, NFR-001–NFR-005 | Initial functional and non-functional draft | Pending |
 | 2026-12-07 | FR-001–FR-015, NFR-001–NFR-005 | Updated existing FRs/NFRs for owner decisions and added FR-012 (genre browse/filter/sort), FR-013 (public reviews), FR-014 (refresh session), FR-015 (current user profile); OQ-FRD-007 and OQ-FRD-008 resolved; approved for Phase 2 | Human project owner |
+| 2026-12-07 | FR-001, FR-002, FR-003, FR-012 | Promoted to Verified with Phase 4–6 verification evidence (`TC-009`–`TC-020`) | Human project owner |
