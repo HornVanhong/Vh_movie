@@ -19,7 +19,10 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| - | No active tasks claimed; NFR-004 revision 2 report awaiting owner final manual review (`VERIFY-2026-12-07-nfr004-manual-acceptance.md`) | - | - | - | - |
+| CHORE-012 | D-1: adopt TMDB API Terms attribution wording (footer + SPEC-001 + tests) | NFR-004 | claude-code (analyst/developer) | in-progress | 2026-12-07 |
+| CHORE-013 | D-2: Credits page change request proposal (OQ-FRD-010; docs only, no code) | NFR-004 | claude-code (analyst/developer) | in-progress | 2026-12-07 |
+| CHORE-014 | D-3: TMDB-derived persistent data audit, retention/refresh proposal, TMDB clarification draft (docs only) | NFR-003, NFR-004, FR-007, FR-008 | claude-code (analyst/developer) | in-progress | 2026-12-07 |
+| CHORE-015 | D-4: document commercial-use restriction and confirmation questions (docs only) | NFR-004 | claude-code (analyst/developer) | in-progress | 2026-12-07 |
 
 ## BLOCKED / OPEN QUESTIONS
 
