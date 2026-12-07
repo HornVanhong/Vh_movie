@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Film } from "lucide-react";
+import { TMDB_ATTRIBUTION_NOTICE } from "@/lib/attribution";
 
 export function Footer() {
   return (
@@ -12,7 +13,7 @@ export function Footer() {
             <span>CineVault</span>
           </div>
           <p className="max-w-md text-xs text-zinc-400">
-            This product uses the TMDB API but is not endorsed or certified by TMDB.
+            {TMDB_ATTRIBUTION_NOTICE}
           </p>
         </div>
 

@@ -6,7 +6,7 @@ describe("Footer (TC-007)", () => {
   it("renders TMDB attribution notice without endorsement claim", () => {
     render(<Footer />);
     expect(
-      screen.getByText(/This product uses the TMDB API but is not endorsed or certified by TMDB\./i)
+      screen.getByText(/This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB\./i)
     ).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "TMDB (The Movie Database) logo" })).toBeInTheDocument();
   });

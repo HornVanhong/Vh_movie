@@ -36,7 +36,7 @@ Establishes the cross-cutting full-stack platform foundation: separated `fronten
 - **Design System:** Dark cinematic surfaces (`bg-zinc-950` `#09090B`, card surfaces `bg-zinc-900/80` `#111114`, crisp crimson accent `#E50914` / `red-600`, neutral borders `border-zinc-800`, smooth `transition-transform duration-300` card hover states).
 - **Global Shell (`app/layout.tsx`):**
   - Sticky `Navbar`: brand logo, links (`Home`, `Discover`, `Watchlist` when signed in), accessible search bar, auth menu (`Sign In` / `Register` or user dropdown with `Account` & `Sign Out`), mobile drawer.
-  - `Footer`: TMDB attribution notice (*"This product uses the TMDB API but is not endorsed or certified by TMDB."*) + TMDB SVG logo asset complying with TMDB brand guidelines.
+  - `Footer`: TMDB attribution notice (*"This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."* — TMDB API Terms §3 wording, adopted by owner decision D-1 / `OQ-FRD-009` on 2026-12-07; previously the TMDB FAQ wording) + TMDB SVG logo asset complying with TMDB brand guidelines.
   - Global `loading.tsx`, `error.tsx` (with retry button), and `not-found.tsx`.
 - **API Client (`lib/api-client.ts`):** Browser requests target relative `/api/v1/...` (same-origin through Next.js rewrite/proxy), automatically sending cookies (`credentials: 'include'`) and attaching the `X-CSRF-TOKEN` header on `POST`/`PATCH`/`DELETE` requests. Server Components fetch `BACKEND_ORIGIN/api/v1/...` directly for public catalogue SSR without exposing secrets.
 

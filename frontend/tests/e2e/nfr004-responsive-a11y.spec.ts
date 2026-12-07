@@ -201,7 +201,7 @@ test("BUG-006: footer shows the official TMDB logo asset and non-endorsement not
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("image/svg+xml");
   await expect(
-    page.locator("footer").getByText("This product uses the TMDB API but is not endorsed or certified by TMDB.")
+    page.locator("footer").getByText("This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.")
   ).toBeVisible();
   // The TMDB logo stays less prominent than the CineVault brand mark.
   const logoBox = await logo.boundingBox();

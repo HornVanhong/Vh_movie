@@ -150,7 +150,7 @@ describe("NFR-004 accessibility regressions (BUG-002..BUG-007)", () => {
     const logo = screen.getByRole("img", { name: "TMDB (The Movie Database) logo" });
     expect(logo.getAttribute("src")).toContain("/attribution/tmdb-logo-alt-short-blue.svg");
     expect(
-      screen.getByText(/This product uses the TMDB API but is not endorsed or certified by TMDB\./i)
+      screen.getByText(/This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB\./i)
     ).toBeInTheDocument();
   });
 

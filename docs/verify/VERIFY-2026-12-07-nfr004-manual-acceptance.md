@@ -7,6 +7,8 @@
 > **Verifier:** AI verifier (agent pre-check). **Owner manual review: pending.**
 > **Result:** **Awaiting owner final review.** All 7 findings from revision 1 (F-1–F-7) are fixed, covered by regression tests, and re-checked by the agent. `NFR-004` stays **`Approved`**. It is **not** `Verified`.
 
+> **Revision 2a note (`CHORE-012`, owner decision D-1):** after revision 2, the footer notice changed to the TMDB API Terms §3 wording: "This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." Agent re-check: Vitest 35/35, Playwright 17/17 (TC-047 overflow on all 8 routes in both auth states still 0), typecheck, lint and build pass. Footer captures at 375/768/1280 (overflow 0) are in `docs/verify/evidence/TMDB-COMPLIANCE/footer-d1-*.png`. The 48 route screenshots in §5 were taken before this text change and still show the previous wording. Owner §9 T1 should be checked against the new wording.
+
 ## 1. Purpose and rules
 
 This document is the Section 4 manual acceptance checklist from `docs/tests/TEST-PLAN.md`, organised across all 8 routes, for the owner to review.
