@@ -59,7 +59,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given an already registered email (case-insensitive), when registration is submitted, then the request is rejected safely without creating a duplicate account.
   - Given invalid email, display name, or password length, when registration is submitted, then field-level validation errors are returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-005: Authenticate a user
 - **Links:** PRD-004
@@ -72,7 +72,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given invalid credentials, when sign-in is attempted, then authentication fails with a generic `401` error.
   - Given repeated failed attempts beyond the threshold, when another attempt occurs, then `429 Too Many Requests` is returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-006: End a user session
 - **Links:** PRD-004
@@ -84,7 +84,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given an authenticated user, when sign-out completes, then the DB refresh token is marked revoked and auth cookies are cleared.
   - Given a revoked refresh token, when refresh or protected endpoints are requested without a valid access token, then access is denied.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-007: Add a movie to a watchlist
 - **Links:** PRD-005
@@ -185,7 +185,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given a valid unrevoked refresh cookie, when refresh is called, then the old refresh token is revoked and new access + refresh cookies are issued.
   - Given an expired or already-revoked refresh token, when refresh is called, then `401 Unauthorized` is returned and cookies are cleared.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-015: Retrieve current authenticated user profile
 - **Links:** PRD-004
@@ -197,7 +197,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given an authenticated user, when `GET /users/me` is called, then their profile DTO is returned.
   - Given an unauthenticated visitor, when `GET /users/me` is called, then `401 Unauthorized` is returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ## 2. Non-Functional Requirements
 
@@ -270,3 +270,4 @@ Do not store raw passwords, raw refresh tokens, or TMDB secrets in application t
 | 2026-12-07 | FR-001–FR-011, NFR-001–NFR-005 | Initial functional and non-functional draft | Pending |
 | 2026-12-07 | FR-001–FR-015, NFR-001–NFR-005 | Updated existing FRs/NFRs for owner decisions and added FR-012 (genre browse/filter/sort), FR-013 (public reviews), FR-014 (refresh session), FR-015 (current user profile); OQ-FRD-007 and OQ-FRD-008 resolved; approved for Phase 2 | Human project owner |
 | 2026-12-07 | FR-001, FR-002, FR-003, FR-012 | Promoted to Verified with Phase 4–6 verification evidence (`TC-009`–`TC-020`) | Human project owner |
+| 2026-12-07 | FR-004, FR-005, FR-006, FR-014, FR-015 | Promoted to Verified after live PostgreSQL 16 Testcontainers (`TC-002`, `AuthAndSessionIT`), backend security, Vitest, and Playwright E2E verification (`VERIFY-2026-12-07-phase7-auth.md`) | AI verifier (evidence-backed) |

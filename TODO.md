@@ -25,7 +25,6 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 ## BLOCKED / OPEN QUESTIONS
 
-- Docker Desktop is not running locally; `TC-002` (`FlywayMigrationIT`) remains `Blocked` until Docker starts.
-- `CHORE-007` and `CHORE-008` (Phase 8 watchlist and reviews) are blocked until Phase 7 (`CHORE-006`) is reviewed and approved.
+- `CHORE-007` and `CHORE-008` (Phase 8 watchlist and reviews) remain blocked until Phase 7 (`CHORE-006`) receives final owner authorization. (Note: `docker-compose.yml` default port `5432` conflicts with an already-running local system PostgreSQL 18 daemon on this macOS host; Testcontainers provisions dedicated `postgres:16-alpine` containers cleanly on ephemeral ports.)
 
 > **Completed work:** DONE.md · **Lessons learned:** LESSONS_LEARNED.md · **Workflow:** docs/WORKFLOW.md
