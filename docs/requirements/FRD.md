@@ -206,7 +206,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
 - **Category:** Security
 - **Requirement:** Passwords shall be stored only as adaptive hashes (BCrypt/Argon2id). Access and refresh tokens shall be transmitted exclusively via `HttpOnly`, `Secure` (in HTTPS environments), `SameSite`-configured cookies, with CSRF protection on cookie-authenticated state-changing requests. TMDB credentials, JWT signing secrets, and database credentials shall never be committed or exposed in browser-delivered code or logs.
 - **How verified:** Inspect built frontend assets and configuration; automated Spring Security/CSRF/cookie integration tests; secret scan.
-- **Status:** Approved
+- **Status:** Verified
 
 ### NFR-002: Enforce authorization and ownership for private data
 - **Links:** PRD-004, PRD-005, PRD-006
@@ -220,7 +220,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
 - **Category:** Reliability
 - **Requirement:** TMDB calls shall enforce explicit connect/read timeouts, bounded short-TTL server-side caching, and error mapping so timeouts, rate limits (`429`), unavailable responses, malformed data, and missing optional fields never expose stack traces or secrets to users.
 - **How verified:** WireMock/MockWebServer integration tests for timeout, HTTP 429/5xx, malformed JSON, and partial fields.
-- **Status:** Approved
+- **Status:** Verified
 
 ### NFR-004: Support responsive, accessible UI and TMDB attribution
 - **Links:** PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006
@@ -234,7 +234,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
 - **Category:** Testability
 - **Requirement:** Each approved Must-priority functional requirement (`FR-001`–`FR-015`) shall have automated tests covering its primary success path and relevant validation/authorization/failure paths.
 - **How verified:** Test plan execution (`JUnit 5`, `Spring Boot Test` + `Testcontainers`, `Vitest`, `Playwright`) and `docs/verify/` reports linked to FR/NFR IDs.
-- **Status:** Approved
+- **Status:** Verified
 
 ## 3. Data Requirements
 
@@ -273,3 +273,4 @@ Do not store raw passwords, raw refresh tokens, or TMDB secrets in application t
 | 2026-12-07 | FR-004, FR-005, FR-006, FR-014, FR-015 | Promoted to Verified after live PostgreSQL 16 Testcontainers (`TC-002`, `AuthAndSessionIT`), backend security, Vitest, and Playwright E2E verification (`VERIFY-2026-12-07-phase7-auth.md`) | AI verifier (evidence-backed) |
 | 2026-12-07 | FR-007, FR-008, FR-009 | Promoted to Verified after `WatchlistServiceUnitTest`, PostgreSQL 16 `WatchlistControllerIT` (`TC-034`–`TC-038`), Vitest (`WatchlistFlow.test.tsx`), and Playwright E2E (`TC-039`) | AI verifier (evidence-backed) |
 | 2026-12-07 | FR-010, FR-011, FR-013, NFR-002 | Promoted to Verified after `ReviewServiceUnitTest`, PostgreSQL 16 `ReviewControllerIT` (`TC-040`–`TC-045`), Vitest (`MovieReviewsSection.test.tsx`), Playwright E2E (`TC-046`), and `VERIFY-2026-12-07-phase8-watchlist-reviews.md` | AI verifier (evidence-backed) |
+| 2026-12-07 | NFR-001, NFR-003, NFR-005 | Promoted to Verified after implementing runtime `/api/v1/[...path]` proxy (`route.ts`) and passing live `TC-004` Next.js + Spring Boot + PostgreSQL 16 E2E (`proxy-live.spec.ts`) alongside WireMock resilience and full suite verification (`VERIFY-2026-12-07-final-hardening.md`); `NFR-004` stays `Approved` pending manual checklist sign-off | AI verifier (evidence-backed) |

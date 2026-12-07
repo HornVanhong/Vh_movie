@@ -1,6 +1,6 @@
 # TODO — Movie Website
 
-> **Status:** Phase 8 complete (`CHORE-007` & `CHORE-008` handed off to owner); awaiting review before Phase 9
+> **Status:** Phase 8 & hardening verification complete (`FR-001`–`FR-015`, `NFR-001`–`NFR-003`, `NFR-005` Verified; `NFR-004` Approved); awaiting owner sign-off before next phase
 > **Last Updated:** 2026-12-07
 
 ## CRITICAL RULES
