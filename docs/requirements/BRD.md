@@ -1,0 +1,95 @@
+# Business Requirements Document (BRD)
+
+> **Project:** Movie Website
+> **Owner:** Human project owner
+> **Status:** Approved
+> **Last Updated:** 2026-12-07
+
+Answers why the project is being built. These requirements are proposals for owner review, not approved commitments.
+
+## 1. Background & Problem
+
+People who enjoy movies need one place to discover titles, search movie information, inspect details, and keep a personal list of movies they want to watch. This project will provide a movie discovery website as a full-stack portfolio application.
+
+The project also provides practical experience with a modern TypeScript frontend, a Java/Spring backend, relational database design, external API integration, authentication, testing, and deployment.
+
+## 2. Objectives & Success Metrics
+
+| ID | Objective | Metric | Target | Deadline |
+|----|-----------|--------|--------|----------|
+| BR-001 | Provide a usable movie discovery experience | Core public discovery journeys pass their acceptance tests | All approved Must-priority journeys pass | Before MVP release |
+| BR-002 | Allow users to keep personal movie lists and reviews | Authenticated watchlist and review test cases pass | All approved Must-priority cases pass | Before MVP release |
+| BR-003 | Demonstrate a maintainable full-stack architecture | Backend, frontend, database, and API documentation are present | All approved architecture deliverables reviewed | Before portfolio release |
+| BR-004 | Demonstrate reliable and secure application behaviour | Automated tests and security acceptance checks pass | All release-blocking tests pass | Before portfolio release |
+
+## 3. Stakeholders
+
+| Role | Name | Interest / Responsibility |
+|------|------|---------------------------|
+| Product owner | Human project owner | Approves scope, requirements, priorities, and changes |
+| End user | Website visitor | Discovers and searches movies |
+| Registered user | Website account holder | Manages watchlist and reviews |
+| Administrator | Authorized site operator | Manages application-level moderation/configuration if approved |
+| AI coding agent | Assigned AI tool | Drafts specs, implements approved tasks, tests, and documents work |
+
+## 4. Scope
+
+**In scope (MVP):**
+- Public home/discovery page with curated movie collections (Trending, Popular, Top Rated, Upcoming).
+- Browse by genre, filter, sort, and search movie metadata by title.
+- Movie detail page with metadata, genres, ratings, available cast information, and legitimate trailer embeds.
+- User registration, email/password login, session refresh, and logout.
+- Personal watchlist with minimal display snapshots.
+- Publicly readable user-submitted movie ratings (1–5 stars) and reviews (one per user per movie, editable by owner).
+- Responsive dark-themed layout and accessible interactions (English-only MVP).
+- Backend REST API with future-ready role support, PostgreSQL persistence, server-side TMDB integration with short-TTL caching and attribution.
+- Automated tests and portable Docker/Railway/Vercel deployment documentation.
+
+**Potential later scope (deferred post-MVP):**
+- Admin dashboard and advanced moderation workflows.
+- Personalized recommendations.
+- Social sharing, OAuth login, and public user profiles.
+- Localization and multiple languages.
+
+**Out of scope:**
+- Hosting, uploading, downloading, or streaming full copyrighted movies.
+- Scraping unauthorized streaming sites or linking to piracy sources.
+- Paid subscriptions, payment processing, and advertising.
+- Native mobile applications.
+- Real-time chat or social networking.
+- Claiming endorsement by TMDB.
+
+## 5. Constraints & Assumptions
+
+- **Budget / time:** Portfolio project; hosting and external API costs should be minimized. The owner will decide the release timeline.
+- **Regulatory / compliance:** Follow applicable privacy and consumer rules. Review TMDB API terms, attribution, image usage, caching, and commercial-use conditions before release.
+- **Technical:** Intended stack is Next.js + TypeScript, Spring Boot + Java 21, PostgreSQL, and TMDB API.
+- **Assumptions:** TMDB provides the movie metadata needed for the MVP. Application-owned user data is stored in PostgreSQL. No movie playback service is required.
+- **Assumptions:** The first release is English-first unless the owner approves localization.
+- **Assumptions:** A single deployment environment is sufficient for the first portfolio release.
+
+## 6. Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|------|-----------|--------|------------|
+| TMDB API limits or outage | Medium | Medium | Handle timeouts/errors, cache permitted data, and provide graceful empty/error states |
+| TMDB terms or image usage misunderstood | Medium | High | Review current official terms and attribution requirements before release |
+| Authentication implementation has security flaws | Medium | High | Use Spring Security, password hashing, authorization tests, and security review |
+| Scope expands beyond portfolio MVP | High | Medium | Keep Must/Should/Could priorities and approve changes explicitly |
+| External API response changes | Medium | Medium | Isolate TMDB mapping in backend integration layer and test error/contract handling |
+| AI-generated code is incorrect or insecure | Medium | High | Require specs, human review, tests, and verification evidence |
+
+## 7. Open Questions / Change Requests
+
+- [x] OQ-BR-001: Confirm whether an admin dashboard is required in the first release or deferred. *(Resolved: Deferred post-MVP; keep architecture ready for future roles.)*
+- [x] OQ-BR-002: Confirm whether user reviews are required in MVP or watchlists alone are sufficient. *(Resolved: Included in MVP with 1–5 star scale, 1 review per user per movie, editable by owner, publicly readable.)*
+- [x] OQ-BR-003: Confirm whether the site is English-only for MVP or must support Khmer and English. *(Resolved: English-only for MVP.)*
+- [x] OQ-BR-004: Confirm hosting provider and budget before deployment design. *(Resolved: Vercel frontend + Railway backend/PostgreSQL + Docker Compose locally; portable config.)*
+- [x] OQ-BR-005: Confirm whether TMDB integration is acceptable for the intended portfolio/public usage after reviewing its current terms. *(Resolved: Approved for portfolio/discovery usage with server-side API key, short-TTL caching, and required TMDB attribution; verify final attribution placement during implementation.)*
+
+## 8. Change Log
+
+| Date | ID | Change | Approved by |
+|------|----|--------|-------------|
+| 2026-12-07 | BR-001–BR-004 | Initial draft for Movie Website | Pending |
+| 2026-12-07 | BR-001–BR-004 | Approved by owner for Phase 2 SPEC design | Human project owner |

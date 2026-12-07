@@ -1,0 +1,271 @@
+# Functional Requirements Document (FRD)
+
+> **Project:** Movie Website
+> **Owner:** Human project owner
+> **Status:** Approved
+> **Last Updated:** 2026-12-07
+
+Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements below are Approved by the human project owner.
+
+## 1. Functional Requirements
+
+### FR-001: Display movie collections
+- **Links:** PRD-001
+- **Description:** The system shall display the four approved homepage movie collections (`trending`, `popular`, `top-rated`, `upcoming`) using movie metadata returned by TMDB via the backend with short-TTL server-side caching.
+- **Inputs / Outputs:** Collection type (`trending | popular | top-rated | upcoming`), optional page (`>= 1`); paginated list of movie summaries.
+- **Business rules / validation:** Reject unsupported collection names with `400 Bad Request`; missing optional movie fields must not prevent other cards from rendering.
+- **Errors:** Show a recoverable error state if the provider request fails.
+- **Acceptance criteria:**
+  - Given TMDB returns results for `trending`, `popular`, `top-rated`, and `upcoming`, when a visitor opens the home page, then all four collections and their movie cards are displayed.
+  - Given TMDB returns no results for a collection, when the page loads, then an empty state is displayed.
+  - Given TMDB is unavailable, when the page loads, then an error state is displayed without exposing secrets or stack traces.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-002: Search movies by title
+- **Links:** PRD-002
+- **Description:** The system shall allow a visitor to search the movie catalogue by title query.
+- **Inputs / Outputs:** Nonblank search query (`1–100` characters), optional release year filter, page (`>= 1`); paginated movie results.
+- **Business rules / validation:** Trim whitespace, reject blank queries or queries exceeding `100` characters (`400 Bad Request`), and bound page numbers (`1–500`).
+- **Errors:** Display no-results and recoverable provider-error states.
+- **Acceptance criteria:**
+  - Given a valid nonblank query, when a visitor submits search, then matching paginated results are displayed.
+  - Given a query with no matches, when search completes, then a no-results state is displayed.
+  - Given a TMDB timeout or failure, when search is requested, then the UI displays a recoverable error state.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-003: View movie details
+- **Links:** PRD-003
+- **Description:** The system shall display a detail page for a selected movie using its positive numeric TMDB movie identifier, including core metadata, genres, runtime, ratings, available cast, and legitimate trailer embeds.
+- **Inputs / Outputs:** Numeric TMDB movie ID (`> 0`); movie detail DTO including genres, top-billed cast, and official trailer video metadata when available.
+- **Business rules / validation:** Validate positive numeric provider ID format (`400 Bad Request` on invalid ID); treat TMDB data as untrusted; handle missing optional fields (poster, backdrop, runtime, cast, trailer).
+- **Errors:** Return `404 Not Found` for absent movie IDs and safe `502`/`503` responses on provider outage without exposing internal errors.
+- **Acceptance criteria:**
+  - Given a valid TMDB movie ID, when a visitor opens the detail page, then available metadata, genres, cast, and trailer embed/link (when available) are displayed.
+  - Given a movie ID that does not exist in TMDB, when the detail page is requested, then a not-found state is displayed.
+  - Given optional fields such as cast or trailer are absent, when details render, then the page renders cleanly without errors.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-004: Register an account
+- **Links:** PRD-004
+- **Description:** The system shall allow a visitor to create an account using email, display name, and password.
+- **Inputs / Outputs:** `email` (valid email, max `255` chars), `displayName` (`2–50` chars), `password` (`8–128` chars); created user summary DTO (`id`, `email`, `displayName`, `role`).
+- **Business rules / validation:** Normalize email (`trim().toLowerCase()`); enforce unique normalized email; hash password using Spring Security adaptive hashing (BCrypt/Argon2id); assign default role `USER`.
+- **Errors:** Return `409 Conflict` (or safe validation error) for duplicate email and `400 Bad Request` with field-level validation errors for invalid inputs without exposing internal details.
+- **Acceptance criteria:**
+  - Given valid registration details for an unused email, when the visitor submits registration, then an account is created with `USER` role and an adaptive password hash.
+  - Given an already registered email (case-insensitive), when registration is submitted, then the request is rejected safely without creating a duplicate account.
+  - Given invalid email, display name, or password length, when registration is submitted, then field-level validation errors are returned.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-005: Authenticate a user
+- **Links:** PRD-004
+- **Description:** The system shall authenticate a registered user via email and password and establish a session using HttpOnly Secure cookies containing a short-lived JWT access token and a DB-backed rotating refresh token.
+- **Inputs / Outputs:** `email`, `password`; `HttpOnly`, `Secure`, `SameSite` auth cookies + safe user summary DTO.
+- **Business rules / validation:** Verify password hash; enforce login rate limiting (max `5` failed attempts per `15` minutes per IP/account key); store only hashed refresh tokens in PostgreSQL; never log credentials or tokens.
+- **Errors:** Return `401 Unauthorized` with a generic error for invalid credentials; return `429 Too Many Requests` when rate limit is exceeded.
+- **Acceptance criteria:**
+  - Given valid credentials, when a user signs in, then HttpOnly Secure access and refresh cookies are set and the refresh token hash is persisted in PostgreSQL.
+  - Given invalid credentials, when sign-in is attempted, then authentication fails with a generic `401` error.
+  - Given repeated failed attempts beyond the threshold, when another attempt occurs, then `429 Too Many Requests` is returned.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-006: End a user session
+- **Links:** PRD-004
+- **Description:** The system shall allow an authenticated user to sign out, revoking their DB-backed refresh token and clearing auth cookies.
+- **Inputs / Outputs:** Authenticated sign-out request (with valid CSRF protection); cleared cookies and `204 No Content` / success response.
+- **Business rules / validation:** Mark the matching refresh token record revoked in PostgreSQL; clear both access and refresh cookies (`Max-Age=0`).
+- **Errors:** Repeated or already-logged-out sign-out requests clear cookies safely without server error.
+- **Acceptance criteria:**
+  - Given an authenticated user, when sign-out completes, then the DB refresh token is marked revoked and auth cookies are cleared.
+  - Given a revoked refresh token, when refresh or protected endpoints are requested without a valid access token, then access is denied.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-007: Add a movie to a watchlist
+- **Links:** PRD-005
+- **Description:** The system shall allow an authenticated user to add a movie to their own watchlist, storing the TMDB movie ID and minimal display snapshot fields.
+- **Inputs / Outputs:** Authenticated principal and `tmdbMovieId` (`> 0`); saved watchlist item DTO.
+- **Business rules / validation:** Derive user identity exclusively from the authenticated principal; verify movie exists via TMDB (or cached summary) and store minimal display snapshot (`title`, `posterPath`, `releaseYear`) subject to TMDB terms; enforce uniqueness on `(user_id, tmdb_movie_id)`.
+- **Errors:** Reject unauthenticated requests (`401`); return `409 Conflict` (or idempotent result per SPEC) for duplicates without creating duplicate rows.
+- **Acceptance criteria:**
+  - Given an authenticated user and valid movie ID, when the user adds the movie, then the watchlist entry and display snapshot are saved for that user.
+  - Given the movie is already saved by that user, when the user adds it again, then no duplicate entry is created.
+  - Given an unauthenticated visitor, when add-to-watchlist is requested, then access is denied (`401`).
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-008: List a user's watchlist
+- **Links:** PRD-005
+- **Description:** The system shall return the authenticated user's paginated watchlist ordered by newest added first.
+- **Inputs / Outputs:** Authenticated principal, pagination (`page`, `size`); paginated list of watchlist item DTOs.
+- **Business rules / validation:** Scope query strictly to the authenticated principal's `userId`; bound page size (`1–50`).
+- **Errors:** Reject unauthenticated requests (`401`); handle missing optional poster fields gracefully.
+- **Acceptance criteria:**
+  - Given a user with saved movies, when they request their watchlist, then only their saved movies are returned.
+  - Given a user with no saved movies, when they request their watchlist, then an empty page is returned.
+  - Given another user's identifier is supplied as a query or body parameter, when the endpoint is called, then it is ignored or rejected and never exposes another user's data.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-009: Remove a movie from a watchlist
+- **Links:** PRD-005
+- **Description:** The system shall allow an authenticated user to remove a movie from their own watchlist.
+- **Inputs / Outputs:** Authenticated principal and `tmdbMovieId`; `204 No Content` removal result.
+- **Business rules / validation:** Scope delete strictly to `(authenticated userId, tmdbMovieId)`.
+- **Errors:** Reject unauthenticated requests (`401`); return `404 Not Found` when the entry does not exist for that user.
+- **Acceptance criteria:**
+  - Given a user has saved a movie, when they remove it, then it is deleted from their watchlist.
+  - Given a user attempts to remove a movie saved only by another user, when the request is made, then `404` is returned and no other user's data is modified.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-010: Submit a movie review
+- **Links:** PRD-006
+- **Description:** The system shall allow an authenticated user to submit one rating (`1–5` integer stars) and optional review text for a movie.
+- **Inputs / Outputs:** Authenticated principal, `tmdbMovieId`, `rating` (`1–5`), optional `content` (max `2000` chars); created review DTO.
+- **Business rules / validation:** Enforce `1 <= rating <= 5`, optional trimmed text `<= 2000` chars, and unique `(user_id, tmdb_movie_id)` constraint (one review per user per movie).
+- **Errors:** Return `400 Bad Request` for invalid rating/text, `401 Unauthorized` for anonymous users, and `409 Conflict` if the user already reviewed the movie.
+- **Acceptance criteria:**
+  - Given valid review data (`1–5` rating) and no prior review by the user for that movie, when an authenticated user submits it, then the review is persisted and returned.
+  - Given a rating outside `1–5` or text exceeding `2000` characters, when submitted, then validation rejects it with `400 Bad Request`.
+  - Given the user has already reviewed the movie, when they submit a second review, then `409 Conflict` is returned.
+  - Given an unauthenticated visitor, when review submission is attempted, then `401 Unauthorized` is returned.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-011: Edit or delete an owned review
+- **Links:** PRD-006
+- **Description:** The system shall allow an authenticated user to edit or delete only their own review.
+- **Inputs / Outputs:** Authenticated principal, `reviewId`, updated `rating` (`1–5`) and optional `content` (`<= 2000` chars) for edit, or delete request.
+- **Business rules / validation:** Derive user identity from the authenticated principal and verify `review.userId == principal.userId` on both edit and delete; update `updated_at` timestamp on edit.
+- **Errors:** Return `401 Unauthorized` for anonymous users, `403 Forbidden` if authenticated user is not the review owner, and `404 Not Found` if review ID does not exist.
+- **Acceptance criteria:**
+  - Given a user owns a review, when they edit it with valid data, then the review is updated.
+  - Given a user owns a review, when they delete it, then the review is removed.
+  - Given a user does not own a review, when they attempt to edit or delete it, then `403 Forbidden` is returned and no data changes.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-012: Browse and filter movies by genre and sort order
+- **Links:** PRD-002
+- **Description:** The system shall allow visitors to retrieve official movie genres and browse movies filtered by genre and/or release year and sorted by supported criteria.
+- **Inputs / Outputs:** Genre list request (`GET /movies/genres`), discover request (`genreId`, optional `year`, `sortBy`, `page`); paginated movie summaries.
+- **Business rules / validation:** Allowlist supported sort values (e.g., `popularity.desc`, `vote_average.desc`, `primary_release_date.desc`, `revenue.desc`); reject invalid `genreId`, `year`, or `sortBy` with `400 Bad Request`.
+- **Errors:** Show empty state if no movies match filters and recoverable error state if TMDB fails.
+- **Acceptance criteria:**
+  - Given valid genre and sort parameters, when a visitor browses the catalogue, then matching paginated movies in the requested order are displayed.
+  - Given an unsupported `sortBy` value, when the request is sent, then `400 Bad Request` is returned.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-013: View public movie reviews
+- **Links:** PRD-006
+- **Description:** The system shall allow any visitor (anonymous or authenticated) to read paginated reviews and aggregate local rating statistics for a movie.
+- **Inputs / Outputs:** `tmdbMovieId`, pagination (`page`, `size`); public review DTO list (`id`, `authorDisplayName`, `rating`, `content`, `createdAt`, `updatedAt`, `isOwner`) and summary (`averageRating`, `reviewCount`).
+- **Business rules / validation:** Never expose user emails, password hashes, or internal user roles in public review responses; order newest or recently updated first.
+- **Errors:** Return empty list with `reviewCount: 0` when a movie has no reviews; return `400 Bad Request` for invalid movie ID.
+- **Acceptance criteria:**
+  - Given a movie has submitted reviews, when an anonymous or authenticated visitor opens the movie page, then reviews and aggregate rating summary are returned without user email addresses.
+  - Given a movie has no reviews, when reviews are requested, then an empty list and `reviewCount: 0` are returned.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-014: Refresh an authenticated session
+- **Links:** PRD-004
+- **Description:** The system shall allow a client with a valid HttpOnly refresh cookie to obtain a rotated refresh token and a new short-lived JWT access token.
+- **Inputs / Outputs:** Refresh token cookie (plus CSRF protection); new rotated HttpOnly access and refresh cookies.
+- **Business rules / validation:** Look up hashed refresh token in PostgreSQL; reject expired or revoked tokens; revoke the old token upon rotation; if a previously rotated/revoked token is replayed, revoke active tokens for that token family/user and deny access.
+- **Errors:** Return `401 Unauthorized` and clear cookies when refresh token is missing, expired, or revoked.
+- **Acceptance criteria:**
+  - Given a valid unrevoked refresh cookie, when refresh is called, then the old refresh token is revoked and new access + refresh cookies are issued.
+  - Given an expired or already-revoked refresh token, when refresh is called, then `401 Unauthorized` is returned and cookies are cleared.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-015: Retrieve current authenticated user profile
+- **Links:** PRD-004
+- **Description:** The system shall return the currently authenticated user's safe profile details.
+- **Inputs / Outputs:** Authenticated principal; user profile DTO (`id`, `email`, `displayName`, `role`).
+- **Business rules / validation:** Require valid authenticated session; never return `passwordHash` or token values.
+- **Errors:** Return `401 Unauthorized` when unauthenticated.
+- **Acceptance criteria:**
+  - Given an authenticated user, when `GET /users/me` is called, then their profile DTO is returned.
+  - Given an unauthenticated visitor, when `GET /users/me` is called, then `401 Unauthorized` is returned.
+- **Priority:** Must
+- **Status:** Approved
+
+## 2. Non-Functional Requirements
+
+### NFR-001: Protect credentials, secrets, and cookie sessions
+- **Links:** PRD-004
+- **Category:** Security
+- **Requirement:** Passwords shall be stored only as adaptive hashes (BCrypt/Argon2id). Access and refresh tokens shall be transmitted exclusively via `HttpOnly`, `Secure` (in HTTPS environments), `SameSite`-configured cookies, with CSRF protection on cookie-authenticated state-changing requests. TMDB credentials, JWT signing secrets, and database credentials shall never be committed or exposed in browser-delivered code or logs.
+- **How verified:** Inspect built frontend assets and configuration; automated Spring Security/CSRF/cookie integration tests; secret scan.
+- **Status:** Approved
+
+### NFR-002: Enforce authorization and ownership for private data
+- **Links:** PRD-004, PRD-005, PRD-006
+- **Category:** Security
+- **Requirement:** Every watchlist read/write operation and review write/edit/delete operation shall enforce authentication and ownership on the backend (`ROLE_USER` / future-ready `ROLE_ADMIN`).
+- **How verified:** Integration tests for anonymous (`401`), owner (`200`/`201`/`204`), and non-owner (`403`/`404`) requests.
+- **Status:** Approved
+
+### NFR-003: Handle external API failure safely and respect TMDB caching rules
+- **Links:** PRD-001, PRD-002, PRD-003
+- **Category:** Reliability
+- **Requirement:** TMDB calls shall enforce explicit connect/read timeouts, bounded short-TTL server-side caching, and error mapping so timeouts, rate limits (`429`), unavailable responses, malformed data, and missing optional fields never expose stack traces or secrets to users.
+- **How verified:** WireMock/MockWebServer integration tests for timeout, HTTP 429/5xx, malformed JSON, and partial fields.
+- **Status:** Approved
+
+### NFR-004: Support responsive, accessible UI and TMDB attribution
+- **Links:** PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006
+- **Category:** Accessibility & Compliance
+- **Requirement:** Core journeys shall work across mobile (`375px`), tablet (`768px`), and desktop (`1280px+`) viewports; interactive controls shall be keyboard operable with visible focus states and accessible names; TMDB attribution notice and logo/credit rules shall be rendered cleanly without claiming TMDB endorsement.
+- **How verified:** Playwright viewport tests and keyboard/accessibility checklist review.
+- **Status:** Approved
+
+### NFR-005: Maintain automated test coverage of critical behaviour
+- **Links:** PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006
+- **Category:** Testability
+- **Requirement:** Each approved Must-priority functional requirement (`FR-001`–`FR-015`) shall have automated tests covering its primary success path and relevant validation/authorization/failure paths.
+- **How verified:** Test plan execution (`JUnit 5`, `Spring Boot Test` + `Testcontainers`, `Vitest`, `Playwright`) and `docs/verify/` reports linked to FR/NFR IDs.
+- **Status:** Approved
+
+## 3. Data Requirements
+
+Application-owned tables in PostgreSQL (managed via Flyway migrations):
+- `users`: `id` (UUID PK), `email` (normalized unique), `display_name`, `password_hash`, `role` (`USER` | `ADMIN`, default `USER`), `status` (`ACTIVE` | `SUSPENDED`), `created_at`, `updated_at`.
+- `refresh_tokens`: `id` (UUID PK), `user_id` (FK -> `users.id`), `token_hash` (unique SHA-256 hash), `family_id` (UUID for rotation/reuse detection), `expires_at`, `revoked_at`, `created_at`.
+- `watchlist_items`: `id` (UUID PK), `user_id` (FK -> `users.id`), `tmdb_movie_id` (BIGINT), `movie_title` (snapshot), `poster_path` (nullable snapshot), `release_year` (nullable snapshot), `created_at`; unique `(user_id, tmdb_movie_id)`.
+- `reviews`: `id` (UUID PK), `user_id` (FK -> `users.id`), `tmdb_movie_id` (BIGINT), `rating` (SMALLINT `1–5`), `content` (nullable TEXT, max 2000 chars), `created_at`, `updated_at`; unique `(user_id, tmdb_movie_id)`.
+
+Do not store raw passwords, raw refresh tokens, or TMDB secrets in application tables.
+
+## 4. Integrations
+
+- **TMDB API:** Movie collections (`trending`, `popular`, `top_rated`, `upcoming`), search, discover/filter/sort, genres, movie details, credits/cast, and videos/trailers. Backend-only credential handling; short-TTL server-side cache; explicit timeouts; TMDB attribution in UI footer.
+- **Frontend/backend REST API:** JSON API under `/api/v1` with OpenAPI documentation, consistent error envelope, HttpOnly Secure cookie auth, and CSRF protection.
+- **PostgreSQL:** User, refresh token, watchlist (with minimal display snapshots), and review persistence via Spring Data JPA + Flyway.
+
+## 5. Open Questions / Change Requests
+
+- [x] OQ-FRD-001: Confirm the rating scale before implementing reviews. *(Resolved: 1–5 star integer scale.)*
+- [x] OQ-FRD-002: Decide JWT storage/session design. *(Resolved: HttpOnly Secure cookies + short-lived JWT access + DB-backed rotating refresh tokens + CSRF protection.)*
+- [x] OQ-FRD-003: Decide whether a user may submit one review per movie and whether edits are allowed. *(Resolved: One review per user per movie; edits allowed by owner; delete also supported in FR-011—confirm if delete should stay.)*
+- [x] OQ-FRD-004: Decide whether movie metadata is cached in PostgreSQL or fetched on demand. *(Resolved: Short-TTL server-side caching + minimal watchlist display snapshots, following TMDB terms & attribution.)*
+- [x] OQ-FRD-005: Decide exact TMDB endpoints/collections and image attribution display. *(Resolved: Trending, Popular, Top Rated, Upcoming + Search + Discover/Genres + Details/Cast/Videos; footer attribution.)*
+- [x] OQ-FRD-006: Decide whether reviews need admin moderation/reporting in MVP. *(Resolved: Deferred post-MVP; keep architecture ready for future admin role.)*
+- [x] OQ-FRD-007: Confirm whether review **deletion** (`DELETE /reviews/{reviewId}` in `FR-011`) should remain enabled for review owners alongside editing. *(Resolved: Approved YES; owners can edit and delete their own reviews with backend ownership enforcement.)*
+- [x] OQ-FRD-008: Confirm cross-origin cookie architecture between Vercel and Railway: route `/api/v1/*` through a Next.js rewrite/BFF on the Vercel origin (recommended for `SameSite=Lax` + simpler CSRF) or direct browser-to-Railway calls (`SameSite=None; Secure` + CORS + CSRF header). *(Resolved: Approved Next.js `/api/v1/*` proxy/rewrite to Railway; HttpOnly, Secure, SameSite=Lax cookies + CSRF protection; portable for VPS.)*
+
+## 6. Change Log
+
+| Date | ID | Change | Approved by |
+|------|----|--------|-------------|
+| 2026-12-07 | FR-001–FR-011, NFR-001–NFR-005 | Initial functional and non-functional draft | Pending |
+| 2026-12-07 | FR-001–FR-015, NFR-001–NFR-005 | Updated existing FRs/NFRs for owner decisions and added FR-012 (genre browse/filter/sort), FR-013 (public reviews), FR-014 (refresh session), FR-015 (current user profile); OQ-FRD-007 and OQ-FRD-008 resolved; approved for Phase 2 | Human project owner |

@@ -1,0 +1,956 @@
+openapi: 3.0.3
+info:
+  title: Movie Website API
+  version: 1.0.0
+  description: >
+    Versioned JSON REST API for the Movie Discovery Website.
+    Authentication uses HttpOnly Secure cookies (short-lived JWT access token +
+    DB-backed rotating refresh token) with CSRF header protection, proxied
+    through Next.js `/api/v1/*`.
+servers:
+  - url: /api/v1
+    description: Same-origin Next.js API proxy (local and production)
+
+tags:
+  - name: Health
+  - name: Movies
+  - name: Auth
+  - name: Users
+  - name: Watchlist
+  - name: Reviews
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Service health check
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /movies/collections/{collection}:
+    get:
+      tags: [Movies]
+      summary: List movies in an approved collection
+      operationId: getMovieCollection
+      parameters:
+        - name: collection
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [trending, popular, top-rated, upcoming]
+        - $ref: '#/components/parameters/TmdbPageParam'
+      responses:
+        '200':
+          description: Paginated movie summaries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedMovieSummaryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /movies/search:
+    get:
+      tags: [Movies]
+      summary: Search movies by title
+      operationId: searchMovies
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1888
+            maximum: 2100
+        - $ref: '#/components/parameters/TmdbPageParam'
+      responses:
+        '200':
+          description: Paginated search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedMovieSummaryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /movies/genres:
+    get:
+      tags: [Movies]
+      summary: List official movie genres
+      operationId: getMovieGenres
+      responses:
+        '200':
+          description: List of TMDB movie genres
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GenreDto'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /movies/discover:
+    get:
+      tags: [Movies]
+      summary: Browse and filter movies by genre, year, and sort order
+      operationId: discoverMovies
+      parameters:
+        - name: genreId
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1888
+            maximum: 2100
+        - name: sortBy
+          in: query
+          required: false
+          schema:
+            type: string
+            default: popularity.desc
+            enum:
+              - popularity.desc
+              - vote_average.desc
+              - primary_release_date.desc
+              - revenue.desc
+        - $ref: '#/components/parameters/TmdbPageParam'
+      responses:
+        '200':
+          description: Paginated filtered movie summaries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedMovieSummaryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /movies/{tmdbMovieId}:
+    get:
+      tags: [Movies]
+      summary: Get detailed movie metadata, cast, and legitimate trailer videos
+      operationId: getMovieDetail
+      parameters:
+        - $ref: '#/components/parameters/TmdbMovieIdPath'
+      responses:
+        '200':
+          description: Movie details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovieDetailDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user account
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate with email and password and issue HttpOnly cookies
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated; sets HttpOnly access_token & refresh_token cookies and XSRF-TOKEN cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate refresh token and issue fresh access cookie
+      operationId: refreshSession
+      security:
+        - refreshTokenCookie: []
+          csrfTokenHeader: []
+      responses:
+        '200':
+          description: Session refreshed; sets new access_token and refresh_token cookies
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke refresh token and clear auth cookies
+      operationId: logout
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      responses:
+        '204':
+          description: Signed out and cookies cleared
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /users/me:
+    get:
+      tags: [Users]
+      summary: Get currently authenticated user's profile
+      operationId: getCurrentUser
+      security:
+        - accessTokenCookie: []
+      responses:
+        '200':
+          description: Authenticated user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /users/me/watchlist:
+    get:
+      tags: [Watchlist]
+      summary: List authenticated user's watchlist (newest first)
+      operationId: listWatchlist
+      security:
+        - accessTokenCookie: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Paginated watchlist items
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedWatchlistResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Watchlist]
+      summary: Add a movie to authenticated user's watchlist
+      operationId: addToWatchlist
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddWatchlistRequest'
+      responses:
+        '201':
+          description: Movie added to watchlist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchlistItemDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+
+  /users/me/watchlist/{tmdbMovieId}/status:
+    get:
+      tags: [Watchlist]
+      summary: Check if a movie is in the authenticated user's watchlist
+      operationId: getWatchlistStatus
+      security:
+        - accessTokenCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TmdbMovieIdPath'
+      responses:
+        '200':
+          description: Watchlist membership status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchlistStatusDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /users/me/watchlist/{tmdbMovieId}:
+    delete:
+      tags: [Watchlist]
+      summary: Remove a movie from the authenticated user's watchlist
+      operationId: removeFromWatchlist
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/TmdbMovieIdPath'
+      responses:
+        '204':
+          description: Removed from watchlist
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /movies/{tmdbMovieId}/reviews:
+    get:
+      tags: [Reviews]
+      summary: List public reviews and local aggregate rating for a movie
+      operationId: listMovieReviews
+      parameters:
+        - $ref: '#/components/parameters/TmdbMovieIdPath'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: Public reviews and rating summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovieReviewsResponseDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [Reviews]
+      summary: Submit a 1–5 star review for a movie (one per user per movie)
+      operationId: createReview
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/TmdbMovieIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReviewRequest'
+      responses:
+        '201':
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /reviews/{reviewId}:
+    patch:
+      tags: [Reviews]
+      summary: Edit own review
+      operationId: updateReview
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/ReviewIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateReviewRequest'
+      responses:
+        '200':
+          description: Review updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Reviews]
+      summary: Delete own review
+      operationId: deleteReview
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/ReviewIdPath'
+      responses:
+        '204':
+          description: Review deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    accessTokenCookie:
+      type: apiKey
+      in: cookie
+      name: access_token
+    refreshTokenCookie:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+    csrfTokenHeader:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+
+  parameters:
+    TmdbPageParam:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 500
+        default: 1
+    TmdbMovieIdPath:
+      name: tmdbMovieId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    ReviewIdPath:
+      name: reviewId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    BadRequest:
+      description: Validation or malformed request error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Authentication required or invalid credentials/token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Ownership check or CSRF validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Requested resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Resource uniqueness conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TooManyRequests:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    UpstreamError:
+      description: Upstream TMDB provider failure
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServiceUnavailable:
+      description: Service or upstream provider temporarily unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, timestamp]
+      properties:
+        status:
+          type: string
+          example: UP
+        timestamp:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      required: [timestamp, status, code, message, path]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        code:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+    GenreDto:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+
+    MovieSummaryDto:
+      type: object
+      required: [tmdbMovieId, title]
+      properties:
+        tmdbMovieId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        overview:
+          type: string
+          nullable: true
+        posterPath:
+          type: string
+          nullable: true
+        backdropPath:
+          type: string
+          nullable: true
+        releaseDate:
+          type: string
+          nullable: true
+        voteAverage:
+          type: number
+          format: double
+          nullable: true
+        genreIds:
+          type: array
+          items:
+            type: integer
+
+    CastMemberDto:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        character:
+          type: string
+          nullable: true
+        profilePath:
+          type: string
+          nullable: true
+
+    VideoDto:
+      type: object
+      required: [id, name, site, key, type]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        site:
+          type: string
+          enum: [YouTube]
+        key:
+          type: string
+        type:
+          type: string
+        official:
+          type: boolean
+
+    MovieDetailDto:
+      type: object
+      required: [tmdbMovieId, title, genres, cast, videos]
+      properties:
+        tmdbMovieId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        tagline:
+          type: string
+          nullable: true
+        overview:
+          type: string
+          nullable: true
+        posterPath:
+          type: string
+          nullable: true
+        backdropPath:
+          type: string
+          nullable: true
+        releaseDate:
+          type: string
+          nullable: true
+        runtimeMinutes:
+          type: integer
+          nullable: true
+        voteAverage:
+          type: number
+          format: double
+          nullable: true
+        voteCount:
+          type: integer
+          nullable: true
+        genres:
+          type: array
+          items:
+            $ref: '#/components/schemas/GenreDto'
+        cast:
+          type: array
+          items:
+            $ref: '#/components/schemas/CastMemberDto'
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/VideoDto'
+
+    PagedMovieSummaryResponse:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovieSummaryDto'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    RegisterRequest:
+      type: object
+      required: [email, displayName, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 50
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+
+    UserProfileDto:
+      type: object
+      required: [id, email, displayName, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+        role:
+          type: string
+          enum: [USER, ADMIN]
+
+    AddWatchlistRequest:
+      type: object
+      required: [tmdbMovieId]
+      properties:
+        tmdbMovieId:
+          type: integer
+          format: int64
+          minimum: 1
+
+    WatchlistItemDto:
+      type: object
+      required: [id, tmdbMovieId, movieTitle, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tmdbMovieId:
+          type: integer
+          format: int64
+        movieTitle:
+          type: string
+        posterPath:
+          type: string
+          nullable: true
+        releaseYear:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    WatchlistStatusDto:
+      type: object
+      required: [tmdbMovieId, inWatchlist]
+      properties:
+        tmdbMovieId:
+          type: integer
+          format: int64
+        inWatchlist:
+          type: boolean
+
+    PagedWatchlistResponse:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WatchlistItemDto'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    CreateReviewRequest:
+      type: object
+      required: [rating]
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        content:
+          type: string
+          maxLength: 2000
+          nullable: true
+
+    UpdateReviewRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        content:
+          type: string
+          maxLength: 2000
+          nullable: true
+
+    ReviewDto:
+      type: object
+      required: [id, tmdbMovieId, authorDisplayName, rating, createdAt, updatedAt, isOwner]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tmdbMovieId:
+          type: integer
+          format: int64
+        authorDisplayName:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        content:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        isOwner:
+          type: boolean
+
+    MovieReviewsResponseDto:
+      type: object
+      required: [reviewCount, reviews]
+      properties:
+        averageRating:
+          type: number
+          format: double
+          nullable: true
+        reviewCount:
+          type: integer
+          format: int64
+        reviews:
+          type: object
+          required: [items, page, size, totalItems, totalPages]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/ReviewDto'
+            page:
+              type: integer
+            size:
+              type: integer
+            totalItems:
+              type: integer
+              format: int64
+            totalPages:
+              type: integer

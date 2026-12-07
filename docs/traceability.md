@@ -1,0 +1,28 @@
+# Traceability Matrix
+
+> One row per FR/NFR. `.claude/hooks/trace_check.py` parses this table, so keep the header and column order.
+> Multiple IDs in a cell are comma-separated. Use `-` for "none yet".
+> Rows with Status `Draft` or `Withdrawn` are not required to have SPEC/TC.
+
+| Requirement | PRD | BR | SPEC | TC | Status |
+|-------------|-----|----|------|----|--------|
+| FR-001 | PRD-001 | BR-001 | SPEC-002 | TC-009, TC-010, TC-011 | Approved |
+| FR-002 | PRD-002 | BR-001 | SPEC-002 | TC-012, TC-013 | Approved |
+| FR-003 | PRD-003 | BR-001 | SPEC-002 | TC-016, TC-017, TC-018 | Approved |
+| FR-004 | PRD-004 | BR-002 | SPEC-003 | TC-021, TC-022, TC-023, TC-033 | Approved |
+| FR-005 | PRD-004 | BR-002 | SPEC-003 | TC-024, TC-025, TC-026, TC-033 | Approved |
+| FR-006 | PRD-004 | BR-002 | SPEC-003 | TC-029, TC-033 | Approved |
+| FR-007 | PRD-005 | BR-002 | SPEC-004 | TC-034, TC-035, TC-036, TC-039 | Approved |
+| FR-008 | PRD-005 | BR-002 | SPEC-004 | TC-036, TC-037, TC-039 | Approved |
+| FR-009 | PRD-005 | BR-002 | SPEC-004 | TC-036, TC-038, TC-039 | Approved |
+| FR-010 | PRD-006 | BR-002 | SPEC-005 | TC-041, TC-042, TC-046 | Approved |
+| FR-011 | PRD-006 | BR-002 | SPEC-005 | TC-043, TC-044, TC-045, TC-046 | Approved |
+| FR-012 | PRD-002 | BR-001 | SPEC-002 | TC-014, TC-015 | Approved |
+| FR-013 | PRD-006 | BR-001, BR-002 | SPEC-005 | TC-040, TC-046 | Approved |
+| FR-014 | PRD-004 | BR-002, BR-004 | SPEC-003 | TC-027, TC-028 | Approved |
+| FR-015 | PRD-004 | BR-002 | SPEC-003 | TC-031, TC-033 | Approved |
+| NFR-001 | PRD-004 | BR-004 | SPEC-001, SPEC-003 | TC-001, TC-004, TC-005, TC-008, TC-021, TC-024, TC-028, TC-030, TC-032 | Approved |
+| NFR-002 | PRD-004, PRD-005, PRD-006 | BR-002, BR-004 | SPEC-003, SPEC-004, SPEC-005 | TC-031, TC-036, TC-037, TC-038, TC-045 | Approved |
+| NFR-003 | PRD-001, PRD-002, PRD-003 | BR-001 | SPEC-001, SPEC-002 | TC-001, TC-003, TC-018, TC-019, TC-020 | Approved |
+| NFR-004 | PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006 | BR-001 | SPEC-001, SPEC-002, SPEC-004, SPEC-005 | TC-006, TC-007, TC-011, TC-013 | Approved |
+| NFR-005 | PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006 | BR-003, BR-004 | SPEC-001, SPEC-002, SPEC-003, SPEC-004, SPEC-005 | TC-002, TC-009, TC-021, TC-034, TC-041 | Approved |
