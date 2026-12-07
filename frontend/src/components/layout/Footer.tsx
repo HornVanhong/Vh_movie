@@ -1,0 +1,40 @@
+import Link from "next/link";
+import { Film } from "lucide-react";
+
+export function Footer() {
+  return (
+    <footer className="border-t border-zinc-800/80 bg-zinc-950 py-10 text-sm text-zinc-400">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 font-semibold text-white">
+            <Film className="h-4 w-4 text-red-500" aria-hidden="true" />
+            <span>CineVault</span>
+          </div>
+          <p className="max-w-md text-xs text-zinc-400">
+            This product uses the TMDB API but is not endorsed or certified by TMDB.
+          </p>
+        </div>
+
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
+          <div className="flex items-center gap-4 text-xs">
+            <Link href="/" className="hover:text-white">
+              Home
+            </Link>
+            <Link href="/discover" className="hover:text-white">
+              Discover
+            </Link>
+            <Link href="/search" className="hover:text-white">
+              Search
+            </Link>
+          </div>
+          <span
+            aria-label="Powered by TMDB metadata"
+            className="inline-flex items-center rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-semibold tracking-wider text-sky-400"
+          >
+            TMDB
+          </span>
+        </div>
+      </div>
+    </footer>
+  );
+}
