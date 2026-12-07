@@ -23,6 +23,18 @@ describe("MovieDetailClient (SPEC-002 / TC-018)", () => {
         if (url.includes("/users/me") || url.includes("/auth/refresh")) {
           return Promise.resolve(new Response(null, { status: 401 }));
         }
+        if (url.includes("/reviews")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                averageRating: null,
+                reviewCount: 0,
+                reviews: { items: [], page: 1, size: 10, totalItems: 0, totalPages: 0 },
+              }),
+              { status: 200 }
+            )
+          );
+        }
         return Promise.resolve(
           new Response(
             JSON.stringify({
@@ -102,6 +114,18 @@ describe("MovieDetailClient (SPEC-002 / TC-018)", () => {
         if (url.includes("/users/me") || url.includes("/auth/refresh")) {
           return Promise.resolve(new Response(null, { status: 401 }));
         }
+        if (url.includes("/reviews")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                averageRating: null,
+                reviewCount: 0,
+                reviews: { items: [], page: 1, size: 10, totalItems: 0, totalPages: 0 },
+              }),
+              { status: 200 }
+            )
+          );
+        }
         return Promise.resolve(
           new Response(
             JSON.stringify({
@@ -149,6 +173,18 @@ describe("MovieDetailClient (SPEC-002 / TC-018)", () => {
         const url = String(input);
         if (url.includes("/users/me") || url.includes("/auth/refresh")) {
           return Promise.resolve(new Response(null, { status: 401 }));
+        }
+        if (url.includes("/reviews")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                averageRating: null,
+                reviewCount: 0,
+                reviews: { items: [], page: 1, size: 10, totalItems: 0, totalPages: 0 },
+              }),
+              { status: 200 }
+            )
+          );
         }
         return Promise.resolve(
           new Response(

@@ -1,0 +1,30 @@
+package com.moviewebsite.api.review.dto;
+
+import com.moviewebsite.api.review.domain.ReviewEntity;
+import java.time.Instant;
+import java.util.UUID;
+
+/** Public review summary DTO; never exposes author email, password hash, or internal user ID. */
+public record ReviewDto(
+        UUID id,
+        long tmdbMovieId,
+        String authorDisplayName,
+        int rating,
+        String content,
+        Instant createdAt,
+        Instant updatedAt,
+        boolean isOwner
+) {
+    public static ReviewDto from(ReviewEntity entity, UUID currentUserId) {
+        boolean owner = currentUserId != null && entity.getUser().getId().equals(currentUserId);
+        return new ReviewDto(
+                entity.getId(),
+                entity.getTmdbMovieId(),
+                entity.getUser().getDisplayName(),
+                entity.getRating(),
+                entity.getContent(),
+                entity.getCreatedAt(),
+                entity.getUpdatedAt(),
+                owner);
+    }
+}

@@ -9,6 +9,8 @@ import com.moviewebsite.api.movie.error.InvalidMovieRequestException;
 import com.moviewebsite.api.movie.error.MovieNotFoundException;
 import com.moviewebsite.api.movie.error.UpstreamProviderException;
 import com.moviewebsite.api.movie.error.UpstreamRateLimitException;
+import com.moviewebsite.api.review.error.ReviewAlreadyExistsException;
+import com.moviewebsite.api.review.error.ReviewNotFoundException;
 import com.moviewebsite.api.watchlist.error.WatchlistAlreadyExistsException;
 import com.moviewebsite.api.watchlist.error.WatchlistItemNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -197,6 +199,28 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(
                         HttpStatus.NOT_FOUND.value(),
                         "WATCHLIST_ITEM_NOT_FOUND",
+                        ex.getMessage(),
+                        request.getRequestURI()));
+    }
+
+    @ExceptionHandler(ReviewAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleReviewExists(
+            ReviewAlreadyExistsException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(
+                        HttpStatus.CONFLICT.value(),
+                        "REVIEW_ALREADY_EXISTS",
+                        ex.getMessage(),
+                        request.getRequestURI()));
+    }
+
+    @ExceptionHandler(ReviewNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleReviewNotFound(
+            ReviewNotFoundException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(
+                        HttpStatus.NOT_FOUND.value(),
+                        "REVIEW_NOT_FOUND",
                         ex.getMessage(),
                         request.getRequestURI()));
     }

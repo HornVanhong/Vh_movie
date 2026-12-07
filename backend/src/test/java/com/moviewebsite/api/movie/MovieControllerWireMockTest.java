@@ -16,6 +16,7 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import com.moviewebsite.api.auth.repository.RefreshTokenRepository;
+import com.moviewebsite.api.review.repository.ReviewRepository;
 import com.moviewebsite.api.user.repository.UserRepository;
 import com.moviewebsite.api.watchlist.repository.WatchlistRepository;
 import java.util.Objects;
@@ -66,6 +67,9 @@ class MovieControllerWireMockTest {
 
     @MockitoBean
     private WatchlistRepository watchlistRepository;
+
+    @MockitoBean
+    private ReviewRepository reviewRepository;
 
     @BeforeAll
     static void startWireMock() {

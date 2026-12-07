@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.moviewebsite.api.auth.domain.RefreshTokenEntity;
 import com.moviewebsite.api.auth.repository.RefreshTokenRepository;
 import com.moviewebsite.api.auth.security.AuthCookieService;
+import com.moviewebsite.api.review.repository.ReviewRepository;
 import com.moviewebsite.api.user.domain.UserEntity;
 import com.moviewebsite.api.user.repository.UserRepository;
 import com.moviewebsite.api.watchlist.repository.WatchlistRepository;
@@ -129,6 +130,12 @@ class AuthControllerSecurityTest {
         @Primary
         WatchlistRepository watchlistRepository() {
             return mock(WatchlistRepository.class);
+        }
+
+        @Bean
+        @Primary
+        ReviewRepository reviewRepository() {
+            return mock(ReviewRepository.class);
         }
     }
 

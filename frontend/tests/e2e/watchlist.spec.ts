@@ -84,6 +84,18 @@ test.describe("Personal Watchlist E2E Flow (TC-039)", () => {
       });
     });
 
+    await page.route("**/api/v1/movies/550/reviews*", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          averageRating: null,
+          reviewCount: 0,
+          reviews: { items: [], page: 1, size: 10, totalItems: 0, totalPages: 0 },
+        }),
+      });
+    });
+
     await page.route("**/api/v1/users/me/watchlist/550/status", async (route) => {
       const inWatchlist = savedItems.some((item) => item.tmdbMovieId === 550);
       await route.fulfill({

@@ -1,6 +1,6 @@
 # TODO — Movie Website
 
-> **Status:** Phase 8B in progress (`CHORE-008` claimed)
+> **Status:** Phase 8 complete (`CHORE-007` & `CHORE-008` handed off to owner); awaiting review before Phase 9
 > **Last Updated:** 2026-12-07
 
 ## CRITICAL RULES
@@ -19,7 +19,7 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-008 | Phase 8B: Implement public & owned movie reviews (`SPEC-005`) | FR-010, FR-011, FR-013, NFR-002, NFR-004 | AI developer | in-progress | 2026-12-07 |
+| - | No active tasks claimed; awaiting Phase 8 owner review & next phase authorization | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS
 

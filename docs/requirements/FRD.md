@@ -136,7 +136,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given the user has already reviewed the movie, when they submit a second review, then `409 Conflict` is returned.
   - Given an unauthenticated visitor, when review submission is attempted, then `401 Unauthorized` is returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-011: Edit or delete an owned review
 - **Links:** PRD-006
@@ -149,7 +149,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given a user owns a review, when they delete it, then the review is removed.
   - Given a user does not own a review, when they attempt to edit or delete it, then `403 Forbidden` is returned and no data changes.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-012: Browse and filter movies by genre and sort order
 - **Links:** PRD-002
@@ -173,7 +173,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
   - Given a movie has submitted reviews, when an anonymous or authenticated visitor opens the movie page, then reviews and aggregate rating summary are returned without user email addresses.
   - Given a movie has no reviews, when reviews are requested, then an empty list and `reviewCount: 0` are returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-014: Refresh an authenticated session
 - **Links:** PRD-004
@@ -213,7 +213,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. All requirements be
 - **Category:** Security
 - **Requirement:** Every watchlist read/write operation and review write/edit/delete operation shall enforce authentication and ownership on the backend (`ROLE_USER` / future-ready `ROLE_ADMIN`).
 - **How verified:** Integration tests for anonymous (`401`), owner (`200`/`201`/`204`), and non-owner (`403`/`404`) requests.
-- **Status:** Approved
+- **Status:** Verified
 
 ### NFR-003: Handle external API failure safely and respect TMDB caching rules
 - **Links:** PRD-001, PRD-002, PRD-003
@@ -272,3 +272,4 @@ Do not store raw passwords, raw refresh tokens, or TMDB secrets in application t
 | 2026-12-07 | FR-001, FR-002, FR-003, FR-012 | Promoted to Verified with Phase 4–6 verification evidence (`TC-009`–`TC-020`) | Human project owner |
 | 2026-12-07 | FR-004, FR-005, FR-006, FR-014, FR-015 | Promoted to Verified after live PostgreSQL 16 Testcontainers (`TC-002`, `AuthAndSessionIT`), backend security, Vitest, and Playwright E2E verification (`VERIFY-2026-12-07-phase7-auth.md`) | AI verifier (evidence-backed) |
 | 2026-12-07 | FR-007, FR-008, FR-009 | Promoted to Verified after `WatchlistServiceUnitTest`, PostgreSQL 16 `WatchlistControllerIT` (`TC-034`–`TC-038`), Vitest (`WatchlistFlow.test.tsx`), and Playwright E2E (`TC-039`) | AI verifier (evidence-backed) |
+| 2026-12-07 | FR-010, FR-011, FR-013, NFR-002 | Promoted to Verified after `ReviewServiceUnitTest`, PostgreSQL 16 `ReviewControllerIT` (`TC-040`–`TC-045`), Vitest (`MovieReviewsSection.test.tsx`), Playwright E2E (`TC-046`), and `VERIFY-2026-12-07-phase8-watchlist-reviews.md` | AI verifier (evidence-backed) |
