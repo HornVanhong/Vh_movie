@@ -19,7 +19,13 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| - | No active tasks claimed; NFR-004 manual checklist awaiting owner review (`VERIFY-2026-12-07-nfr004-manual-acceptance.md`) | - | - | - | - |
+| BUG-001 | Fix signed-in navbar overflow at 768px (F-1) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
+| BUG-002 | Trap focus inside trailer dialog (F-2) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
+| BUG-003 | Link/announce login & register field errors, focus first invalid (F-3) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
+| BUG-004 | Star rating radio-group keyboard pattern (F-4) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
+| BUG-005 | Escape closes mobile menu (F-5) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
+| BUG-006 | Verify/correct official TMDB logo & attribution (F-6) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
+| BUG-007 | Missing-poster accessible names on movie cards (F-7) | NFR-004 | claude-code (developer) | in-progress | 2026-12-07 |
 
 ## BLOCKED / OPEN QUESTIONS
 
