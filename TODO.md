@@ -19,7 +19,7 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-016 | TMDB compliance review & approval preparation (D-2 CR review, D-3 remediation plan, clarification letter, D-4, register, handoff) — docs only | NFR-004, NFR-003, FR-007, FR-008 | claude-code (analyst) | in-progress | 2026-12-07 |
+| - | No active tasks claimed; CHORE-016 handed off to owner: `docs/compliance/REVIEW-2026-12-07-tmdb-compliance-handoff.md` (Q-O1–Q-O9). D-2/D-3/D-4 pending owner approval; NFR-004 owner sign-off pending | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS
 

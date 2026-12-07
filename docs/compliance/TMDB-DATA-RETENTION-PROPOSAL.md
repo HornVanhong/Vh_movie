@@ -2,6 +2,7 @@
 
 > **Task:** CHORE-014 · **Owner decision:** D-3 (2026-12-07) · **Open question:** OQ-FRD-011
 > **Status:** **Proposal — awaiting owner choice.** Nothing has been changed in code, schema or configuration.
+> **Technical plan:** see `TMDB-RETENTION-REMEDIATION-PLAN.md` (CHORE-016) for files, migration, tests and risks for options I-B and W-A.
 > **Rule:** TMDB API Terms of Use §1.C (last updated 2023-10-20): you must not "Cache, for longer than 6 months, any information obtained through or from TMDB or the TMDB APIs." §1.D: on termination you "must promptly delete or otherwise purge all TMDB Content, including any cached content."
 > **Related rules:** §1.C also prohibits using "TMDB as an image hosting service" and making "derivatives of the TMDB APIs or TMDB Content".
 

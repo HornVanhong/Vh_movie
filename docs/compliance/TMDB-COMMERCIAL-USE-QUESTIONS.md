@@ -1,7 +1,8 @@
 # TMDB Commercial-Use Restriction and Confirmation Questions (D-4)
 
 > **Task:** CHORE-015 · **Owner decision:** D-4 (2026-12-07) · **Open question:** OQ-FRD-012
-> **Status:** **No commercial authorization is assumed.** CineVault must not add any of the revenue features in §2 below until this is resolved.
+> **Status:** **No commercial authorization is assumed.** CineVault must not add any of the revenue features listed in §2a until this is resolved.
+> **Current classification (CHORE-016):** **Non-commercial portfolio project — pending TMDB confirmation** (clarification letter Q7). This is CineVault's own working classification, not TMDB's determination. TMDB decides "at the time that you apply".
 
 ## 1. What TMDB's rules say
 
@@ -30,6 +31,35 @@ Source: TMDB API Terms of Use §2 (last updated 2023-10-20) and the developer FA
 
 These facts suggest non-commercial use, but **TMDB decides**, and the intended *future* use matters more than today's code.
 
+## 2a. Current functionality vs possible future features
+
+This is documentation only. None of the "future" items are approved, planned for implementation, or to be built. The rule is to stop and ask before any of them is proposed.
+
+### Current (implemented, verified)
+
+| Feature | TMDB data used | Revenue or AI? | Assessment |
+|---------|----------------|----------------|------------|
+| Browse collections, search, discover, movie details, cast, trailers (YouTube embeds) | Yes (live API through the backend; short in-memory cache) | No | Non-commercial use, pending confirmation |
+| Free registration, sign-in, account page | No | No | — |
+| Personal watchlist | IDs plus a snapshot (see D-3) | No | Non-commercial; retention handled under D-3 |
+| User ratings and reviews | Movie ID only | No | Non-commercial |
+| Footer attribution plus logo | — | No | Required by Terms §3 |
+
+### Possible future features (none approved)
+
+| Feature | Where mentioned | TMDB Terms impact | Needs |
+|---------|-----------------|-------------------|-------|
+| Display advertising (any, including hosting-provider ads) | Not in requirements | §2.A "generating revenue … (including from advertising displayed …)" | **Commercial agreement** |
+| Paid subscriptions or premium features | PRD §5 Non-Goals ("Payment/subscription processing") | §2.A "Charging users a fee" | **Commercial agreement** |
+| Affiliate or referral links (streaming, retail) | Not in requirements | §2.A "deriving revenues … directly or indirectly" | **Commercial agreement** |
+| Donations or sponsorship tied to the site | Not in requirements | Indirect revenue; TMDB decides | **Written confirmation from TMDB first** |
+| Personalized recommendations, **ML-based** | BRD "Potential later scope"; PRD Non-Goal for MVP | §2.A "Training or validating a machine learning or artificial intelligence system … using TMDB content" | **Commercial agreement** (and possibly not permitted at all) |
+| Recommendations, rule-based (for example same genre via the API) | BRD "Potential later scope" | Not a listed commercial example if the site stays free | **Written confirmation recommended** |
+| Chatbot or AI assistant answering with TMDB data | Not in requirements | §2.A "interactive query-response system (including large language model … Chatbots)" | **Commercial agreement** |
+| Public user profiles and social sharing | BRD "Potential later scope" | Not commercial by itself; shared pages must keep attribution | Attribution review only, unless combined with revenue |
+| OAuth login, localization, admin/moderation dashboard | BRD/PRD post-MVP | No TMDB commercial impact | None for TMDB (normal CR process) |
+| Data export or a public CineVault API exposing TMDB data | Not in requirements | §2.A "Selling, leasing, or sublicensing … TMDB Content"; §1.C | **Not permitted without written agreement** |
+
 ## 3. Questions for the owner (intended use)
 
 The answers decide whether to contact TMDB before launch.
@@ -54,6 +84,8 @@ The answers decide whether to contact TMDB before launch.
 | Unsure | Ask TMDB before launch. Do not assume. |
 
 ## 5. Suggested questions to TMDB (if confirmation is sought)
+
+> These are now included as **Q7** in `TMDB-CLARIFICATION-REQUEST-DRAFT.md` (revision 2), so the owner can send a single message.
 
 - "CineVault is a free, ad-free movie discovery website built and run by [individual/organisation] as a [portfolio project]. It has no fees, ads, affiliate links, sponsorship, data resale or AI training. Does this count as non-commercial use under §2, given the 'directly or indirectly' wording?"
 - "If we later add [specific feature from Q3–Q9], which would require a commercial agreement, and what is the process?"
