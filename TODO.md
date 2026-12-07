@@ -19,7 +19,7 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| - | No active tasks claimed; awaiting Phase 8 owner review & next phase authorization | - | - | - | - |
+| CHORE-011 | Prepare NFR-004 Section 4 manual acceptance checklist for owner review (docs only; no code/deploy) | NFR-004 | claude-code (verifier) | in-progress | 2026-12-07 |
 
 ## BLOCKED / OPEN QUESTIONS
 
