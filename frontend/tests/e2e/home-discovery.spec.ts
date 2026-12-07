@@ -26,6 +26,14 @@ test.describe("Homepage & Movie Discovery (TC-011, TC-006)", () => {
   }) => {
     let popularAttempts = 0;
 
+    await page.route("**/api/v1/users/me", async (route) => {
+      await route.fulfill({ status: 401 });
+    });
+
+    await page.route("**/api/v1/auth/refresh", async (route) => {
+      await route.fulfill({ status: 401 });
+    });
+
     await page.route("**/_next/image*", async (route) => {
       const reqUrl = route.request().url();
       const isBackdrop = reqUrl.includes("mock-backdrop");

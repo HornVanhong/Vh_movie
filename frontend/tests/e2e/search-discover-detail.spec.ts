@@ -22,6 +22,14 @@ function mockMoviePage(prefix: string, pageNum: number, totalPages = 2) {
 
 test.describe("Search, Discover, and Movie Detail (TC-013, TC-018, TC-006)", () => {
   test.beforeEach(async ({ page }) => {
+    await page.route("**/api/v1/users/me", async (route) => {
+      await route.fulfill({ status: 401 });
+    });
+
+    await page.route("**/api/v1/auth/refresh", async (route) => {
+      await route.fulfill({ status: 401 });
+    });
+
     await page.route("**/_next/image*", async (route) => {
       const reqUrl = route.request().url();
       const isBackdrop = reqUrl.includes("mock-backdrop");

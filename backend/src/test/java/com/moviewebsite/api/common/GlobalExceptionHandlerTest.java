@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.moviewebsite.api.auth.security.JwtAuthenticationFilter;
+import com.moviewebsite.api.auth.security.JwtService;
 import com.moviewebsite.api.common.error.GlobalExceptionHandler;
 import com.moviewebsite.api.config.AppSecurityProperties;
 import com.moviewebsite.api.config.SecurityConfig;
@@ -28,7 +30,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Verifies structured JSON error mapping without stack traces (TC-003). */
 @WebMvcTest(controllers = GlobalExceptionHandlerTest.StubController.class)
-@Import({SecurityConfig.class, GlobalExceptionHandler.class, GlobalExceptionHandlerTest.StubController.class})
+@Import({
+    SecurityConfig.class,
+    JwtAuthenticationFilter.class,
+    JwtService.class,
+    GlobalExceptionHandler.class,
+    GlobalExceptionHandlerTest.StubController.class
+})
 @EnableConfigurationProperties(AppSecurityProperties.class)
 @ActiveProfiles("test")
 class GlobalExceptionHandlerTest {

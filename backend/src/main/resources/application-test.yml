@@ -6,6 +6,13 @@ app:
   security:
     cookie-secure: false
     cors-allowed-origins: http://localhost:3000
+    jwt:
+      secret: test-only-jwt-signing-secret-minimum-32-characters-long
+      access-ttl-minutes: 15
+      refresh-ttl-days: 14
+    rate-limit:
+      login-max-attempts: 5
+      login-window-minutes: 15
   tmdb:
     base-url: http://localhost:9999
     api-key: test-placeholder-key

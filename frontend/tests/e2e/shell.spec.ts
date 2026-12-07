@@ -4,6 +4,14 @@ test.describe("Phase 3 Shell & Responsive Navigation (TC-006, TC-007)", () => {
   test("renders navigation and TMDB attribution across desktop and mobile", async ({
     page,
   }) => {
+    await page.route("**/api/v1/users/me", async (route) => {
+      await route.fulfill({ status: 401 });
+    });
+
+    await page.route("**/api/v1/auth/refresh", async (route) => {
+      await route.fulfill({ status: 401 });
+    });
+
     await page.route("**/api/v1/movies/collections/**", async (route) => {
       await route.fulfill({
         status: 200,

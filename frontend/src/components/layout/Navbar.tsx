@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Film, Menu, Search, X } from "lucide-react";
+import { Film, LogOut, Menu, Search, User, X } from "lucide-react";
+import { useAuth } from "@/context/auth-context";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -13,8 +14,10 @@ const navLinks = [
 
 export function Navbar() {
   const router = useRouter();
+  const { user, loading, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const handleQuickSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -25,6 +28,17 @@ export function Navbar() {
       return;
     }
     router.push(`/search?query=${encodeURIComponent(trimmed)}`);
+  };
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      setMobileOpen(false);
+      router.push("/");
+      await logout();
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
@@ -61,7 +75,8 @@ export function Navbar() {
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
+              inputMode="search"
               value={quickQuery}
               onChange={(e) => setQuickQuery(e.target.value)}
               maxLength={100}
@@ -70,18 +85,48 @@ export function Navbar() {
               className="h-9 w-52 rounded-lg border border-zinc-800 bg-zinc-900 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 transition-all focus:w-64 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
             />
           </form>
-          <Link
-            href="/login"
-            className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/register"
-            className="inline-flex h-9 items-center rounded-lg bg-red-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-          >
-            Create Account
-          </Link>
+
+          {loading ? (
+            <div
+              aria-hidden="true"
+              className="h-9 w-36 animate-pulse rounded-lg bg-zinc-900"
+            />
+          ) : user ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/account"
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+              >
+                <User className="h-4 w-4 text-red-400" aria-hidden="true" />
+                <span className="max-w-[120px] truncate">{user.displayName}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                aria-label="Sign out"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-800 px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-zinc-900 hover:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex h-9 items-center rounded-lg bg-red-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+              >
+                Create Account
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -115,22 +160,45 @@ export function Navbar() {
             >
               Search
             </Link>
-            <div className="mt-2 flex gap-2 border-t border-zinc-800 pt-3">
-              <Link
-                href="/login"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 rounded-lg border border-zinc-700 py-2 text-center text-sm font-medium text-zinc-200"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 rounded-lg bg-red-600 py-2 text-center text-sm font-medium text-white"
-              >
-                Create Account
-              </Link>
-            </div>
+
+            {!loading && user ? (
+              <div className="mt-2 flex flex-col gap-2 border-t border-zinc-800 pt-3">
+                <Link
+                  href="/account"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-700 py-2 text-sm font-medium text-zinc-100"
+                >
+                  <User className="h-4 w-4 text-red-400" aria-hidden="true" />
+                  <span>{user.displayName} (Account)</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-800 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            ) : !loading ? (
+              <div className="mt-2 flex gap-2 border-t border-zinc-800 pt-3">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex-1 rounded-lg border border-zinc-700 py-2 text-center text-sm font-medium text-zinc-200"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex-1 rounded-lg bg-red-600 py-2 text-center text-sm font-medium text-white"
+                >
+                  Create Account
+                </Link>
+              </div>
+            ) : null}
           </nav>
         </div>
       )}

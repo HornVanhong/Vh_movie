@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.moviewebsite.api.auth.security.JwtAuthenticationFilter;
+import com.moviewebsite.api.auth.security.JwtService;
 import com.moviewebsite.api.common.error.GlobalExceptionHandler;
 import com.moviewebsite.api.common.health.HealthController;
 import com.moviewebsite.api.config.AppSecurityProperties;
@@ -23,7 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /** Verifies health endpoint, security headers, fail-closed auth, and structured errors (TC-001, TC-003, TC-008). */
 @WebMvcTest(controllers = HealthController.class)
-@Import({SecurityConfig.class, GlobalExceptionHandler.class})
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtService.class, GlobalExceptionHandler.class})
 @EnableConfigurationProperties(AppSecurityProperties.class)
 @ActiveProfiles("test")
 class HealthControllerTest {

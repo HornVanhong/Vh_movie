@@ -1,3 +1,5 @@
 app:
   security:
     cookie-secure: ${COOKIE_SECURE:false}
+    jwt:
+      secret: ${JWT_SECRET:local-dev-only-jwt-signing-secret-must-be-32-bytes-minimum}

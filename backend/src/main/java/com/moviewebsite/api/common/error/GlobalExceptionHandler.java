@@ -1,5 +1,8 @@
 package com.moviewebsite.api.common.error;
 
+import com.moviewebsite.api.auth.error.EmailAlreadyExistsException;
+import com.moviewebsite.api.auth.error.InvalidCredentialsException;
+import com.moviewebsite.api.auth.error.RateLimitExceededException;
 import com.moviewebsite.api.common.dto.ErrorResponse;
 import com.moviewebsite.api.common.dto.ErrorResponse.FieldErrorDetail;
 import com.moviewebsite.api.movie.error.InvalidMovieRequestException;
@@ -126,6 +129,40 @@ public class GlobalExceptionHandler {
                         HttpStatus.NOT_FOUND.value(),
                         "NOT_FOUND",
                         "Requested resource was not found",
+                        request.getRequestURI()));
+    }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleEmailExists(
+            EmailAlreadyExistsException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(
+                        HttpStatus.CONFLICT.value(),
+                        "EMAIL_ALREADY_EXISTS",
+                        ex.getMessage(),
+                        request.getRequestURI()));
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials(
+            InvalidCredentialsException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ErrorResponse.of(
+                        HttpStatus.UNAUTHORIZED.value(),
+                        "INVALID_CREDENTIALS",
+                        ex.getMessage(),
+                        request.getRequestURI()));
+    }
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleRateLimit(
+            RateLimitExceededException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+                .body(ErrorResponse.of(
+                        HttpStatus.TOO_MANY_REQUESTS.value(),
+                        "RATE_LIMIT_EXCEEDED",
+                        ex.getMessage(),
                         request.getRequestURI()));
     }
 

@@ -1,6 +1,8 @@
 package com.moviewebsite.api.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.moviewebsite.api.auth.security.CsrfCookieFilter;
+import com.moviewebsite.api.auth.security.JwtAuthenticationFilter;
 import com.moviewebsite.api.common.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -18,7 +20,9 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
@@ -32,15 +36,21 @@ public class SecurityConfig {
 
     private final AppSecurityProperties securityProperties;
     private final ObjectMapper objectMapper;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(AppSecurityProperties securityProperties, ObjectMapper objectMapper) {
+    public SecurityConfig(
+            AppSecurityProperties securityProperties,
+            ObjectMapper objectMapper,
+            JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.securityProperties = securityProperties;
         this.objectMapper = objectMapper;
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         CookieCsrfTokenRepository csrfRepo = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfRepo.setHeaderName("X-CSRF-TOKEN");
         csrfRepo.setCookieCustomizer(cookie -> cookie
                 .secure(securityProperties.cookieSecure())
                 .sameSite("Lax")
@@ -66,11 +76,17 @@ public class SecurityConfig {
                         .accessDeniedHandler((req, res, accessEx) ->
                                 writeError(res, HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied", req.getRequestURI())))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/health", "/api/v1/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/movies/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/auth/register",
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/refresh",
+                                "/api/v1/auth/logout").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .anyRequest().authenticated());
+                        .anyRequest().authenticated())
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class);
 
         return http.build();
     }
