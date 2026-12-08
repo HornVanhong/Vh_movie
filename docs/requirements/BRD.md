@@ -22,7 +22,7 @@ The project also provides practical experience with a modern TypeScript frontend
 | BR-003 | Demonstrate a maintainable full-stack architecture | Backend, frontend, database, and API documentation are present | All approved architecture deliverables reviewed | Before portfolio release |
 | BR-004 | Demonstrate reliable and secure application behaviour | Automated tests and security acceptance checks pass | All release-blocking tests pass | Before portfolio release |
 | BR-005 | Let authorized administrators keep user accounts and user-generated reviews under control, with every administrative action accountable | Admin access, user status, review moderation, and audit log test cases pass | All approved Must-priority admin cases pass; 100% of admin state changes produce an audit entry | Increment D (date set by owner) |
-| BR-006 | Let authorized administrators maintain VH Movie's own movie catalogue entries (metadata, artwork, trailer link, publication status) alongside TMDB data, with every change accountable and without hosting any movie video | Admin movie catalogue, public display, and artwork-security test cases pass | All approved Must-priority catalogue cases pass; 100% of catalogue state changes produce an audit entry; 0 accepted uploads outside the approved image rules | Increment E (date set by owner) — **Draft** (`CHORE-021`) |
+| BR-006 | Let authorized administrators maintain VH Movie's own movie catalogue entries (metadata, artwork, trailer link, publication status) alongside TMDB data, with every change accountable and without hosting any movie video | Admin movie catalogue, public display, and artwork-security test cases pass | All approved Must-priority catalogue cases pass; 100% of catalogue state changes produce an audit entry; 0 accepted uploads outside the approved image rules | Increment E (date set by owner) |
 
 ## 3. Stakeholders
 
@@ -58,6 +58,11 @@ The project also provides practical experience with a modern TypeScript frontend
 - Static public help page (PD-026).
 - Still deferred: support ticket queue, role promote/demote, advanced moderation workflows (reporting, appeals).
 
+**Increment E — Admin Movie Catalogue (approved 2026-12-08, PD-027–PD-043, BR-006):**
+- Administrators create, list/search, edit, publish, archive, restore, and delete never-published draft VH Movie catalogue entries: title, overview, release date, runtime, genres, uploaded poster/backdrop artwork, optional YouTube trailer link.
+- Published entries appear on their own detail page, in a "From VH Movie" homepage section and search block, and can be saved to watchlists and reviewed.
+- TMDB movies stay read-only. Only still artwork images are uploaded, never video; the *Out of scope* exclusion of full-movie hosting, uploading, and streaming still applies.
+
 **Out of scope:**
 - Hosting, uploading, downloading, or streaming full copyrighted movies.
 - Scraping unauthorized streaming sites or linking to piracy sources.
@@ -74,6 +79,7 @@ The project also provides practical experience with a modern TypeScript frontend
 - **Assumptions:** TMDB provides the movie metadata needed for the MVP. Application-owned user data is stored in PostgreSQL. No movie playback service is required.
 - **Assumptions:** The first release is English-first unless the owner approves localization.
 - **Assumptions:** A single deployment environment is sufficient for the first portfolio release.
+- **Assumptions:** Admin-created catalogue entries and their artwork are application-owned data; administrators confirm they have the rights to each uploaded image (PD-033).
 
 ## 6. Risks
 
@@ -96,7 +102,7 @@ The project also provides practical experience with a modern TypeScript frontend
 
 - [x] OQ-BR-006 (`CHORE-018`, change request): Move "Admin dashboard and advanced moderation workflows" from *Potential later scope* into Increment D as limited by PD-015 (dashboard counts, user status, review hide/restore, read-only audit log). On approval, the *Potential later scope* bullet becomes "Advanced moderation workflows (reporting, appeals) and support tickets". Also resolves OQ-BR-001's deferral for this increment only. *(Approved 2026-12-08; applied to §4.)*
 
-- [ ] OQ-BR-007 (`CHORE-021`, change request, PD-028): Add to §4 a new block **"Increment E — Admin Movie Catalogue (BR-006)"**: administrators create, list/search, edit, publish, archive, restore, and delete never-published draft VH Movie catalogue entries (title, overview, release date, runtime, genres, uploaded poster/backdrop artwork, optional YouTube trailer link); published entries appear on their own detail page, in a "From VH Movie" homepage section and search block, and can be saved to watchlists and reviewed. TMDB movies stay read-only. The *Out of scope* bullet "Hosting, uploading, downloading, or streaming full copyrighted movies" is unchanged and still applies: only still artwork images are uploaded, never video. §5 *Assumptions* gains: "Admin-created catalogue entries and their artwork are application-owned data; administrators confirm they have the rights to each uploaded image (PD-033)." *Proposed; awaiting owner approval.*
+- [x] OQ-BR-007 (`CHORE-021`, change request, PD-028): Add to §4 a new block **"Increment E — Admin Movie Catalogue (BR-006)"**: administrators create, list/search, edit, publish, archive, restore, and delete never-published draft VH Movie catalogue entries (title, overview, release date, runtime, genres, uploaded poster/backdrop artwork, optional YouTube trailer link); published entries appear on their own detail page, in a "From VH Movie" homepage section and search block, and can be saved to watchlists and reviewed. TMDB movies stay read-only. The *Out of scope* bullet "Hosting, uploading, downloading, or streaming full copyrighted movies" is unchanged and still applies: only still artwork images are uploaded, never video. §5 *Assumptions* gains: "Admin-created catalogue entries and their artwork are application-owned data; administrators confirm they have the rights to each uploaded image (PD-033)." *(Approved 2026-12-08; applied to §4 and §5.)*
 
 ## 8. Change Log
 
@@ -107,3 +113,4 @@ The project also provides practical experience with a modern TypeScript frontend
 | 2026-12-08 | BR-005, OQ-BR-006 | Drafted Admin Operations objective and Increment D scope (`CHORE-018`, PD-015) | Pending |
 | 2026-12-08 | BR-005, OQ-BR-006 | BR-005 approved; §4 scope updated per OQ-BR-006 | Human project owner |
 | 2026-12-08 | BR-006, OQ-BR-007 | Drafted admin movie catalogue objective and §4/§5 change request (`CHORE-021`, PD-027–PD-043) | Pending |
+| 2026-12-08 | BR-006, OQ-BR-007 | BR-006 approved; §4 Increment E block and §5 assumption added per OQ-BR-007 | Human project owner |

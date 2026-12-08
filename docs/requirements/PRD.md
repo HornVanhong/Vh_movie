@@ -13,7 +13,7 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 |---------|------|-----------|
 | Visitor | Discover and search movie titles | Movie information is spread across multiple sites |
 | Registered user | Save movies and manage personal reviews | No personal list within this application |
-| Administrator | Keep accounts and reviews under control; trace every admin action | No admin interface before Increment D |
+| Administrator | Keep accounts and reviews under control; maintain VH Movie's own catalogue entries; trace every admin action | No admin interface before Increment D |
 
 ## 2. Product Requirements / User Stories
 
@@ -84,7 +84,7 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 - **Priority:** Must
 - **Acceptance (high level):**
   - Only an active administrator can open the admin area or call its API; visitors and regular users are refused without seeing admin data.
-  - The overview shows counts of users (total, active, suspended, admins), reviews (total, visible, hidden), and watchlist items, using application-owned data only.
+  - The overview shows counts of users (total, active, suspended, admins), reviews (total, visible, hidden), watchlist items, and VH Movie catalogue entries (published, draft, archived), using application-owned data only. *(Amended by OQ-PRD-007.)*
   - The first administrator is created by promoting an existing registered account named in deployment configuration, never through a stored password.
 - **Status:** Approved
 
@@ -114,7 +114,7 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 - **Story:** As an administrator, I want a read-only log of every administrative action so that each change can be traced to who made it, when, and why.
 - **Priority:** Must
 - **Acceptance (high level):**
-  - Every admin state change (suspend, reactivate, hide, restore, bootstrap promotion) records who, what, which target, when, why, and the before/after status.
+  - Every admin state change (suspend, reactivate, hide, restore, bootstrap promotion, and catalogue create, edit, publish, archive, restore, delete) records who, what, which target, and when; why is required for every change except catalogue create and edit; the before/after status, and for catalogue edits the names of the changed fields. *(Amended by OQ-PRD-007.)*
   - The log cannot be edited or deleted through the application and is kept indefinitely for MVP.
   - Administrators can browse and filter the log in the admin area.
 - **Status:** Approved
@@ -139,7 +139,7 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
   - An administrator can upload a poster and a backdrop image (JPEG, PNG, or WebP, at most 5 MB and 4096×4096 px) after confirming the right to use it, with an optional credit line. Images are cleaned of hidden metadata.
   - An administrator can attach one YouTube trailer link; no other video source and no video file is accepted.
   - TMDB movies cannot be edited, hidden, or deleted from here.
-- **Status:** Draft
+- **Status:** Approved
 
 ### PRD-013: Control the lifecycle of a catalogue entry
 - **Links:** BR-006, BR-004
@@ -151,7 +151,7 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
   - Archived entries disappear from the public site; their saved watchlist items and reviews are kept and come back if the entry is published again.
   - Every create, edit, publish, archive, restore, and delete appears in the audit log with who, when, why (where required), the status before and after, and the names of the fields that changed.
   - The admin overview shows how many entries are published, draft, and archived.
-- **Status:** Draft
+- **Status:** Approved
 
 ### PRD-014: Discover VH Movie catalogue entries on the public site
 - **Links:** BR-006, BR-001
@@ -162,7 +162,7 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
   - The home page shows a "From VH Movie" section of published entries when there are any.
   - A title search also shows matching published entries in a separate "From VH Movie" block above the TMDB results.
   - Drafts and archived entries are never shown to visitors.
-- **Status:** Draft
+- **Status:** Approved
 
 ### PRD-015: Save and review VH Movie catalogue entries
 - **Links:** BR-006, BR-002
@@ -172,7 +172,7 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
   - A signed-in user can add a published entry to their watchlist and remove it, with the same one-per-movie rule as TMDB movies.
   - A signed-in user can rate and review a published entry with the same rules, moderation, and "Hidden by moderator" behaviour as TMDB movies.
   - While an entry is archived, it is left out of watchlists and its reviews are not shown; nothing is deleted.
-- **Status:** Draft
+- **Status:** Approved
 
 ## 3. User Flows
 
@@ -218,6 +218,7 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 |---------|-----------|-------------|
 | MVP | PRD-001 through PRD-006 (discovery, genre browse/filter/sort, search, details, auth, watchlist, reviews) | To be decided |
 | Increment D | PRD-007 through PRD-011 (admin portal: overview, user status, review moderation, audit log; public help page) | To be decided |
+| Increment E | PRD-012 through PRD-015 (admin movie catalogue; public display, watchlist and reviews of catalogue entries) | To be decided |
 | Follow-up | Advanced moderation workflows (reporting, appeals), support tickets, plus approved enhancements | Post-MVP |
 
 ## 5. Non-Goals
@@ -239,13 +240,13 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 
 - [x] OQ-PRD-006 (`CHORE-018`, change request): PRD-006 acceptance "Any visitor can read public movie reviews and aggregate local rating" would read "…public movie reviews that are not hidden by a moderator, and an aggregate rating of those reviews" (PD-020). Also update the *Administrator (proposed later)* persona to *Administrator* and add an Increment D row (PRD-007–PRD-011) to the Release Plan. *(Approved 2026-12-08; applied.)*
 
-- [ ] OQ-PRD-007 (`CHORE-021`, change request, PD-028–PD-043): On approval of PRD-012–PRD-015:
+- [x] OQ-PRD-007 (`CHORE-021`, change request, PD-028–PD-043): On approval of PRD-012–PRD-015:
   - **PRD-007** acceptance "The overview shows counts of users (…), reviews (…), and watchlist items" adds "and VH Movie catalogue entries (published, draft, archived)" (PD-039).
   - **PRD-010** acceptance "Every admin state change (suspend, reactivate, hide, restore, bootstrap promotion) records who, what, which target, when, why, and the before/after status" becomes "Every admin state change (suspend, reactivate, hide, restore, bootstrap promotion, and catalogue create, edit, publish, archive, restore, delete) records who, what, which target, and when; why is required for every change except catalogue create and edit; the before/after status, and for catalogue edits the names of the changed fields" (PD-040).
   - **PRD-005** and **PRD-006**: no text change; their "a movie" also covers published VH Movie entries (PRD-015, PD-030).
   - **§1 Personas**: Administrator goal adds "maintain VH Movie's own catalogue entries".
   - **§4 Release Plan**: add row "Increment E | PRD-012 through PRD-015 (admin movie catalogue; public display, watchlist and reviews of catalogue entries) | To be decided".
-  *Proposed; awaiting owner approval.*
+  *(Approved 2026-12-08; applied.)*
 
 ## 7. Change Log
 
@@ -256,3 +257,4 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 | 2026-12-08 | PRD-007–PRD-011, OQ-PRD-006 | Drafted admin portal stories, public help page, and PRD-006 change request (`CHORE-018`) | Pending |
 | 2026-12-08 | PRD-007–PRD-011, PRD-006 | PRD-007–PRD-011 approved; PRD-006 acceptance, Administrator persona and Release Plan updated per OQ-PRD-006 | Human project owner |
 | 2026-12-08 | PRD-012–PRD-015, OQ-PRD-007 | Drafted admin movie catalogue stories and change request on PRD-007, PRD-010, personas and Release Plan (`CHORE-021`) | Pending |
+| 2026-12-08 | PRD-012–PRD-015, PRD-007, PRD-010 | PRD-012–PRD-015 approved; PRD-007, PRD-010 acceptance, Administrator persona and Release Plan updated per OQ-PRD-007 | Human project owner |

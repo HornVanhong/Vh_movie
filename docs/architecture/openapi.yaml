@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Movie Website API
-  version: 1.1.0
+  version: 1.2.0
   description: >
     Versioned JSON REST API for the Movie Discovery Website.
     Authentication uses HttpOnly Secure cookies (short-lived JWT access token +
@@ -19,7 +19,9 @@ tags:
   - name: Watchlist
   - name: Reviews
   - name: Admin
-    description: Active administrators only (ROLE_ADMIN, stored role and status). SPEC-006.
+    description: Active administrators only (ROLE_ADMIN, stored role and status). SPEC-006, SPEC-007.
+  - name: Catalogue
+    description: VH Movie's own published catalogue entries (SPEC-007). Separate ID space from TMDB.
 
 paths:
   /health:
@@ -389,6 +391,51 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /users/me/watchlist/catalogue/{catalogueMovieId}/status:
+    get:
+      tags: [Watchlist]
+      summary: Check if a published catalogue entry is in the user's watchlist (FR-040)
+      operationId: getCatalogueWatchlistStatus
+      security:
+        - accessTokenCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+      responses:
+        '200':
+          description: Watchlist membership status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchlistStatusDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Entry unknown, malformed, draft or archived (FR-042)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /users/me/watchlist/catalogue/{catalogueMovieId}:
+    delete:
+      tags: [Watchlist]
+      summary: Remove a catalogue entry from the user's watchlist (FR-040)
+      operationId: removeCatalogueFromWatchlist
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+      responses:
+        '204':
+          description: Removed from watchlist
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /movies/{tmdbMovieId}/reviews:
     get:
       tags: [Reviews]
@@ -502,6 +549,159 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /catalogue/movies:
+    get:
+      tags: [Catalogue]
+      summary: Published catalogue entries, newest published first (FR-038, FR-039)
+      description: >
+        Without query: homepage list. With query: case-insensitive literal title match
+        (search block). year requires query and excludes entries without a release date.
+      operationId: listCatalogueMovies
+      parameters:
+        - name: query
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: year
+          in: query
+          schema:
+            type: integer
+            minimum: 1888
+            maximum: 2100
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 20
+      responses:
+        '200':
+          description: Published entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogueMovieListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /catalogue/movies/{catalogueMovieId}:
+    get:
+      tags: [Catalogue]
+      summary: Public page data of a published catalogue entry (FR-037)
+      description: Draft, archived, unknown and malformed IDs all return the same 404 MOVIE_NOT_FOUND.
+      operationId: getCatalogueMovie
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+      responses:
+        '200':
+          description: Published entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogueMovieDto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /catalogue/movies/{catalogueMovieId}/reviews:
+    get:
+      tags: [Reviews]
+      summary: Public reviews and rating summary of a published catalogue entry (FR-041)
+      operationId: listCatalogueMovieReviews
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: Public reviews and rating summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovieReviewsResponseDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Reviews]
+      summary: Submit a review of a published catalogue entry (FR-041)
+      operationId: createCatalogueReview
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReviewRequest'
+      responses:
+        '201':
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /catalogue/images/{imageId}:
+    get:
+      tags: [Catalogue]
+      summary: Catalogue poster or backdrop image (FR-043)
+      description: >
+        Served for PUBLISHED entries to anyone, and for any entry to administrators.
+        Always a server re-encoded JPEG without metadata. Headers include
+        X-Content-Type-Options nosniff, Content-Disposition inline and
+        Content-Security-Policy "default-src 'none'; sandbox".
+      operationId: getCatalogueImage
+      parameters:
+        - name: imageId
+          in: path
+          required: true
+          description: Malformed IDs return 404
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Image bytes
+          headers:
+            Cache-Control:
+              description: "public, max-age=300 (published) or private, no-store (admin view of draft/archived)"
+              schema:
+                type: string
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -621,10 +821,17 @@ paths:
             default: ALL
         - name: tmdbMovieId
           in: query
+          description: Not together with catalogueMovieId (400)
           schema:
             type: integer
             format: int64
             minimum: 1
+        - name: catalogueMovieId
+          in: query
+          description: Not together with tmdbMovieId (400)
+          schema:
+            type: string
+            format: uuid
         - name: authorId
           in: query
           schema:
@@ -672,6 +879,288 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminReviewDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/movies:
+    get:
+      tags: [Admin]
+      summary: List and search catalogue entries in every status, most recently updated first (FR-031)
+      operationId: listAdminMovies
+      security:
+        - accessTokenCookie: []
+      parameters:
+        - name: q
+          in: query
+          description: Case-insensitive literal title match
+          schema:
+            type: string
+            maxLength: 100
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/CatalogueMovieStatus'
+        - $ref: '#/components/parameters/AdminPageParam'
+        - $ref: '#/components/parameters/AdminSizeParam'
+      responses:
+        '200':
+          description: Page of catalogue entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedAdminMovieResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Admin]
+      summary: Create a catalogue entry as DRAFT (FR-030)
+      operationId: createAdminMovie
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogueMovieCreateRequest'
+      responses:
+        '201':
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMovieDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/movies/{catalogueMovieId}:
+    get:
+      tags: [Admin]
+      summary: Read a catalogue entry in any status
+      operationId: getAdminMovie
+      security:
+        - accessTokenCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+      responses:
+        '200':
+          description: Entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMovieDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Admin]
+      summary: Replace an entry's details and trailer, version-checked (FR-032, FR-034)
+      description: An edit that changes nothing returns the entry unchanged and records no audit entry.
+      operationId: updateAdminMovie
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogueMovieUpdateRequest'
+      responses:
+        '200':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMovieDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: MOVIE_VERSION_CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Admin]
+      summary: Permanently delete a never-published draft (FR-036)
+      operationId: deleteAdminMovie
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteCatalogueMovieRequest'
+      responses:
+        '204':
+          description: Deleted; the MOVIE_DELETED audit entry is kept
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: MOVIE_NOT_DELETABLE (entry is not a never-published draft)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /admin/movies/{catalogueMovieId}/images/{kind}:
+    put:
+      tags: [Admin]
+      summary: Upload or replace the poster or backdrop (FR-033, NFR-007)
+      description: >
+        JPEG, PNG or WebP verified by file signature, at most 5,242,880 bytes, header
+        dimensions 1–4096 px read before decoding. Stored only as a re-encoded JPEG without
+        metadata. The backend never fetches images from URLs.
+      operationId: uploadAdminMovieImage
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+        - $ref: '#/components/parameters/ImageKindPath'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, rightsConfirmed]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Part Content-Type must be image/jpeg, image/png or image/webp and match the file signature
+                rightsConfirmed:
+                  type: boolean
+                  description: Must be true (400 RIGHTS_CONFIRMATION_REQUIRED otherwise)
+                credit:
+                  type: string
+                  maxLength: 200
+                  nullable: true
+            encoding:
+              file:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        '200':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMovieDto'
+        '400':
+          description: RIGHTS_CONFIRMATION_REQUIRED, IMAGE_DIMENSIONS_INVALID, IMAGE_UNREADABLE or VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags: [Admin]
+      summary: Remove the poster or backdrop (FR-033)
+      operationId: removeAdminMovieImage
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+        - $ref: '#/components/parameters/ImageKindPath'
+      responses:
+        '200':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMovieDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: POSTER_REQUIRED_WHILE_PUBLISHED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /admin/movies/{catalogueMovieId}/status:
+    patch:
+      tags: [Admin]
+      summary: Publish, archive or restore an entry (FR-035)
+      description: >
+        Allowed: DRAFT→PUBLISHED, PUBLISHED→ARCHIVED, ARCHIVED→PUBLISHED. Publishing and
+        restoring require a poster. 409 codes: MOVIE_STATUS_UNCHANGED,
+        MOVIE_STATUS_TRANSITION_NOT_ALLOWED, MOVIE_POSTER_REQUIRED, MOVIE_VERSION_CONFLICT.
+      operationId: updateAdminMovieStatus
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/CatalogueMovieIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCatalogueMovieStatusRequest'
+      responses:
+        '200':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMovieDto'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -770,6 +1259,21 @@ components:
         type: string
         format: uuid
 
+    CatalogueMovieIdPath:
+      name: catalogueMovieId
+      in: path
+      required: true
+      description: Catalogue entry UUID. Malformed values return 404 like unknown IDs (SPEC-007 §2.3).
+      schema:
+        type: string
+    ImageKindPath:
+      name: kind
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [poster, backdrop]
+
     AdminPageParam:
       name: page
       in: query
@@ -790,6 +1294,18 @@ components:
         default: 20
 
   responses:
+    PayloadTooLarge:
+      description: IMAGE_TOO_LARGE (file over 5,242,880 bytes)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    UnsupportedMediaType:
+      description: UNSUPPORTED_IMAGE_TYPE or IMAGE_TYPE_MISMATCH
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     MethodNotAllowed:
       description: HTTP method not supported on this path
       content:
@@ -1069,28 +1585,44 @@ components:
 
     AddWatchlistRequest:
       type: object
-      required: [tmdbMovieId]
+      description: Exactly one of tmdbMovieId or catalogueMovieId (400 otherwise)
       properties:
         tmdbMovieId:
           type: integer
           format: int64
           minimum: 1
+        catalogueMovieId:
+          type: string
+          format: uuid
 
     WatchlistItemDto:
       type: object
-      required: [id, tmdbMovieId, movieTitle, createdAt]
+      required: [id, movieSource, movieTitle, createdAt]
       properties:
         id:
           type: string
           format: uuid
+        movieSource:
+          $ref: '#/components/schemas/MovieSource'
         tmdbMovieId:
           type: integer
           format: int64
+          nullable: true
+        catalogueMovieId:
+          type: string
+          format: uuid
+          nullable: true
         movieTitle:
           type: string
+          description: TMDB snapshot, or the catalogue entry's current title
         posterPath:
           type: string
           nullable: true
+          description: TMDB poster path (TMDB items only)
+        posterUrl:
+          type: string
+          nullable: true
+          description: Same-origin catalogue image URL (catalogue items only)
         releaseYear:
           type: integer
           nullable: true
@@ -1100,11 +1632,18 @@ components:
 
     WatchlistStatusDto:
       type: object
-      required: [tmdbMovieId, inWatchlist]
+      required: [movieSource, inWatchlist]
       properties:
+        movieSource:
+          $ref: '#/components/schemas/MovieSource'
         tmdbMovieId:
           type: integer
           format: int64
+          nullable: true
+        catalogueMovieId:
+          type: string
+          format: uuid
+          nullable: true
         inWatchlist:
           type: boolean
 
@@ -1153,14 +1692,21 @@ components:
 
     ReviewDto:
       type: object
-      required: [id, tmdbMovieId, authorDisplayName, rating, createdAt, updatedAt, isOwner, hiddenByModerator]
+      required: [id, movieSource, authorDisplayName, rating, createdAt, updatedAt, isOwner, hiddenByModerator]
       properties:
         id:
           type: string
           format: uuid
+        movieSource:
+          $ref: '#/components/schemas/MovieSource'
         tmdbMovieId:
           type: integer
           format: int64
+          nullable: true
+        catalogueMovieId:
+          type: string
+          format: uuid
+          nullable: true
         authorDisplayName:
           type: string
         rating:
@@ -1221,11 +1767,12 @@ components:
 
     AuditAction:
       type: string
-      enum: [ADMIN_BOOTSTRAPPED, USER_SUSPENDED, USER_REACTIVATED, REVIEW_HIDDEN, REVIEW_RESTORED]
+      enum: [ADMIN_BOOTSTRAPPED, USER_SUSPENDED, USER_REACTIVATED, REVIEW_HIDDEN, REVIEW_RESTORED,
+             MOVIE_CREATED, MOVIE_UPDATED, MOVIE_PUBLISHED, MOVIE_ARCHIVED, MOVIE_RESTORED, MOVIE_DELETED]
 
     AuditTargetType:
       type: string
-      enum: [USER, REVIEW]
+      enum: [USER, REVIEW, MOVIE]
 
     ModerationReason:
       type: string
@@ -1235,7 +1782,7 @@ components:
 
     AdminSummaryDto:
       type: object
-      required: [totalUsers, activeUsers, suspendedUsers, adminUsers, totalReviews, visibleReviews, hiddenReviews, watchlistItems, usersWithWatchlistItems, generatedAt]
+      required: [totalUsers, activeUsers, suspendedUsers, adminUsers, totalReviews, visibleReviews, hiddenReviews, watchlistItems, usersWithWatchlistItems, publishedMovies, draftMovies, archivedMovies, generatedAt]
       properties:
         totalUsers: { type: integer, format: int64 }
         activeUsers: { type: integer, format: int64 }
@@ -1246,6 +1793,9 @@ components:
         hiddenReviews: { type: integer, format: int64 }
         watchlistItems: { type: integer, format: int64 }
         usersWithWatchlistItems: { type: integer, format: int64 }
+        publishedMovies: { type: integer, format: int64 }
+        draftMovies: { type: integer, format: int64 }
+        archivedMovies: { type: integer, format: int64 }
         generatedAt: { type: string, format: date-time }
 
     AdminUserDto:
@@ -1273,11 +1823,19 @@ components:
 
     AdminReviewDto:
       type: object
-      description: No author email and no TMDB title
-      required: [id, tmdbMovieId, authorId, authorDisplayName, rating, visibility, createdAt, updatedAt]
+      description: No author email and no TMDB title (catalogue titles are application-owned)
+      required: [id, movieSource, authorId, authorDisplayName, rating, visibility, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
-        tmdbMovieId: { type: integer, format: int64 }
+        movieSource:
+          $ref: '#/components/schemas/MovieSource'
+        tmdbMovieId: { type: integer, format: int64, nullable: true }
+        catalogueMovieId: { type: string, format: uuid, nullable: true }
+        catalogueMovieTitle: { type: string, nullable: true }
+        catalogueMovieStatus:
+          allOf:
+            - $ref: '#/components/schemas/CatalogueMovieStatus'
+          nullable: true
         authorId: { type: string, format: uuid }
         authorDisplayName: { type: string }
         rating: { type: integer, minimum: 1, maximum: 5 }
@@ -1310,6 +1868,12 @@ components:
         reason: { type: string, nullable: true }
         beforeState: { type: string, nullable: true }
         afterState: { type: string, nullable: true }
+        changedFields:
+          type: array
+          description: MOVIE_UPDATED only; field names, never values. Empty for other actions.
+          items:
+            type: string
+            enum: [title, overview, releaseDate, runtimeMinutes, genres, trailer, poster, backdrop]
         createdAt: { type: string, format: date-time }
 
     PagedAdminUserResponse:
@@ -1365,3 +1929,174 @@ components:
           format: int64
         totalPages:
           type: integer
+
+    MovieSource:
+      type: string
+      enum: [TMDB, CATALOGUE]
+
+    CatalogueMovieStatus:
+      type: string
+      enum: [DRAFT, PUBLISHED, ARCHIVED]
+
+    CatalogueGenre:
+      type: string
+      description: Fixed VH Movie list with TMDB's 19 genre names (PD-036); no TMDB IDs
+      enum: [ACTION, ADVENTURE, ANIMATION, COMEDY, CRIME, DOCUMENTARY, DRAMA, FAMILY, FANTASY, HISTORY,
+             HORROR, MUSIC, MYSTERY, ROMANCE, SCIENCE_FICTION, TV_MOVIE, THRILLER, WAR, WESTERN]
+
+    CatalogueMovieCreateRequest:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 300, description: Trimmed before validation }
+        overview: { type: string, maxLength: 2000, nullable: true, description: Trimmed; empty becomes null }
+        releaseDate: { type: string, format: date, nullable: true }
+        runtimeMinutes: { type: integer, minimum: 1, maximum: 999, nullable: true }
+        genres:
+          type: array
+          maxItems: 5
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/CatalogueGenre'
+        trailerUrl:
+          type: string
+          maxLength: 2048
+          nullable: true
+          description: https YouTube watch, youtu.be or embed link; only the 11-character key is stored; empty or null means no trailer. Never fetched by the backend.
+        reason: { type: string, maxLength: 500, nullable: true, description: Optional; stored in the audit entry only }
+
+    CatalogueMovieUpdateRequest:
+      allOf:
+        - $ref: '#/components/schemas/CatalogueMovieCreateRequest'
+        - type: object
+          required: [version]
+          properties:
+            version: { type: integer, format: int64, description: The version last read; outdated → 409 MOVIE_VERSION_CONFLICT }
+
+    UpdateCatalogueMovieStatusRequest:
+      type: object
+      required: [status, reason, version]
+      properties:
+        status:
+          type: string
+          enum: [PUBLISHED, ARCHIVED]
+        reason:
+          $ref: '#/components/schemas/ModerationReason'
+        version: { type: integer, format: int64 }
+
+    DeleteCatalogueMovieRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          $ref: '#/components/schemas/ModerationReason'
+
+    AdminMovieImageDto:
+      type: object
+      required: [url, contentType, width, height, byteSize]
+      properties:
+        url: { type: string, description: "Same-origin /api/v1/catalogue/images/{imageId}" }
+        contentType: { type: string, enum: [image/jpeg] }
+        width: { type: integer, minimum: 1, maximum: 4096 }
+        height: { type: integer, minimum: 1, maximum: 4096 }
+        byteSize: { type: integer }
+        credit: { type: string, nullable: true }
+
+    AdminMovieDto:
+      type: object
+      required: [id, title, genres, status, version, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        overview: { type: string, nullable: true }
+        releaseDate: { type: string, format: date, nullable: true }
+        runtimeMinutes: { type: integer, nullable: true }
+        genres:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogueGenre'
+        trailerYoutubeKey: { type: string, pattern: '^[A-Za-z0-9_-]{11}$', nullable: true }
+        status:
+          $ref: '#/components/schemas/CatalogueMovieStatus'
+        version: { type: integer, format: int64 }
+        firstPublishedAt: { type: string, format: date-time, nullable: true }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        poster:
+          allOf:
+            - $ref: '#/components/schemas/AdminMovieImageDto'
+          nullable: true
+        backdrop:
+          allOf:
+            - $ref: '#/components/schemas/AdminMovieImageDto'
+          nullable: true
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    AdminMovieListItemDto:
+      type: object
+      required: [id, title, status, hasPoster, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        status:
+          $ref: '#/components/schemas/CatalogueMovieStatus'
+        releaseDate: { type: string, format: date, nullable: true }
+        hasPoster: { type: boolean }
+        updatedAt: { type: string, format: date-time }
+
+    PagedAdminMovieResponse:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminMovieListItemDto'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    CatalogueMovieDto:
+      type: object
+      description: Public view of a PUBLISHED entry; no status, version, sizes or admin IDs
+      required: [id, title, genres, publishedAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        overview: { type: string, nullable: true }
+        releaseDate: { type: string, format: date, nullable: true }
+        runtimeMinutes: { type: integer, nullable: true }
+        genres:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogueGenre'
+        trailerYoutubeKey: { type: string, pattern: '^[A-Za-z0-9_-]{11}$', nullable: true }
+        posterUrl: { type: string, nullable: true }
+        posterCredit: { type: string, nullable: true }
+        backdropUrl: { type: string, nullable: true }
+        backdropCredit: { type: string, nullable: true }
+        publishedAt: { type: string, format: date-time }
+
+    CatalogueMovieSummaryDto:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        releaseDate: { type: string, format: date, nullable: true }
+        posterUrl: { type: string, nullable: true }
+
+    CatalogueMovieListResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogueMovieSummaryDto'

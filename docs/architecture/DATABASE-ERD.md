@@ -1,6 +1,6 @@
 # Database Design, ERD, and Migration Specification
 
-> **Status:** `V1`–`V4` implemented (`SPEC-001`, `SPEC-003`, `SPEC-004`, `SPEC-005`); `V5` proposed in `SPEC-006` (Admin Portal, awaiting SPEC approval)
+> **Status:** `V1`–`V5` implemented (`SPEC-001`, `SPEC-003`–`SPEC-006`); `V6` proposed in `SPEC-007` (Admin Movie Catalogue, awaiting SPEC approval)
 > **Engine:** PostgreSQL 16
 > **Migration Tool:** Flyway (`backend/src/main/resources/db/migration/`)
 > **Hibernate Mode:** `spring.jpa.hibernate.ddl-auto=validate`
@@ -15,6 +15,11 @@ erDiagram
     USERS ||--o{ WATCHLIST_ITEMS : "saves"
     USERS ||--o{ REVIEWS : "writes"
     USERS |o--o{ REVIEWS : "hides (V5, nullable)"
+    CATALOGUE_MOVIES ||--o{ CATALOGUE_MOVIE_GENRES : "tagged (V6)"
+    CATALOGUE_MOVIES ||--o{ CATALOGUE_MOVIE_IMAGES : "has poster/backdrop (V6)"
+    CATALOGUE_MOVIE_IMAGES ||--|| CATALOGUE_IMAGE_DATA : "bytes (V6)"
+    CATALOGUE_MOVIES |o--o{ WATCHLIST_ITEMS : "saved as (V6, nullable)"
+    CATALOGUE_MOVIES |o--o{ REVIEWS : "reviewed as (V6, nullable)"
 
     USERS {
         uuid id PK
@@ -40,8 +45,9 @@ erDiagram
     WATCHLIST_ITEMS {
         uuid id PK
         uuid user_id FK
-        bigint tmdb_movie_id
-        varchar(300) movie_title "minimal display snapshot"
+        bigint tmdb_movie_id "V6: nullable; exactly one of tmdb_movie_id / catalogue_movie_id"
+        uuid catalogue_movie_id FK "V6: nullable, ON DELETE RESTRICT"
+        varchar(300) movie_title "minimal TMDB display snapshot; V6: NULL for catalogue rows"
         varchar(255) poster_path "nullable TMDB path"
         smallint release_year "nullable"
         timestamptz created_at
@@ -50,7 +56,8 @@ erDiagram
     REVIEWS {
         uuid id PK
         uuid user_id FK
-        bigint tmdb_movie_id
+        bigint tmdb_movie_id "V6: nullable; exactly one of tmdb_movie_id / catalogue_movie_id"
+        uuid catalogue_movie_id FK "V6: nullable, ON DELETE RESTRICT"
         smallint rating "CHECK (1..5)"
         text content "nullable, max 2000 chars"
         timestamptz created_at
@@ -63,17 +70,59 @@ erDiagram
     ADMIN_AUDIT_LOG {
         uuid id PK
         uuid actor_id "nullable (system actor); no FK, IDs only"
-        varchar(40) action "ADMIN_BOOTSTRAPPED | USER_SUSPENDED | USER_REACTIVATED | REVIEW_HIDDEN | REVIEW_RESTORED"
-        varchar(20) target_type "USER | REVIEW"
+        varchar(40) action "V5 actions + V6 MOVIE_CREATED | MOVIE_UPDATED | MOVIE_PUBLISHED | MOVIE_ARCHIVED | MOVIE_RESTORED | MOVIE_DELETED"
+        varchar(20) target_type "USER | REVIEW | MOVIE (V6)"
         uuid target_id "no FK; survives target deletion"
-        varchar(500) reason "nullable only for ADMIN_BOOTSTRAPPED"
+        varchar(500) reason "nullable only for ADMIN_BOOTSTRAPPED, MOVIE_CREATED, MOVIE_UPDATED (V6)"
         varchar(20) before_state
         varchar(20) after_state
+        varchar(200) changed_fields "V6: field names, set exactly for MOVIE_UPDATED"
         timestamptz created_at
+    }
+
+    CATALOGUE_MOVIES {
+        uuid id PK
+        varchar(300) title
+        varchar(2000) overview "nullable"
+        date release_date "nullable"
+        smallint runtime_minutes "nullable, 1..999"
+        varchar(11) trailer_youtube_key "nullable, validated key only"
+        varchar(20) status "DRAFT | PUBLISHED | ARCHIVED"
+        timestamptz first_published_at "NULL exactly while DRAFT"
+        timestamptz published_at "last publish/restore; ordering"
+        bigint version "optimistic edit check"
+        timestamptz created_at
+        timestamptz updated_at
+        uuid created_by_user_id FK "ON DELETE SET NULL"
+        uuid updated_by_user_id FK "ON DELETE SET NULL"
+    }
+
+    CATALOGUE_MOVIE_GENRES {
+        uuid movie_id PK,FK
+        varchar(30) genre PK "fixed 19-code list"
+    }
+
+    CATALOGUE_MOVIE_IMAGES {
+        uuid id PK "new ID on every replacement"
+        uuid movie_id FK "ON DELETE CASCADE"
+        varchar(10) kind "POSTER | BACKDROP, unique per movie"
+        varchar(20) content_type "image/jpeg (re-encoded)"
+        integer width "1..4096"
+        integer height "1..4096"
+        integer byte_size
+        boolean rights_confirmed "must be true"
+        varchar(200) credit "nullable"
+        timestamptz created_at
+        uuid created_by_user_id FK "ON DELETE SET NULL"
+    }
+
+    CATALOGUE_IMAGE_DATA {
+        uuid image_id PK,FK "ON DELETE CASCADE"
+        bytea bytes "sanitized JPEG; read only by the image endpoint"
     }
 ```
 
-`ADMIN_AUDIT_LOG` deliberately has no foreign keys (SPEC-006 §4): entries are append-only, kept indefinitely, and must outlive deleted users or reviews.
+`ADMIN_AUDIT_LOG` deliberately has no foreign keys (SPEC-006 §4): entries are append-only, kept indefinitely, and must outlive deleted users, reviews, or catalogue entries.
 
 ---
 
@@ -108,6 +157,18 @@ erDiagram
 | `admin_audit_log` | `chk_audit_action`, `chk_audit_target_type` | enum allowlists | Only known actions and targets |
 | `admin_audit_log` | `chk_audit_actor`, `chk_audit_reason` | `actor_id` / `reason` required except `ADMIN_BOOTSTRAPPED` | Accountability (FR-027) |
 | `admin_audit_log` | `idx_audit_created`, `idx_audit_action_created`, `idx_audit_target`, `idx_audit_actor` | see SQL | Newest-first and filtered audit views (FR-028) |
+| `admin_audit_log` | `chk_audit_action`, `chk_audit_target_type`, `chk_audit_reason` (replaced in V6) | widened allowlists; reason optional for `MOVIE_CREATED`, `MOVIE_UPDATED` | Catalogue audit (FR-027 amended) |
+| `admin_audit_log` | `chk_audit_changed_fields` (V6) | `(action = 'MOVIE_UPDATED') = (changed_fields IS NOT NULL)` | Field names recorded exactly for edits |
+| `catalogue_movies` | `chk_catalogue_title`, `chk_catalogue_runtime`, `chk_catalogue_trailer`, `chk_catalogue_status` (V6) | see SQL | Field invariants (FR-030, FR-034) |
+| `catalogue_movies` | `chk_catalogue_published_at`, `chk_catalogue_first_published` (V6) | see SQL | Status invariants; `DRAFT` ⇔ never published (FR-035, FR-036) |
+| `catalogue_movies` | `idx_catalogue_status_updated`, `idx_catalogue_published` (partial) (V6) | `(status, updated_at DESC)`, `(published_at DESC) WHERE PUBLISHED` | Admin list; public newest-published lists |
+| `catalogue_movie_genres` | PK `(movie_id, genre)`, `chk_catalogue_genre` (V6) | fixed list | No duplicates; only known genres |
+| `catalogue_movie_images` | `uq_catalogue_image_kind`, `chk_catalogue_image_*` (V6) | `(movie_id, kind)`; type, dims ≤ 4096, rights | One image per kind; NFR-007 invariants |
+| `catalogue_image_data` | PK/FK `image_id ON DELETE CASCADE` (V6) | `image_id` | Bytes separated from metadata |
+| `watchlist_items` | `chk_watchlist_one_movie`, `chk_watchlist_snapshot` (V6) | see SQL | Exactly one movie reference; catalogue rows carry no TMDB snapshot |
+| `watchlist_items` | `uq_watchlist_user_catalogue` (V6, partial unique) | `(user_id, catalogue_movie_id) WHERE catalogue_movie_id IS NOT NULL` | One save per user per catalogue entry |
+| `reviews` | `chk_reviews_one_movie` (V6) | see SQL | Exactly one movie reference |
+| `reviews` | `uq_reviews_user_catalogue` (V6, partial unique), `idx_reviews_catalogue_updated` (V6, partial) | `(user_id, catalogue_movie_id)`; `(catalogue_movie_id, updated_at DESC)` | One review per user per entry; public catalogue review pages |
 
 ---
 
@@ -122,7 +183,8 @@ All schema changes live in `backend/src/main/resources/db/migration/` using sequ
 | `V3__create_watchlist_items_table.sql` | `watchlist_items` table, FK, unique `(user_id, tmdb_movie_id)`, listing index | `SPEC-004` |
 | `V4__create_reviews_table.sql` | `reviews` table, FK, unique `(user_id, tmdb_movie_id)`, rating/length checks, movie lookup index | `SPEC-005` |
 | `V5__admin_moderation_and_audit.sql` | `reviews` visibility columns and checks; `admin_audit_log` table and indexes (additive) | `SPEC-006` |
-| next free (expected `V6`) | TMDB watchlist snapshot retention (proposal only, `docs/compliance/TMDB-RETENTION-REMEDIATION-PLAN.md`) | not yet specified |
+| `V6__admin_movie_catalogue.sql` | Catalogue tables, images, genres; watchlist/review movie reference; audit constraint changes | `SPEC-007` (proposed) |
+| next free (expected `V7`) | TMDB watchlist snapshot retention (proposal only, `docs/compliance/TMDB-RETENTION-REMEDIATION-PLAN.md`; moved from `V6` by PD-027) | not yet specified |
 
 ### Exact SQL Definitions (Reference for Phase 3–4)
 
@@ -187,7 +249,7 @@ CREATE TABLE reviews (
 CREATE INDEX idx_reviews_movie_updated ON reviews (tmdb_movie_id, updated_at DESC);
 ```
 
-### `V5__admin_moderation_and_audit.sql` (SPEC-006, proposed)
+### `V5__admin_moderation_and_audit.sql` (SPEC-006, implemented)
 
 ```sql
 ALTER TABLE reviews
@@ -220,4 +282,105 @@ CREATE INDEX idx_audit_created        ON admin_audit_log (created_at DESC);
 CREATE INDEX idx_audit_action_created ON admin_audit_log (action, created_at DESC);
 CREATE INDEX idx_audit_target         ON admin_audit_log (target_type, target_id, created_at DESC);
 CREATE INDEX idx_audit_actor          ON admin_audit_log (actor_id, created_at DESC);
+```
+
+### `V6__admin_movie_catalogue.sql` (SPEC-007, proposed)
+
+Design notes: SPEC-007 §4.
+
+```sql
+CREATE TABLE catalogue_movies (
+    id                  UUID          PRIMARY KEY,
+    title               VARCHAR(300)  NOT NULL,
+    overview            VARCHAR(2000) NULL,
+    release_date        DATE          NULL,
+    runtime_minutes     SMALLINT      NULL,
+    trailer_youtube_key VARCHAR(11)   NULL,
+    status              VARCHAR(20)   NOT NULL DEFAULT 'DRAFT',
+    first_published_at  TIMESTAMPTZ   NULL,
+    published_at        TIMESTAMPTZ   NULL,
+    version             BIGINT        NOT NULL DEFAULT 0,
+    created_at          TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+    created_by_user_id  UUID          NULL REFERENCES users (id) ON DELETE SET NULL,
+    updated_by_user_id  UUID          NULL REFERENCES users (id) ON DELETE SET NULL,
+    CONSTRAINT chk_catalogue_title CHECK (char_length(btrim(title)) BETWEEN 1 AND 300),
+    CONSTRAINT chk_catalogue_runtime CHECK (runtime_minutes IS NULL OR runtime_minutes BETWEEN 1 AND 999),
+    CONSTRAINT chk_catalogue_trailer CHECK (trailer_youtube_key IS NULL OR trailer_youtube_key ~ '^[A-Za-z0-9_-]{11}$'),
+    CONSTRAINT chk_catalogue_status CHECK (status IN ('DRAFT', 'PUBLISHED', 'ARCHIVED')),
+    CONSTRAINT chk_catalogue_published_at CHECK (status <> 'PUBLISHED' OR published_at IS NOT NULL),
+    CONSTRAINT chk_catalogue_first_published CHECK ((status = 'DRAFT') = (first_published_at IS NULL))
+);
+CREATE INDEX idx_catalogue_status_updated   ON catalogue_movies (status, updated_at DESC);
+CREATE INDEX idx_catalogue_published        ON catalogue_movies (published_at DESC) WHERE status = 'PUBLISHED';
+
+CREATE TABLE catalogue_movie_genres (
+    movie_id UUID        NOT NULL REFERENCES catalogue_movies (id) ON DELETE CASCADE,
+    genre    VARCHAR(30) NOT NULL,
+    PRIMARY KEY (movie_id, genre),
+    CONSTRAINT chk_catalogue_genre CHECK (genre IN ('ACTION','ADVENTURE','ANIMATION','COMEDY','CRIME',
+        'DOCUMENTARY','DRAMA','FAMILY','FANTASY','HISTORY','HORROR','MUSIC','MYSTERY','ROMANCE',
+        'SCIENCE_FICTION','TV_MOVIE','THRILLER','WAR','WESTERN'))
+);
+
+CREATE TABLE catalogue_movie_images (
+    id                 UUID         PRIMARY KEY,
+    movie_id           UUID         NOT NULL REFERENCES catalogue_movies (id) ON DELETE CASCADE,
+    kind               VARCHAR(10)  NOT NULL,
+    content_type       VARCHAR(20)  NOT NULL,
+    width              INTEGER      NOT NULL,
+    height             INTEGER      NOT NULL,
+    byte_size          INTEGER      NOT NULL,
+    rights_confirmed   BOOLEAN      NOT NULL,
+    credit             VARCHAR(200) NULL,
+    created_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    created_by_user_id UUID         NULL REFERENCES users (id) ON DELETE SET NULL,
+    CONSTRAINT uq_catalogue_image_kind UNIQUE (movie_id, kind),
+    CONSTRAINT chk_catalogue_image_kind CHECK (kind IN ('POSTER', 'BACKDROP')),
+    CONSTRAINT chk_catalogue_image_type CHECK (content_type = 'image/jpeg'),
+    CONSTRAINT chk_catalogue_image_dims CHECK (width BETWEEN 1 AND 4096 AND height BETWEEN 1 AND 4096),
+    CONSTRAINT chk_catalogue_image_size CHECK (byte_size > 0),
+    CONSTRAINT chk_catalogue_image_rights CHECK (rights_confirmed)
+);
+
+CREATE TABLE catalogue_image_data (
+    image_id UUID  PRIMARY KEY REFERENCES catalogue_movie_images (id) ON DELETE CASCADE,
+    bytes    BYTEA NOT NULL
+);
+
+-- Watchlist: exactly one movie reference; catalogue rows carry no TMDB snapshot
+ALTER TABLE watchlist_items
+    ALTER COLUMN tmdb_movie_id DROP NOT NULL,
+    ALTER COLUMN movie_title   DROP NOT NULL,
+    ADD COLUMN catalogue_movie_id UUID NULL REFERENCES catalogue_movies (id) ON DELETE RESTRICT,
+    ADD CONSTRAINT chk_watchlist_one_movie CHECK ((tmdb_movie_id IS NULL) <> (catalogue_movie_id IS NULL)),
+    ADD CONSTRAINT chk_watchlist_snapshot CHECK (
+        (tmdb_movie_id IS NOT NULL AND movie_title IS NOT NULL)
+        OR (catalogue_movie_id IS NOT NULL AND movie_title IS NULL AND poster_path IS NULL AND release_year IS NULL));
+CREATE UNIQUE INDEX uq_watchlist_user_catalogue ON watchlist_items (user_id, catalogue_movie_id)
+    WHERE catalogue_movie_id IS NOT NULL;
+
+-- Reviews: exactly one movie reference
+ALTER TABLE reviews
+    ALTER COLUMN tmdb_movie_id DROP NOT NULL,
+    ADD COLUMN catalogue_movie_id UUID NULL REFERENCES catalogue_movies (id) ON DELETE RESTRICT,
+    ADD CONSTRAINT chk_reviews_one_movie CHECK ((tmdb_movie_id IS NULL) <> (catalogue_movie_id IS NULL));
+CREATE UNIQUE INDEX uq_reviews_user_catalogue ON reviews (user_id, catalogue_movie_id)
+    WHERE catalogue_movie_id IS NOT NULL;
+CREATE INDEX idx_reviews_catalogue_updated ON reviews (catalogue_movie_id, updated_at DESC)
+    WHERE catalogue_movie_id IS NOT NULL;
+
+-- Audit: widen allowlists, relax reason for catalogue create/edit, add changed_fields
+ALTER TABLE admin_audit_log DROP CONSTRAINT chk_audit_action;
+ALTER TABLE admin_audit_log DROP CONSTRAINT chk_audit_target_type;
+ALTER TABLE admin_audit_log DROP CONSTRAINT chk_audit_reason;
+ALTER TABLE admin_audit_log
+    ADD COLUMN changed_fields VARCHAR(200) NULL,
+    ADD CONSTRAINT chk_audit_action CHECK (action IN
+        ('ADMIN_BOOTSTRAPPED', 'USER_SUSPENDED', 'USER_REACTIVATED', 'REVIEW_HIDDEN', 'REVIEW_RESTORED',
+         'MOVIE_CREATED', 'MOVIE_UPDATED', 'MOVIE_PUBLISHED', 'MOVIE_ARCHIVED', 'MOVIE_RESTORED', 'MOVIE_DELETED')),
+    ADD CONSTRAINT chk_audit_target_type CHECK (target_type IN ('USER', 'REVIEW', 'MOVIE')),
+    ADD CONSTRAINT chk_audit_reason CHECK (reason IS NOT NULL
+        OR action IN ('ADMIN_BOOTSTRAPPED', 'MOVIE_CREATED', 'MOVIE_UPDATED')),
+    ADD CONSTRAINT chk_audit_changed_fields CHECK ((action = 'MOVIE_UPDATED') = (changed_fields IS NOT NULL));
 ```
