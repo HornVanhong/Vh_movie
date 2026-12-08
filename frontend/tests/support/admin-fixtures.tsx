@@ -72,3 +72,36 @@ export function renderWithAuth(ui: ReactElement) {
 export function setCsrfCookie() {
   Object.defineProperty(document, "cookie", { writable: true, value: "XSRF-TOKEN=vitest-csrf" });
 }
+
+export const MOVIE_ID = "11111111-2222-4333-8444-555555555555";
+
+/** An `AdminMovieDto` (SPEC-007) with overridable fields. */
+export function adminMovie(overrides: Record<string, unknown> = {}) {
+  return {
+    id: MOVIE_ID,
+    title: "The Quiet Harbour",
+    overview: "A lighthouse keeper's last winter.",
+    releaseDate: "2026-03-14",
+    runtimeMinutes: 104,
+    genres: ["DRAMA", "MYSTERY"],
+    trailerYoutubeKey: "dQw4w9WgXcQ",
+    status: "DRAFT",
+    version: 3,
+    firstPublishedAt: null,
+    publishedAt: null,
+    poster: null,
+    backdrop: null,
+    createdAt: "2026-12-01T09:00:00Z",
+    updatedAt: "2026-12-02T09:00:00Z",
+    ...overrides,
+  };
+}
+
+export const POSTER = {
+  url: "/api/v1/catalogue/images/99999999-2222-4333-8444-555555555555",
+  contentType: "image/jpeg",
+  width: 600,
+  height: 900,
+  byteSize: 120_000,
+  credit: "Studio North",
+};

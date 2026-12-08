@@ -98,3 +98,47 @@ describe("AdminReviewsClient (TC-096, FR-022–FR-024)", () => {
     expect(await screen.findByRole("article", { name: /Ann/ })).toBeInTheDocument();
   });
 });
+
+describe("AdminReviewsClient catalogue reviews (TC-135, FR-022)", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    setCsrfCookie();
+  });
+
+  const ENTRY = "11111111-2222-4333-8444-555555555555";
+  const catalogueReview = {
+    ...review("r9", "Cleo", "VISIBLE", "Lovely"),
+    movieSource: "CATALOGUE", tmdbMovieId: null, catalogueMovieId: ENTRY,
+    catalogueMovieTitle: "Harbour Lights", catalogueMovieStatus: "ARCHIVED",
+  };
+
+  it("links catalogue reviews to /movies/custom/{id} with an Archived badge, and sends the catalogue filter", async () => {
+    const calls = installFetch(ADMIN_ME, (c) => (c.path === "/admin/reviews" ? json(paged([catalogueReview, VISIBLE])) : undefined));
+    renderWithAuth(<AdminReviewsClient />);
+
+    const article = await screen.findByRole("article", { name: "Review by Cleo for VH Movie entry Harbour Lights" });
+    expect(within(article).getByRole("link", { name: "Harbour Lights" })).toHaveAttribute("href", `/movies/custom/${ENTRY}`);
+    expect(within(article).getByText("Archived")).toBeInTheDocument();
+    const tmdb = screen.getByRole("article", { name: "Review by Ann for movie 550" });
+    expect(within(tmdb).queryByText("Archived")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("VH Movie entry ID (optional)"), { target: { value: ENTRY } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
+    await waitFor(() =>
+      expect(calls.filter((c) => c.path === "/admin/reviews").at(-1)!.params.get("catalogueMovieId")).toBe(ENTRY)
+    );
+  });
+
+  it("rejects both movie filters at once on the client", async () => {
+    const calls = installFetch(ADMIN_ME, (c) => (c.path === "/admin/reviews" ? json(paged([])) : undefined));
+    renderWithAuth(<AdminReviewsClient />);
+    await screen.findByText("No reviews match these filters.");
+    const before = calls.length;
+    fireEvent.change(screen.getByLabelText("TMDB movie ID (optional)"), { target: { value: "550" } });
+    fireEvent.change(screen.getByLabelText("VH Movie entry ID (optional)"), { target: { value: ENTRY } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
+    expect(await screen.findByText("Filter by a TMDB movie or a VH Movie entry, not both.")).toBeInTheDocument();
+    expect(screen.getByLabelText("VH Movie entry ID (optional)")).toHaveFocus();
+    expect(calls.length).toBe(before);
+  });
+});

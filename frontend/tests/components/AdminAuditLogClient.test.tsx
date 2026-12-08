@@ -69,3 +69,48 @@ describe("AdminAuditLogClient (TC-097, FR-028)", () => {
     expect(await screen.findByRole("table")).toBeInTheDocument();
   });
 });
+
+describe("AdminAuditLogClient catalogue entries (TC-135, FR-028)", () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  const MOVIE = "11111111-2222-4333-8444-555555555555";
+  const MOVIE_ENTRIES = [
+    { id: "m1", actorId: ACTOR, action: "MOVIE_UPDATED", targetType: "MOVIE", targetId: MOVIE, reason: null,
+      beforeState: null, afterState: null, changedFields: ["title", "poster"], createdAt: "2026-12-08T10:05:00Z" },
+    { id: "m2", actorId: ACTOR, action: "MOVIE_PUBLISHED", targetType: "MOVIE", targetId: MOVIE, reason: "Launch",
+      beforeState: "DRAFT", afterState: "PUBLISHED", changedFields: [], createdAt: "2026-12-08T10:00:00Z" },
+  ];
+
+  it("shows changed field names and links catalogue targets to the admin editor", async () => {
+    installFetch(ADMIN_ME, (c) => (c.path === "/admin/audit-log" ? json(paged(MOVIE_ENTRIES)) : undefined));
+    renderWithAuth(<AdminAuditLogClient />);
+    const table = await screen.findByRole("table");
+    const [, updated, published] = within(table).getAllByRole("row");
+    expect(updated).toHaveTextContent("Movie updated");
+    expect(updated).toHaveTextContent("Changed: title, poster");
+    expect(within(updated).getByRole("link", { name: MOVIE })).toHaveAttribute("href", `/admin/movies/${MOVIE}`);
+    expect(published).toHaveTextContent("Movie published");
+    expect(published).toHaveTextContent(/DRAFT\s*→\s*to\s*PUBLISHED/);
+    expect(published).not.toHaveTextContent("Changed:");
+  });
+
+  it("offers the new actions and the Movie target type, and sends them", async () => {
+    const calls = installFetch(ADMIN_ME, (c) => (c.path === "/admin/audit-log" ? json(paged([])) : undefined));
+    renderWithAuth(<AdminAuditLogClient />);
+    await screen.findByText("No audit entries match these filters.");
+    const actionOptions = within(screen.getByLabelText("Action")).getAllByRole("option").map((o) => o.textContent);
+    for (const label of ["Movie created", "Movie updated", "Movie published", "Movie archived", "Movie restored", "Movie deleted"]) {
+      expect(actionOptions).toContain(label);
+    }
+    fireEvent.change(screen.getByLabelText("Action"), { target: { value: "MOVIE_ARCHIVED" } });
+    fireEvent.change(screen.getByLabelText("Target type"), { target: { value: "MOVIE" } });
+    fireEvent.change(screen.getByLabelText("Target ID"), { target: { value: MOVIE } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
+    await waitFor(() => {
+      const last = calls.filter((c) => c.path === "/admin/audit-log").at(-1)!;
+      expect(last.params.get("action")).toBe("MOVIE_ARCHIVED");
+      expect(last.params.get("targetType")).toBe("MOVIE");
+      expect(last.params.get("targetId")).toBe(MOVIE);
+    });
+  });
+});
