@@ -47,6 +47,7 @@ public abstract class AdminIntegrationTestBase {
         jdbc.update("DELETE FROM admin_audit_log");
         jdbc.update("DELETE FROM reviews");
         jdbc.update("DELETE FROM watchlist_items");
+        jdbc.update("DELETE FROM catalogue_movies");
         jdbc.update("DELETE FROM refresh_tokens");
         jdbc.update("DELETE FROM users");
         auth = new AuthTestClient(mockMvc);

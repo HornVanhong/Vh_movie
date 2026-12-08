@@ -25,8 +25,12 @@ public class ReviewEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
-    @Column(name = "tmdb_movie_id", nullable = false)
-    private long tmdbMovieId;
+    /** Exactly one of {@code tmdbMovieId} / {@code catalogueMovieId} is set (V6, SPEC-007 §2.1). */
+    @Column(name = "tmdb_movie_id")
+    private Long tmdbMovieId;
+
+    @Column(name = "catalogue_movie_id")
+    private UUID catalogueMovieId;
 
     @Column(nullable = false)
     private short rating;
@@ -53,6 +57,20 @@ public class ReviewEntity {
 
     protected ReviewEntity() {}
 
+    /** Review of a published catalogue entry (FR-041). */
+    public static ReviewEntity forCatalogueMovie(
+            UUID id, UserEntity user, UUID catalogueMovieId, short rating, String content, Instant now) {
+        ReviewEntity review = new ReviewEntity();
+        review.id = id;
+        review.user = user;
+        review.catalogueMovieId = catalogueMovieId;
+        review.rating = rating;
+        review.content = content;
+        review.createdAt = now;
+        review.updatedAt = now;
+        return review;
+    }
+
     public ReviewEntity(
             UUID id,
             UserEntity user,
@@ -78,8 +96,12 @@ public class ReviewEntity {
         return user;
     }
 
-    public long getTmdbMovieId() {
+    public Long getTmdbMovieId() {
         return tmdbMovieId;
+    }
+
+    public UUID getCatalogueMovieId() {
+        return catalogueMovieId;
     }
 
     public short getRating() {

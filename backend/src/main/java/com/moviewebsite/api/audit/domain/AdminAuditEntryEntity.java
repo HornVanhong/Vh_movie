@@ -46,6 +46,10 @@ public class AdminAuditEntryEntity {
     @Column(name = "after_state", length = 20, updatable = false)
     private String afterState;
 
+    /** Comma-separated field names for {@code MOVIE_UPDATED} only; never field values (V6, PD-040). */
+    @Column(name = "changed_fields", length = 200, updatable = false)
+    private String changedFields;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -60,6 +64,7 @@ public class AdminAuditEntryEntity {
             String reason,
             String beforeState,
             String afterState,
+            String changedFields,
             Instant createdAt) {
         this.id = id;
         this.actorId = actorId;
@@ -69,6 +74,7 @@ public class AdminAuditEntryEntity {
         this.reason = reason;
         this.beforeState = beforeState;
         this.afterState = afterState;
+        this.changedFields = changedFields;
         this.createdAt = createdAt;
     }
 
@@ -102,6 +108,10 @@ public class AdminAuditEntryEntity {
 
     public String getAfterState() {
         return afterState;
+    }
+
+    public String getChangedFields() {
+        return changedFields;
     }
 
     public Instant getCreatedAt() {

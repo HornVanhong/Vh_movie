@@ -6,5 +6,12 @@ public enum AuditAction {
     USER_SUSPENDED,
     USER_REACTIVATED,
     REVIEW_HIDDEN,
-    REVIEW_RESTORED
+    REVIEW_RESTORED,
+    // SPEC-007 (FR-027 amended, PD-040): catalogue entry changes, target type MOVIE.
+    MOVIE_CREATED,
+    MOVIE_UPDATED,
+    MOVIE_PUBLISHED,
+    MOVIE_ARCHIVED,
+    MOVIE_RESTORED,
+    MOVIE_DELETED
 }

@@ -23,10 +23,15 @@ public class WatchlistItemEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
-    @Column(name = "tmdb_movie_id", nullable = false)
-    private long tmdbMovieId;
+    /** Exactly one of {@code tmdbMovieId} / {@code catalogueMovieId} is set (V6, SPEC-007 §2.1). */
+    @Column(name = "tmdb_movie_id")
+    private Long tmdbMovieId;
 
-    @Column(name = "movie_title", nullable = false, length = 300)
+    /** Catalogue rows carry no snapshot: title, poster and year come from the live entry (FR-040). */
+    @Column(name = "catalogue_movie_id")
+    private UUID catalogueMovieId;
+
+    @Column(name = "movie_title", length = 300)
     private String movieTitle;
 
     @Column(name = "poster_path", length = 255)
@@ -39,6 +44,15 @@ public class WatchlistItemEntity {
     private Instant createdAt;
 
     protected WatchlistItemEntity() {}
+
+    public static WatchlistItemEntity forCatalogueMovie(UUID id, UserEntity user, UUID catalogueMovieId, Instant now) {
+        WatchlistItemEntity item = new WatchlistItemEntity();
+        item.id = id;
+        item.user = user;
+        item.catalogueMovieId = catalogueMovieId;
+        item.createdAt = now;
+        return item;
+    }
 
     public WatchlistItemEntity(
             UUID id,
@@ -65,8 +79,12 @@ public class WatchlistItemEntity {
         return user;
     }
 
-    public long getTmdbMovieId() {
+    public Long getTmdbMovieId() {
         return tmdbMovieId;
+    }
+
+    public UUID getCatalogueMovieId() {
+        return catalogueMovieId;
     }
 
     public String getMovieTitle() {

@@ -9,6 +9,7 @@ import com.moviewebsite.api.common.dto.PagedResponse;
 import com.moviewebsite.api.common.web.PageParams;
 import com.moviewebsite.api.movie.error.InvalidMovieRequestException;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -38,9 +39,27 @@ public class AuditLogService {
             String reason,
             String beforeState,
             String afterState) {
+        record(actorId, action, targetType, targetId, reason, beforeState, afterState, null);
+    }
+
+    /**
+     * As above, plus the names of changed fields for {@code MOVIE_UPDATED} (SPEC-007 §2.11). Only
+     * names are stored, never values; {@code null} or empty means "not an update".
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void record(
+            UUID actorId,
+            AuditAction action,
+            AuditTargetType targetType,
+            UUID targetId,
+            String reason,
+            String beforeState,
+            String afterState,
+            List<String> changedFields) {
+        String fields = changedFields == null || changedFields.isEmpty() ? null : String.join(",", changedFields);
         repository.save(new AdminAuditEntryEntity(
                 UUID.randomUUID(), actorId, action, targetType, targetId,
-                reason, beforeState, afterState, Instant.now()));
+                reason, beforeState, afterState, fields, Instant.now()));
     }
 
     @Transactional(readOnly = true)
