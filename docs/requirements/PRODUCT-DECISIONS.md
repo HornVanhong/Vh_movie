@@ -29,7 +29,7 @@ Use this document to record decisions before the requirements are approved. The 
 | PD-023 | What administrators can see | Emails, TMDB data | Admins may see user emails in the admin user list and search; never password hashes or tokens. Review moderation shows `tmdbMovieId` and a link to `/movies/[id]`; no new TMDB titles are stored | Approved |
 | PD-024 | Admin accessibility requirement | Amend NFR-004 vs new NFR | New `NFR-006` for the admin portal; `NFR-004` is not changed | Approved |
 | PD-025 | Sequencing | Wait vs parallel | Run in parallel; do not wait for NFR-004 sign-off or OQ-FRD-010–OQ-FRD-012 | Approved |
-| PD-026 | Public `/help` page | Defer vs static page now | Owner's answer kept an "optional" line: a static public `/help` FAQ and user guide page, with no support form or tickets. Drafted as PRD-011 / FR-029 (`Could`); confirm or withdraw (OQ-FRD-021) | Pending confirmation |
+| PD-026 | Public `/help` page | Defer vs static page now | Owner's answer kept an "optional" line: a static public `/help` FAQ and user guide page, with no support form or tickets. Confirmed 2026-12-08: static public `/help` page in Increment D (PRD-011 / FR-029, `Could`) | Approved |
 
 ## Approval record
 
@@ -37,3 +37,4 @@ Use this document to record decisions before the requirements are approved. The 
 |------|----------|-------------|
 | 2026-12-07 | PD-001 through PD-014 and BR-001–BR-004, PRD-001–PRD-006, FR-001–FR-015, NFR-001–NFR-005 approved for Phase 2 SPEC design | Human project owner |
 | 2026-12-08 | PD-015 through PD-025 (admin portal, Increment D) decided; PD-026 pending confirmation. Recorded by CHORE-018. The requirements they produce (BR-005, PRD-007–PRD-011, FR-016–FR-029, NFR-006) are Draft until approved | Human project owner |
+| 2026-12-08 | PD-026 confirmed; OQ-FRD-016–OQ-FRD-020 proposed defaults approved; BR-005, PRD-007–PRD-011, FR-016–FR-029, NFR-006 and change requests OQ-BR-006, OQ-PRD-006, OQ-FRD-013–OQ-FRD-015 approved | Human project owner |

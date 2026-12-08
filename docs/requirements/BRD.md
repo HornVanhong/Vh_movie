@@ -21,7 +21,7 @@ The project also provides practical experience with a modern TypeScript frontend
 | BR-002 | Allow users to keep personal movie lists and reviews | Authenticated watchlist and review test cases pass | All approved Must-priority cases pass | Before MVP release |
 | BR-003 | Demonstrate a maintainable full-stack architecture | Backend, frontend, database, and API documentation are present | All approved architecture deliverables reviewed | Before portfolio release |
 | BR-004 | Demonstrate reliable and secure application behaviour | Automated tests and security acceptance checks pass | All release-blocking tests pass | Before portfolio release |
-| BR-005 | **(Draft)** Let authorized administrators keep user accounts and user-generated reviews under control, with every administrative action accountable | Admin access, user status, review moderation, and audit log test cases pass | All approved Must-priority admin cases pass; 100% of admin state changes produce an audit entry | Increment D (date set by owner) |
+| BR-005 | Let authorized administrators keep user accounts and user-generated reviews under control, with every administrative action accountable | Admin access, user status, review moderation, and audit log test cases pass | All approved Must-priority admin cases pass; 100% of admin state changes produce an audit entry | Increment D (date set by owner) |
 
 ## 3. Stakeholders
 
@@ -47,14 +47,14 @@ The project also provides practical experience with a modern TypeScript frontend
 - Automated tests and portable Docker/Railway/Vercel deployment documentation.
 
 **Potential later scope (deferred post-MVP):**
-- Admin dashboard and advanced moderation workflows.
+- Advanced moderation workflows (reporting, appeals) and support tickets. *(Admin dashboard moved to Increment D by OQ-BR-006.)*
 - Personalized recommendations.
 - Social sharing, OAuth login, and public user profiles.
 - Localization and multiple languages.
 
-**Increment D — Admin Operations (Draft, PD-015; pending approval of BR-005):**
+**Increment D — Admin Operations (approved 2026-12-08, PD-015, BR-005):**
 - Admin portal: dashboard summary counts, user account status management, review moderation (hide/restore), read-only audit log.
-- Static public help page, if confirmed (PD-026).
+- Static public help page (PD-026).
 - Still deferred: support ticket queue, role promote/demote, advanced moderation workflows (reporting, appeals).
 
 **Out of scope:**
@@ -93,7 +93,7 @@ The project also provides practical experience with a modern TypeScript frontend
 - [x] OQ-BR-004: Confirm hosting provider and budget before deployment design. *(Resolved: Vercel frontend + Railway backend/PostgreSQL + Docker Compose locally; portable config.)*
 - [x] OQ-BR-005: Confirm whether TMDB integration is acceptable for the intended portfolio/public usage after reviewing its current terms. *(Resolved: Approved for portfolio/discovery usage with server-side API key, short-TTL caching, and required TMDB attribution; verify final attribution placement during implementation.)*
 
-- [ ] OQ-BR-006 (`CHORE-018`, change request): Move "Admin dashboard and advanced moderation workflows" from *Potential later scope* into Increment D as limited by PD-015 (dashboard counts, user status, review hide/restore, read-only audit log). On approval, the *Potential later scope* bullet becomes "Advanced moderation workflows (reporting, appeals) and support tickets". Also resolves OQ-BR-001's deferral for this increment only.
+- [x] OQ-BR-006 (`CHORE-018`, change request): Move "Admin dashboard and advanced moderation workflows" from *Potential later scope* into Increment D as limited by PD-015 (dashboard counts, user status, review hide/restore, read-only audit log). On approval, the *Potential later scope* bullet becomes "Advanced moderation workflows (reporting, appeals) and support tickets". Also resolves OQ-BR-001's deferral for this increment only. *(Approved 2026-12-08; applied to §4.)*
 
 ## 8. Change Log
 
@@ -102,3 +102,4 @@ The project also provides practical experience with a modern TypeScript frontend
 | 2026-12-07 | BR-001–BR-004 | Initial draft for Movie Website | Pending |
 | 2026-12-07 | BR-001–BR-004 | Approved by owner for Phase 2 SPEC design | Human project owner |
 | 2026-12-08 | BR-005, OQ-BR-006 | Drafted Admin Operations objective and Increment D scope (`CHORE-018`, PD-015) | Pending |
+| 2026-12-08 | BR-005, OQ-BR-006 | BR-005 approved; §4 scope updated per OQ-BR-006 | Human project owner |

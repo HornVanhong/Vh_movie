@@ -19,12 +19,14 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-018 | Admin Portal (Increment D): draft BR-005, PRD-007+, FR-016+, NFR-006, PD-015+ and change requests as Draft; move retention migration off `V5`. Docs only; no SPEC or code until owner approval | BR-005, PRD-007–PRD-011, FR-016–FR-029, NFR-006 | analyst (Claude) | handoff→owner (approve Drafts + answer OQ-FRD-013–OQ-FRD-021) | 2026-12-08 |
+| CHORE-018 | Admin Portal (Increment D): draft BR-005, PRD-007+, FR-016+, NFR-006, PD-015+ and change requests as Draft; move retention migration off `V5`. Docs only; no SPEC or code until owner approval | BR-005, PRD-007–PRD-011, FR-016–FR-029, NFR-006 | architect (Claude) | handoff→owner (approve SPEC-006) | 2026-12-08 |
+| CHORE-019 | Implement SPEC-006 backend: V5 migration, stored-state auth filter, admin API, moderation, audit log, bootstrap, review visibility; TC-066–TC-091 (files: SPEC-006 §8 Backend + config) | FR-016–FR-028, FR-005, FR-011, FR-013, FR-014, NFR-002 | - | blocked (awaiting SPEC-006 approval) | - |
+| CHORE-020 | Implement SPEC-006 frontend: `/admin` route group, admin components, Navbar/Footer links, hidden-review notice, `/help`; TC-092–TC-103 (files: SPEC-006 §8 Frontend). Depends on CHORE-019 API | FR-016, FR-018–FR-020, FR-022–FR-026, FR-028, FR-029, NFR-006 | - | blocked (awaiting SPEC-006 approval) | - |
 | - | CHORE-016 handed off to owner: `docs/compliance/REVIEW-2026-12-07-tmdb-compliance-handoff.md` (Q-O1–Q-O9). D-2/D-3/D-4 pending owner approval; NFR-004 owner sign-off pending | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS
 
-- CHORE-018 Admin Portal (Increment D): Draft BR-005, PRD-007–PRD-011, FR-016–FR-029, NFR-006 await owner approval. Change requests OQ-BR-006, OQ-PRD-006, OQ-FRD-013–OQ-FRD-015; open questions OQ-FRD-016–OQ-FRD-021 (proposed defaults given). PD-026 `/help` needs confirmation. No SPEC or code until approved.
+- CHORE-018 Admin Portal (Increment D): requirements and change requests approved 2026-12-08. `SPEC-006` (Status: Review) awaits owner approval, including architect choices A-1–A-5 in its §9. FR-005, FR-011, FR-013, FR-014 and NFR-002 are back to `Approved` until re-verified under SPEC-006.
 - NFR-004 owner final review: `BUG-001`–`BUG-007` fixed and agent-verified; D-1 wording adopted (`CHORE-012`). Owner checklist and sign-off pending.
 - OQ-FRD-010: `/credits` CR awaiting owner approval (`docs/compliance/CR-OQ-FRD-010-credits-page.md`); not implemented.
 - OQ-FRD-011: TMDB 6-month caching. Watchlist snapshots are unbounded and TMDB images are proxied/re-encoded via `/_next/image`. Owner to choose options and send the TMDB clarification (`docs/compliance/TMDB-DATA-RETENTION-PROPOSAL.md`).

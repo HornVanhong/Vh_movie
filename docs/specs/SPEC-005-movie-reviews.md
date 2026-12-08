@@ -4,6 +4,7 @@
 > **Author / role:** AI architect / architect
 > **Status:** Approved
 > **Last Updated:** 2026-12-07
+> **Amended by:** SPEC-006 (2026-12-08) — public reads exclude hidden reviews and owners cannot edit hidden reviews (SPEC-006 §2.5–§2.6).
 
 ---
 
