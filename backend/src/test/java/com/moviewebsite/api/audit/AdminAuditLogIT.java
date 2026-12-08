@@ -94,6 +94,54 @@ class AdminAuditLogIT extends AdminIntegrationTestBase {
         Assertions.assertThat(auditCount()).isEqualTo(4);
     }
 
+    @Test
+    void everyActionWritesOneCompleteEntryWithoutPersonalData_TC088() throws Exception {
+        jdbc.update("DELETE FROM admin_audit_log");
+        auth.register("boot.person@example.com", "Boot Person");
+        new com.moviewebsite.api.admin.bootstrap.AdminBootstrapRunner(bootstrapService, "boot.person@example.com").run(null);
+        UUID target = insertUser("target.person@example.com", "Target Person", "USER", "ACTIVE", Instant.now());
+        UUID review = insertReview(target, 550L, 1, "Very personal review text", false, Instant.now());
+
+        patchJson("/api/v1/admin/users/" + target + "/status", "{\"status\":\"SUSPENDED\",\"reason\":\"r1\"}");
+        patchJson("/api/v1/admin/users/" + target + "/status", "{\"status\":\"ACTIVE\",\"reason\":\"r2\"}");
+        patchJson("/api/v1/admin/reviews/" + review + "/visibility", "{\"visibility\":\"HIDDEN\",\"reason\":\"r3\"}");
+        patchJson("/api/v1/admin/reviews/" + review + "/visibility", "{\"visibility\":\"VISIBLE\",\"reason\":\"r4\"}");
+
+        var rows = jdbc.queryForList("SELECT * FROM admin_audit_log ORDER BY created_at, action");
+        Assertions.assertThat(rows).extracting(r -> r.get("action")).containsExactlyInAnyOrder(
+                "ADMIN_BOOTSTRAPPED", "USER_SUSPENDED", "USER_REACTIVATED", "REVIEW_HIDDEN", "REVIEW_RESTORED");
+        UUID bootId = userId("boot.person@example.com");
+        for (var row : rows) {
+            String action = (String) row.get("action");
+            switch (action) {
+                case "ADMIN_BOOTSTRAPPED" -> Assertions.assertThat(row).containsEntry("target_id", bootId)
+                        .containsEntry("before_state", "USER").containsEntry("after_state", "ADMIN");
+                case "USER_SUSPENDED" -> Assertions.assertThat(row).containsEntry("actor_id", adminId)
+                        .containsEntry("target_id", target).containsEntry("reason", "r1")
+                        .containsEntry("before_state", "ACTIVE").containsEntry("after_state", "SUSPENDED");
+                case "USER_REACTIVATED" -> Assertions.assertThat(row).containsEntry("reason", "r2")
+                        .containsEntry("before_state", "SUSPENDED").containsEntry("after_state", "ACTIVE");
+                case "REVIEW_HIDDEN" -> Assertions.assertThat(row).containsEntry("target_type", "REVIEW")
+                        .containsEntry("target_id", review).containsEntry("reason", "r3")
+                        .containsEntry("before_state", "VISIBLE").containsEntry("after_state", "HIDDEN");
+                default -> Assertions.assertThat(row).containsEntry("reason", "r4")
+                        .containsEntry("before_state", "HIDDEN").containsEntry("after_state", "VISIBLE");
+            }
+            Assertions.assertThat(row.values()).noneMatch(v -> v != null && (v.toString().contains("@")
+                    || v.toString().contains("Person") || v.toString().contains("personal review")));
+        }
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.moviewebsite.api.admin.bootstrap.AdminBootstrapService bootstrapService;
+
+    private void patchJson(String path, String json) throws Exception {
+        mockMvc.perform(admin.apply(patch(path))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isOk());
+    }
+
     private UUID entry(UUID actor, String action, String targetType, UUID target, String reason, Instant at) {
         UUID id = UUID.randomUUID();
         String before = action.equals("ADMIN_BOOTSTRAPPED") ? "USER" : action.startsWith("USER") ? "ACTIVE" : "VISIBLE";

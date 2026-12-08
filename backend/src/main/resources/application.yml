@@ -21,6 +21,10 @@ spring:
     locations: classpath:db/migration
 
 app:
+  admin:
+    # FR-017: email of an existing, already-registered account to promote to ADMIN at startup.
+    # No password is ever configured. Leave empty to skip.
+    bootstrap-email: ${ADMIN_BOOTSTRAP_EMAIL:}
   security:
     cookie-secure: ${COOKIE_SECURE:true}
     cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
