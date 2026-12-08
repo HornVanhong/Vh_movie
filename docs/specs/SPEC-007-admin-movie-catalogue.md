@@ -625,7 +625,7 @@ Product questions are all resolved (PD-027–PD-043, OQ-FRD-028–OQ-FRD-032). T
     - **(c)** Accept the limitation until deployment.
   - Recommendation: implement to the approved 5 MB now, and decide (a) or (b) in the deployment SPEC.
 
-## 10. Implementation Notes (CHORE-022, 2026-12-08)
+## 10. Implementation Notes (CHORE-022, CHORE-023, 2026-12-08)
 
 Clarifications made while implementing the backend. None changes approved behaviour; they are listed so the owner can review them.
 
@@ -638,3 +638,10 @@ Clarifications made while implementing the backend. None changes approved behavi
 | N-5 | Upload check order | 1 size → 2 rights/credit → 3 signature … | Implemented in that order. The entry is checked to exist (`404 MOVIE_NOT_FOUND`) after rights and credit and before the signature check. Decoding runs outside the database transaction. |
 | N-6 | Malformed upload request | Not specified | A missing `file` part, or a non-multipart body sent to the upload endpoint → `400 MALFORMED_REQUEST`. This was previously a `500` for any endpoint. |
 | N-7 | Test file paths | `catalogue/ImageSanitizerTest.java`, `catalogue/YouTubeLinkParserTest.java` | `catalogue/service/…`, because the tests use package-private constructors. TEST-PLAN paths have been updated. |
+| N-8 | Not-found UI on `/movies/custom/[id]` | "the existing not-found UI" | The not-found block inside `MovieDetailClient` moved into a shared `MovieNotFound` component, used by both detail pages. A non-UUID id shows it without calling the API. The edit page `/admin/movies/[id]` has its own "Movie not found" state for unknown, malformed and deleted entries. |
+| N-9 | `409 MOVIE_VERSION_CONFLICT` on a status change | Alert + Reload specified for the details form | The status panel does the same: the reason dialog closes and the same alert with Reload appears. Other `409`s (`MOVIE_POSTER_REQUIRED`, `MOVIE_STATUS_UNCHANGED`, …) stay inside the dialog. Reload fetches the entry first and then resets the form, so the form never shows stale values. The details form always saves with the latest `version` from the page, because image changes bump it (A-3). |
+| N-10 | Moderation catalogue filter | "a catalogue-entry filter" | A separate "VH Movie entry ID (optional)" input next to the TMDB movie ID. The client checks the UUID format and rejects both filters together. The backend still returns `400` for both. |
+| N-11 | Component props | `WatchlistButton` / `MovieReviewsSection` with a `MovieRef` | The `movieId: number` prop became `movie: MovieRef` (`{ source: "TMDB", id }` or `{ source: "CATALOGUE", id }`). Effects depend on `source` and `id`, not on the object, so a new object for the same movie does not refetch. |
+| N-12 | `unoptimized` images | Artwork panel | Also used for catalogue cards, the detail page and catalogue watchlist posters, so `/_next/image` never re-fetches a backend-served image. `next.config.ts` is unchanged: the images are same-origin paths. |
+| N-13 | Status message after delete | "routes to `/admin/movies` with a status message" | Done through `?notice=deleted`; the list shows a `role="status"` message. |
+| N-14 | TC-134 file path | `WatchlistFlow.test.tsx`, `MovieReviewsSection.test.tsx` | Catalogue cases are in `CatalogueWatchlistReviews.test.tsx`; the existing two files only moved to the `movie` prop. The TEST-PLAN path is updated. |
