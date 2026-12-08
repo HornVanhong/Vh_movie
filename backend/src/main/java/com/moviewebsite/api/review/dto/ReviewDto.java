@@ -4,7 +4,11 @@ import com.moviewebsite.api.review.domain.ReviewEntity;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Public review summary DTO; never exposes author email, password hash, or internal user ID. */
+/**
+ * Public review summary DTO; never exposes author email, password hash, or internal user ID.
+ * {@code hiddenByModerator} can only be true on the viewer's own review (FR-026); the moderation
+ * reason is never included (OQ-FRD-019).
+ */
 public record ReviewDto(
         UUID id,
         long tmdbMovieId,
@@ -13,7 +17,8 @@ public record ReviewDto(
         String content,
         Instant createdAt,
         Instant updatedAt,
-        boolean isOwner
+        boolean isOwner,
+        boolean hiddenByModerator
 ) {
     public static ReviewDto from(ReviewEntity entity, UUID currentUserId) {
         boolean owner = currentUserId != null && entity.getUser().getId().equals(currentUserId);
@@ -25,6 +30,7 @@ public record ReviewDto(
                 entity.getContent(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
-                owner);
+                owner,
+                entity.isHidden());
     }
 }

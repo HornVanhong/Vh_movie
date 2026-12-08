@@ -91,7 +91,7 @@ class ReviewServiceUnitTest {
                         "Great!",
                         Instant.now(),
                         Instant.now());
-        when(reviewRepository.findByTmdbMovieIdWithUserOrderByUpdatedAtDesc(eq(550L), any(Pageable.class)))
+        when(reviewRepository.findPublicPage(eq(550L), eq(ownerId), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(r)));
 
         MovieReviewsResponseDto res = reviewService.listMovieReviews(550L, ownerId, 1, 10);
@@ -114,7 +114,7 @@ class ReviewServiceUnitTest {
                                 return null;
                             }
                         });
-        when(reviewRepository.findByTmdbMovieIdWithUserOrderByUpdatedAtDesc(eq(999L), any(Pageable.class)))
+        when(reviewRepository.findPublicPage(eq(999L), org.mockito.ArgumentMatchers.isNull(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
 
         MovieReviewsResponseDto emptyRes = reviewService.listMovieReviews(999L, null, 1, 10);
