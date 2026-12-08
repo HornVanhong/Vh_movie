@@ -5,7 +5,7 @@
 > **Status:** Approved
 > **Last Updated:** 2026-12-08
 
-Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and NFR-001–NFR-005 are Approved or Verified by the human project owner; FR-016–FR-029 and NFR-006 (Increment D) were approved on 2026-12-08. FR-005, FR-011, FR-013, FR-014 and NFR-002 were amended by approved change requests and were re-verified under SPEC-006 on 2026-12-08, together with FR-016–FR-029. NFR-004 and NFR-006 were verified after the owner's manual sign-off on 2026-12-08 (TC-103). All FR-001–FR-029 and NFR-001–NFR-006 are now `Verified`.
+Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and NFR-001–NFR-005 are Approved or Verified by the human project owner; FR-016–FR-029 and NFR-006 (Increment D) were approved on 2026-12-08. FR-005, FR-011, FR-013, FR-014 and NFR-002 were amended by approved change requests and were re-verified under SPEC-006 on 2026-12-08, together with FR-016–FR-029. NFR-004 and NFR-006 were verified after the owner's manual sign-off on 2026-12-08 (TC-103). All FR-001–FR-029 and NFR-001–NFR-006 are now `Verified`. FR-030–FR-043 and NFR-007 (Increment E, admin movie catalogue, `CHORE-021`) are **Draft**, with change requests OQ-FRD-022–OQ-FRD-027 pending.
 
 ## 1. Functional Requirements
 
@@ -379,6 +379,186 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
 - **Priority:** Could
 - **Status:** Verified
 
+> **Increment E — Admin Movie Catalogue (`CHORE-021`, PD-027–PD-043).** FR-030–FR-043 and NFR-007 are **Draft**. A *catalogue entry* is a movie record owned by VH Movie, identified by its own ID and never by a TMDB ID (PD-029). TMDB movies stay read-only (PD-028). All catalogue admin endpoints are admin endpoints in the sense of FR-016 (`401` anonymous, `403` non-administrator or missing/invalid CSRF token on writes).
+
+### FR-030: Create a catalogue entry
+- **Links:** PRD-012
+- **Description:** The system shall let an administrator create a catalogue entry, which starts with status `DRAFT`.
+- **Inputs / Outputs:** `title` (required, trimmed, `1–300` characters), `overview` (optional, trimmed, `≤ 2000`), `releaseDate` (optional calendar date), `runtimeMinutes` (optional, `1–999`), `genres` (optional, `0–5` distinct names from the fixed VH Movie genre list, PD-036), optional trailer link (FR-034); the created entry with its ID, status `DRAFT`, version, `createdAt`, and `updatedAt`.
+- **Business rules / validation:** Artwork is attached separately (FR-033). Titles do not have to be unique (OQ-FRD-028). A successful create records one `MOVIE_CREATED` audit entry (FR-027 as amended by OQ-FRD-025); a reason is optional. A `DRAFT` entry is never shown to visitors (FR-037).
+- **Errors:** `400 VALIDATION_ERROR` with field errors; FR-016 errors.
+- **Acceptance criteria:**
+  - Given an administrator and a valid title, when they create an entry, then `201` is returned with status `DRAFT` and exactly one `MOVIE_CREATED` audit entry exists for it.
+  - Given a blank title, a 301-character title, `runtimeMinutes: 0`, six genres, or a genre not on the list, when an entry is created, then `400` is returned and nothing is saved.
+  - Given a newly created entry, when a visitor opens its public page, then `404` is returned.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-031: List and search catalogue entries for administrators
+- **Links:** PRD-012
+- **Description:** The system shall return a paginated list of catalogue entries in every status to an administrator, optionally filtered by title text and status.
+- **Inputs / Outputs:** Optional `q` (trimmed, `≤ 100` characters, case-insensitive match anywhere in the title), optional `status` (`DRAFT | PUBLISHED | ARCHIVED`), `page` (`≥ 1`) and `size` (`1–50`, default `20`); page of `id`, `title`, `status`, `releaseDate`, whether a poster is attached, `updatedAt`, ordered most recently updated first.
+- **Business rules / validation:** `%` and `_` in `q` match literally. TMDB movies are never included.
+- **Errors:** `400` for invalid paging, status, or a `q` longer than 100 characters; FR-016 errors.
+- **Acceptance criteria:**
+  - Given entries "Night Shift" (`DRAFT`), "Night Owl" (`PUBLISHED`), and "Day One" (`ARCHIVED`), when an administrator searches `q=night`, then exactly the two "Night" entries are returned.
+  - Given the same entries, when an administrator filters `status=ARCHIVED`, then only "Day One" is returned.
+  - Given an entry titled "100% Real", when an administrator searches `q=%`, then only that entry is returned.
+  - Given `size=51`, when the list is requested, then `400` is returned.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-032: Edit a catalogue entry's details
+- **Links:** PRD-012
+- **Description:** The system shall let an administrator change the title, overview, release date, runtime, and genres of a catalogue entry in any status.
+- **Inputs / Outputs:** Entry ID, the fields of FR-030, and the version the administrator last read; the updated entry with its new version.
+- **Business rules / validation:** Same field rules as FR-030. If the entry was changed after the version the administrator read, the edit is refused and nothing is saved (PD-041). Changes to a `PUBLISHED` entry are shown to visitors from the next request. A successful edit records one `MOVIE_UPDATED` audit entry listing the names of the changed fields only (PD-040). An edit that changes no field returns the entry unchanged and records no audit entry (OQ-FRD-029).
+- **Errors:** `400 VALIDATION_ERROR`; `404` for an unknown entry; `409` when the version is outdated; FR-016 errors.
+- **Acceptance criteria:**
+  - Given an entry at its current version, when an administrator changes its title and runtime, then `200` is returned with the new values and one `MOVIE_UPDATED` audit entry lists exactly `title` and `runtimeMinutes`.
+  - Given an entry that another administrator edited after it was read, when the first administrator saves, then `409` is returned and the other administrator's change is kept.
+  - Given an unknown entry ID, when an edit is sent, then `404` is returned.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-033: Upload artwork for a catalogue entry
+- **Links:** PRD-012
+- **Description:** The system shall let an administrator upload a poster image or a backdrop image for a catalogue entry, replacing any existing image of the same kind.
+- **Inputs / Outputs:** Entry ID, image kind (`POSTER | BACKDROP`), one image file, a rights confirmation that must be `true`, an optional credit line (trimmed, `≤ 200` characters); the updated entry showing which images are attached and their credit lines.
+- **Business rules / validation:** The file must pass every NFR-007 check. The stored image is the server's re-encoded copy without metadata (PD-033). The replaced image is no longer served. An administrator may also remove a backdrop; removing the poster of a `PUBLISHED` entry is refused because a published entry needs a poster (PD-035). Each successful change records one `MOVIE_UPDATED` audit entry naming the changed image field. The backend never downloads an image from a URL (PD-032).
+- **Errors:** NFR-007 errors (`413`, `415`, `400`); `400` when the rights confirmation is missing or false; `404` for an unknown entry; `409` when removing the poster of a published entry; FR-016 errors.
+- **Acceptance criteria:**
+  - Given a 2 MB JPEG of 1200×1800 px containing GPS metadata and a rights confirmation, when an administrator uploads it as the poster, then `200` is returned and the served poster contains no GPS or other metadata.
+  - Given the same file without the rights confirmation, when it is uploaded, then `400` is returned and no image is attached.
+  - Given a `PUBLISHED` entry, when an administrator removes its poster, then `409` is returned and the poster is still served.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-034: Attach a trailer link to a catalogue entry
+- **Links:** PRD-012
+- **Description:** The system shall let an administrator set or clear one YouTube trailer link for a catalogue entry.
+- **Inputs / Outputs:** Entry ID and a trailer URL, or an empty value to clear it; the updated entry with its YouTube video key.
+- **Business rules / validation:** Only `https` YouTube video links are accepted (`youtube.com/watch?v=…`, `youtu.be/…`, `youtube.com/embed/…`, including the `www.` and `m.` hosts). Only the validated 11-character video key is stored. The backend never requests the URL (PD-034). Visitors watch it with the same privacy-enhanced embed as TMDB trailers. A change records one `MOVIE_UPDATED` audit entry naming the trailer field.
+- **Errors:** `400 VALIDATION_ERROR` for any other URL, scheme, or host; FR-016 errors.
+- **Acceptance criteria:**
+  - Given `https://youtu.be/dQw4w9WgXcQ`, when it is set as the trailer, then `200` is returned and the stored key is `dQw4w9WgXcQ`.
+  - Given a Vimeo link, an `http://` link, a `javascript:` URL, or `https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ`, when it is set as the trailer, then `400` is returned and the trailer is unchanged.
+  - Given an entry with a trailer, when an empty value is sent, then the trailer is removed.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-035: Change a catalogue entry's publication status
+- **Links:** PRD-013
+- **Description:** The system shall let an administrator publish a draft, archive a published entry, or publish an archived entry again.
+- **Inputs / Outputs:** Entry ID, target status (`PUBLISHED | ARCHIVED`), a reason (trimmed, `1–500` characters), and the version last read; the updated entry.
+- **Business rules / validation:** Allowed changes: `DRAFT → PUBLISHED` (publish), `PUBLISHED → ARCHIVED` (archive), `ARCHIVED → PUBLISHED` (restore) (PD-037). Publishing or restoring requires a title and a poster. Each successful change records one audit entry (`MOVIE_PUBLISHED`, `MOVIE_ARCHIVED`, or `MOVIE_RESTORED`) with the reason and the status before and after (PD-040). The effects of archiving on watchlists and reviews are in FR-042.
+- **Errors:** `400` for a blank reason or one longer than 500 characters; `404` for an unknown entry; `409` for an unchanged status, a change not listed above (for example `DRAFT → ARCHIVED`), a missing poster, or an outdated version; FR-016 errors.
+- **Acceptance criteria:**
+  - Given a `DRAFT` entry with a title and poster, when an administrator publishes it with a reason, then `200` is returned, its public page is available, and one `MOVIE_PUBLISHED` entry records `DRAFT → PUBLISHED` and the reason.
+  - Given a `DRAFT` entry without a poster, when it is published, then `409` is returned and it stays `DRAFT`.
+  - Given a `PUBLISHED` entry, when it is archived and later restored, each with a reason, then its public page returns `404` while archived and is available again after the restore, with one `MOVIE_ARCHIVED` and one `MOVIE_RESTORED` entry.
+  - Given a `DRAFT` entry, when an administrator archives it, then `409` is returned.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-036: Permanently delete a never-published draft
+- **Links:** PRD-013
+- **Description:** The system shall let an administrator permanently delete a catalogue entry that is a draft and has never been published.
+- **Inputs / Outputs:** Entry ID and a reason (trimmed, `1–500` characters); `204 No Content`.
+- **Business rules / validation:** An entry that has ever been published can only be archived (PD-038). Deleting removes the entry and its images. One `MOVIE_DELETED` audit entry with the reason is recorded and stays after the entry is gone. The UI asks for confirmation first (NFR-006 as amended by OQ-FRD-026).
+- **Errors:** `400` for a missing or invalid reason; `404` for an unknown entry; `409` for an entry that is not a never-published draft; FR-016 errors.
+- **Acceptance criteria:**
+  - Given a never-published `DRAFT` entry, when an administrator deletes it with a reason, then `204` is returned, the entry and its images no longer exist, and one `MOVIE_DELETED` audit entry remains.
+  - Given a `DRAFT` entry that was published and later archived, or a `PUBLISHED` entry, when it is deleted, then `409` is returned and nothing changes.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-037: Show a published catalogue entry's public page
+- **Links:** PRD-014
+- **Description:** The system shall show any visitor a detail page for a `PUBLISHED` catalogue entry, addressed by the entry's own ID.
+- **Inputs / Outputs:** Entry ID; title, overview, release date, runtime, genres, poster and backdrop with their credit lines, the trailer when set, and the label "Added by VH Movie".
+- **Business rules / validation:** The page is separate from TMDB movie pages (PD-029) and shows no TMDB rating, cast, or TMDB-sourced data. A `DRAFT` or `ARCHIVED` entry, an unknown ID, and a malformed ID all give the same not-found response, so a visitor cannot tell them apart. Text is shown as plain text.
+- **Errors:** `404` as above.
+- **Acceptance criteria:**
+  - Given a `PUBLISHED` entry, when a visitor opens its page, then its details, poster, trailer, and the "Added by VH Movie" label are shown.
+  - Given a `DRAFT` entry, an `ARCHIVED` entry, an unknown ID, and the ID `abc`, when a visitor requests each, then each returns the same `404` response.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-038: Show published catalogue entries on the home page
+- **Links:** PRD-014
+- **Description:** The system shall show a "From VH Movie" section of `PUBLISHED` catalogue entries on the home page.
+- **Inputs / Outputs:** None; up to 20 entries, most recently published first (OQ-FRD-030), each linking to its FR-037 page.
+- **Business rules / validation:** The section is left out when there are no published entries. It does not change the four TMDB collections (FR-001), and a TMDB failure does not hide it.
+- **Errors:** If the entries cannot be loaded, the section shows an error state with a retry; the rest of the page still works.
+- **Acceptance criteria:**
+  - Given 2 published entries and 1 draft, when a visitor opens the home page, then the "From VH Movie" section shows exactly the 2 published entries, newest published first.
+  - Given no published entries, when the home page loads, then no "From VH Movie" section is shown.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-039: Show matching catalogue entries in search results
+- **Links:** PRD-014
+- **Description:** The system shall show `PUBLISHED` catalogue entries whose title contains the search query in a separate "From VH Movie" block above the TMDB search results.
+- **Inputs / Outputs:** The FR-002 query and optional year; up to 10 matching entries (OQ-FRD-030), most recently published first.
+- **Business rules / validation:** Case-insensitive, literal match anywhere in the title. When a year is given, only entries released in that year match; entries without a release date then do not match (OQ-FRD-032). The TMDB results and their pagination are unchanged (FR-002). The block is left out when nothing matches.
+- **Errors:** FR-002 validation errors. A failure of either source does not hide the other.
+- **Acceptance criteria:**
+  - Given a published entry "Night Owl", a draft "Night Shift", and an archived "Nightfall", when a visitor searches "night", then the "From VH Movie" block shows only "Night Owl" above the TMDB results.
+  - Given no matching published entry, when a visitor searches, then no "From VH Movie" block is shown and TMDB results display as before.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-040: Save a published catalogue entry to a watchlist
+- **Links:** PRD-015, PRD-005
+- **Description:** The system shall let an authenticated user add a `PUBLISHED` catalogue entry to their own watchlist, list it, and remove it, under the same rules as TMDB movies (FR-007–FR-009 as amended by OQ-FRD-022).
+- **Inputs / Outputs:** Authenticated principal and the entry ID; the watchlist item, which shows the entry's current title, poster, and release year.
+- **Business rules / validation:** The same entry cannot be saved twice by the same user. Only `PUBLISHED` entries can be added. No snapshot is needed because the data is application-owned. Archived entries are handled by FR-042.
+- **Errors:** `401` anonymous; `404` for a draft, archived, or unknown entry; `409` when already saved.
+- **Acceptance criteria:**
+  - Given a signed-in user and a published entry, when they add it, then it appears in their watchlist with its current title and poster, and adding it again returns `409`.
+  - Given a draft entry, when a user tries to add it, then `404` is returned.
+  - Given a saved entry, when the user removes it, then it no longer appears in their watchlist.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-041: Review a published catalogue entry
+- **Links:** PRD-015, PRD-006
+- **Description:** The system shall let users submit, read, edit, and delete reviews of a `PUBLISHED` catalogue entry under the same rules as reviews of TMDB movies, including moderation (FR-010, FR-011, FR-013, FR-022–FR-026 as amended by OQ-FRD-023).
+- **Inputs / Outputs:** As FR-010 and FR-013, with the entry ID in place of the TMDB movie ID.
+- **Business rules / validation:** One review per user per entry. Hidden reviews and the author's own hidden review behave as in FR-025 and FR-026. Administrators can filter the moderation list by entry and open the entry's page from it. Reviews of archived entries are handled by FR-042.
+- **Errors:** As FR-010 and FR-013; `404` for submitting to a draft, archived, or unknown entry.
+- **Acceptance criteria:**
+  - Given a published entry, when a signed-in user submits a 4-star review, then it appears on the entry's page and the summary shows `averageRating: 4.0`, `reviewCount: 1`.
+  - Given that review hidden by an administrator, when an anonymous visitor reads the entry's reviews, then the list is empty and `reviewCount` is `0`.
+  - Given a draft entry, when a user submits a review, then `404` is returned.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-042: Withhold watchlist items and reviews of archived entries
+- **Links:** PRD-013, PRD-015
+- **Description:** The system shall keep, but not show to users or visitors, the watchlist items and reviews of a catalogue entry while it is `ARCHIVED`.
+- **Inputs / Outputs:** None beyond FR-008, FR-013, and FR-041.
+- **Business rules / validation:** While archived, the entry is left out of every user's watchlist list, its reviews are not returned publicly, and adding it to a watchlist or reviewing it returns `404`. Nothing is deleted. When the entry is published again, its watchlist items and reviews return unchanged (PD-037). Administrators still see these reviews in the moderation list (OQ-FRD-031).
+- **Errors:** None beyond those listed.
+- **Acceptance criteria:**
+  - Given a user who saved and reviewed a published entry, when the entry is archived, then it is not in their watchlist and its reviews are not returned, and both rows still exist.
+  - Given that archived entry, when it is published again, then the watchlist item and review are shown again unchanged.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-043: Serve catalogue artwork
+- **Links:** PRD-014, PRD-012
+- **Description:** The system shall serve the stored poster and backdrop images of catalogue entries to visitors for `PUBLISHED` entries and to administrators for entries in any status.
+- **Inputs / Outputs:** Image reference; the image bytes with the content type of the stored format.
+- **Business rules / validation:** Images of `DRAFT` or `ARCHIVED` entries are not served to anyone who is not an administrator. Response headers follow NFR-007. Images are served from VH Movie's own origin; no third-party image host is involved (PD-032).
+- **Errors:** `404` for an unknown image, a replaced image, or an image the requester may not see.
+- **Acceptance criteria:**
+  - Given a published entry's poster, when a visitor requests it, then `200` is returned with the stored content type and `X-Content-Type-Options: nosniff`.
+  - Given a draft entry's poster, when a visitor requests it, then `404` is returned; when an administrator requests it, then `200` is returned.
+- **Priority:** Must
+- **Status:** Draft
+
 ## 2. Non-Functional Requirements
 
 ### NFR-001: Protect credentials, secrets, and cookie sessions
@@ -423,6 +603,27 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
 - **How verified:** Playwright viewport and keyboard tests and a keyboard/accessibility checklist review, as for NFR-004.
 - **Status:** Verified
 
+### NFR-007: Accept only safe catalogue artwork and trailer links
+- **Links:** PRD-012, PRD-014
+- **Category:** Security
+- **Requirement:** An uploaded catalogue image shall be accepted only when all of these hold:
+  - its first bytes match the JPEG, PNG, or WebP file signature and agree with the declared content type (SVG, GIF, and every other format are refused);
+  - it is at most `5 MB` (5,242,880 bytes);
+  - its width and height, read from the file header before the image is decoded, are each between `1` and `4096` pixels (PD-033);
+  - it decodes without error.
+
+  An accepted image shall be stored only as the server's re-encoded copy, with no EXIF, XMP, ICC-embedded text, comments, or other metadata. Catalogue images shall be served with their stored content type, `X-Content-Type-Options: nosniff`, and a `Content-Disposition` that is not an attachment download. The original file name is not used in storage or responses. The backend shall never fetch an image or trailer URL supplied by a user; trailer links are accepted only under the FR-034 rules. Catalogue text fields are returned as data and shown as plain text, never as HTML. Upload requests shall be limited to administrators (FR-016) and refused before full processing when the request body exceeds the size limit.
+- **Errors:** `413` for a file over `5 MB`; `415` for a file whose signature is not JPEG, PNG, or WebP or does not match its declared type; `400` for dimensions over `4096` px, zero dimensions, or a file that fails to decode. No partial image is stored after any error.
+- **Acceptance criteria:**
+  - Given a 5,242,881-byte JPEG, when it is uploaded, then `413` is returned and no image is stored.
+  - Given an SVG file, or a PNG renamed and declared as `image/jpeg`, or an HTML file declared as `image/png`, when each is uploaded, then `415` is returned.
+  - Given a PNG whose header declares 4097×100 px, when it is uploaded, then `400` is returned without the image being decoded.
+  - Given a 4096×4096 px PNG under 5 MB, when it is uploaded, then it is accepted.
+  - Given a truncated JPEG with a valid signature, when it is uploaded, then `400` is returned.
+  - Given an accepted JPEG that contained EXIF GPS data, when the served image is inspected, then it contains no EXIF, XMP, or comment metadata.
+- **How verified:** Backend integration tests with crafted image fixtures (oversized, mismatched signature, oversized header dimensions, truncated, metadata-bearing); response-header assertions; code review confirming no outbound HTTP call takes a user-supplied URL.
+- **Status:** Draft
+
 ## 3. Data Requirements
 
 Application-owned tables in PostgreSQL (managed via Flyway migrations):
@@ -437,6 +638,13 @@ Do not store raw passwords, raw refresh tokens, or TMDB secrets in application t
 - `reviews`: add review visibility (`VISIBLE` | `HIDDEN`, default `VISIBLE`), when it was hidden, and which administrator hid it.
 - New append-only admin audit table holding the FR-027 fields; personal data limited to actor and target IDs.
 - Delivered as Flyway `V5` (PD-022). The future TMDB retention migration takes the next free number.
+
+**Increment E additions (OQ-FRD-027, Draft — not yet approved; design in SPEC-007):**
+- New catalogue entry table: own UUID ID, title, overview, release date, runtime, genres (from the fixed VH Movie list), YouTube trailer key, status (`DRAFT` | `PUBLISHED` | `ARCHIVED`), whether it was ever published, first-published time, version for edit checks, created/updated times and administrator IDs.
+- New catalogue image storage: re-encoded image bytes, kind (`POSTER` | `BACKDROP`), content type, width, height, byte size, rights confirmation, optional credit line; no original file name.
+- `watchlist_items` and `reviews`: each row refers to exactly one movie — either a TMDB movie ID (`> 0`) or a catalogue entry ID — with one-per-user uniqueness for each kind.
+- Admin audit table: add the six `MOVIE_*` actions and target type `MOVIE`; reason optional only for `ADMIN_BOOTSTRAPPED`, `MOVIE_CREATED`, `MOVIE_UPDATED`; store the names of changed fields for `MOVIE_UPDATED`.
+- Delivered as Flyway `V6` (PD-027). The planned TMDB retention migration moves to `V7`.
 
 ## 4. Integrations
 
@@ -468,6 +676,28 @@ Do not store raw passwords, raw refresh tokens, or TMDB secrets in application t
 - [x] OQ-FRD-020 (`CHORE-018`, open question): What happens if `ADMIN_BOOTSTRAP_EMAIL` names a `SUSPENDED` account? *Proposed default: not promoted; warning logged without the email; startup continues.* *(Resolved 2026-12-08 by the owner: Approved default: not promoted; warning without the email; startup continues.)*
 - [x] OQ-FRD-021 (`CHORE-018`, open question, PD-026): Confirm the static public `/help` page (PRD-011, FR-029, `Could`) is in Increment D. The owner's answer kept a line marked optional. If not confirmed, PRD-011 and FR-029 are marked `Withdrawn`. *(Resolved 2026-12-08 by the owner: Confirmed: `/help` is in Increment D.)*
 
+**Increment E — Admin Movie Catalogue (`CHORE-021`).** Change requests on Verified requirements (OQ-FRD-022–OQ-FRD-027) take effect only on owner approval. Each amended requirement stays `Verified` until then and is re-verified under SPEC-007 afterwards. Open questions OQ-FRD-028–OQ-FRD-032 carry proposed defaults.
+
+- [ ] OQ-FRD-022 (`CHORE-021`, change request, PD-030): **FR-007, FR-008, FR-009** — a watchlist item refers to either a TMDB movie or a `PUBLISHED` catalogue entry (FR-040). Proposed amendments:
+  - FR-007 inputs: "`tmdbMovieId` (`> 0`) **or** a catalogue entry ID, exactly one"; business rules add "For a catalogue entry, the entry must be `PUBLISHED` (`404` otherwise) and no snapshot is stored; uniqueness applies per user per movie of either kind".
+  - FR-008 outputs: each item says which kind of movie it is and carries its ID; items of `ARCHIVED` entries are left out (FR-042).
+  - FR-009 inputs: "`tmdbMovieId` or a catalogue entry ID".
+  The existing TMDB paths and payloads keep working unchanged.
+- [ ] OQ-FRD-023 (`CHORE-021`, change request, PD-030): **FR-010, FR-011, FR-013, FR-022, FR-025, FR-026** — a review refers to either a TMDB movie or a catalogue entry (FR-041). Proposed amendments:
+  - FR-010 inputs: "`tmdbMovieId` **or** a catalogue entry ID"; business rules add "a catalogue entry must be `PUBLISHED` (`404` otherwise); uniqueness applies per user per movie of either kind".
+  - FR-011: editing or deleting a review of an `ARCHIVED` entry by its author returns `404` while the entry is archived.
+  - FR-013, FR-025, FR-026 inputs: "`tmdbMovieId` or a catalogue entry ID"; reviews of an `ARCHIVED` entry are not returned (FR-042).
+  - FR-022 inputs add an optional catalogue entry filter; outputs say which kind of movie each review belongs to and carry its ID; the admin UI links to `/movies/custom/{id}` for catalogue entries. Reviews of archived entries are still listed (OQ-FRD-031).
+- [ ] OQ-FRD-024 (`CHORE-021`, change request, PD-039): **FR-018** outputs add `publishedMovies`, `draftMovies`, `archivedMovies`; the acceptance example gains "Given 2 published, 1 draft, and 1 archived catalogue entries … `publishedMovies: 2`, `draftMovies: 1`, `archivedMovies: 1`"; the empty-database case reports `0` for each.
+- [ ] OQ-FRD-025 (`CHORE-021`, change request, PD-040): **FR-027, FR-028** — FR-027 actions add `MOVIE_CREATED`, `MOVIE_UPDATED`, `MOVIE_PUBLISHED`, `MOVIE_ARCHIVED`, `MOVIE_RESTORED`, `MOVIE_DELETED`; `targetType` adds `MOVIE`; `reason` is empty only for `ADMIN_BOOTSTRAPPED` and may be empty for `MOVIE_CREATED` and `MOVIE_UPDATED`; a new optional field `changedFields` lists, for `MOVIE_UPDATED`, the names of changed fields (never their values). "No … review text, or other personal data is copied into the entry" is extended to "no catalogue field contents". FR-028 filters accept the new action and target values, and entries show `changedFields`.
+- [ ] OQ-FRD-026 (`CHORE-021`, change request, PD-042): **NFR-006** — "Admin portal screens" includes the catalogue list, create/edit form, artwork upload, and status screens. The sentence "Suspend, reactivate, hide, and restore shall each require a confirmation step that collects the reason and can be cancelled by keyboard" becomes "Suspend, reactivate, hide, restore, publish, archive, catalogue restore, and permanent delete shall each…". Add: "The artwork upload control shall be keyboard operable, state the allowed types, size, and dimensions before upload, and announce validation errors to screen readers." Links add PRD-012, PRD-013.
+- [ ] OQ-FRD-027 (`CHORE-021`, change request, PD-027/PD-029/PD-032): **Section 3 Data Requirements** — add the Draft "Increment E additions" block above, delivered as Flyway `V6`. On approval, `docs/compliance/` already names `V7` for the retention migration (updated by CHORE-021). **FR-003** is unchanged: its numeric TMDB route stays as is, and catalogue entries use their own route (FR-037).
+- [ ] OQ-FRD-028 (`CHORE-021`, open question): Must catalogue titles be unique? *Proposed default: No — different films can share a title; admins tell them apart by release date.*
+- [ ] OQ-FRD-029 (`CHORE-021`, open question): Does an edit that changes nothing create an audit entry? *Proposed default: No — it returns the entry unchanged, records no entry, and does not change the version (consistent with OQ-FRD-018, "only successful changes are audited").*
+- [ ] OQ-FRD-030 (`CHORE-021`, open question): How many entries do the homepage section and search block show? *Proposed default: up to 20 on the homepage and up to 10 in search, most recently published first; no pagination in this release.*
+- [ ] OQ-FRD-031 (`CHORE-021`, open question): Do administrators still see reviews of an archived entry in the moderation list? *Proposed default: Yes, so they can still hide or restore them; the list marks the entry as archived.*
+- [ ] OQ-FRD-032 (`CHORE-021`, open question): When a search includes a year, do catalogue entries without a release date match? *Proposed default: No — only entries released in that year match.*
+
 ## 6. Change Log
 
 | Date | ID | Change | Approved by |
@@ -487,4 +717,5 @@ Do not store raw passwords, raw refresh tokens, or TMDB secrets in application t
 | 2026-12-08 | §3 Data Requirements | Increment D additions approved (OQ-FRD-015; Flyway `V5`) | Human project owner |
 | 2026-12-08 | FR-005, FR-011, FR-013, FR-014, FR-016–FR-029, NFR-002 | Promoted to Verified: every linked TC passes (backend TC-066–TC-091, frontend TC-092–TC-102; `VERIFY-2026-12-08-increment-d.md`). Status lines only; requirement text unchanged. NFR-006 stays `Approved` pending owner TC-103 | AI verifier (evidence-backed) |
 | 2026-12-08 | NFR-004, NFR-006 | Promoted to Verified after owner manual sign-off: NFR-004 checklist (incl. the updated 768px navbar and footer) and TC-103 admin checklist pass (`VERIFY-2026-12-07-nfr004-manual-acceptance.md` §13, `VERIFY-2026-12-08-increment-d.md`) | Human project owner |
-| 2026-12-08 | FR-005, FR-011, FR-013, FR-014, NFR-002 | Stale inline "re-verification pending" notes replaced with "re-verified under SPEC-006 on 2026-12-08" (owner request; amendment history kept) | Human project owner |
+| 2026-12-08 | FR-005, FR-011, FR-013, FR-014, NFR-002 | Stale inline "re-verification pending" notes replaced with "re-verified under SPEC-006 on 2026-12-08" (owner request; amendment history kept) |
+| 2026-12-08 | FR-030–FR-043, NFR-007, OQ-FRD-022–OQ-FRD-032 | Drafted admin movie catalogue requirements, §3 Increment E data block, change requests on FR-007–FR-011, FR-013, FR-018, FR-022, FR-025–FR-028, NFR-006 and §3, and open questions with proposed defaults (`CHORE-021`, PD-027–PD-043) | Pending | Human project owner |

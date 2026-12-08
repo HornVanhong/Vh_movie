@@ -87,7 +87,7 @@ The thresholds are configuration, not hard-coded, so they can follow TMDB's answ
 
 ### Migration (proposed `V<next>__watchlist_snapshot_retention.sql`, not created)
 
-> Renumbered 2026-12-08 (`CHORE-018`): use the next free Flyway version (expected `V6`; `V5` is taken by the admin portal, PD-022). Flyway refuses a lower version added after a higher one has been applied, so do not reuse `V5`.
+> Renumbered 2026-12-08 (`CHORE-018`, then `CHORE-021`): use the next free Flyway version (expected `V7`; `V5` is taken by the admin portal, PD-022, and `V6` by the admin movie catalogue, PD-027). Flyway refuses a lower version added after a higher one has been applied, so do not reuse `V5`.
 
 ```sql
 ALTER TABLE watchlist_items ADD COLUMN snapshot_refreshed_at TIMESTAMPTZ NULL;

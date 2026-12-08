@@ -41,3 +41,18 @@
 | FR-028 | PRD-010 | BR-005 | SPEC-006 | TC-089, TC-090, TC-097, TC-100 | Verified |
 | FR-029 | PRD-011 | BR-001 | SPEC-006 | TC-099, TC-101 | Verified |
 | NFR-006 | PRD-007, PRD-008, PRD-009, PRD-010, PRD-011 | BR-005, BR-001 | SPEC-006 | TC-092, TC-093, TC-094, TC-095, TC-096, TC-097, TC-101, TC-102, TC-103 | Verified |
+| FR-030 | PRD-012 | BR-006 | - | - | Draft |
+| FR-031 | PRD-012 | BR-006 | - | - | Draft |
+| FR-032 | PRD-012 | BR-006 | - | - | Draft |
+| FR-033 | PRD-012 | BR-006 | - | - | Draft |
+| FR-034 | PRD-012 | BR-006 | - | - | Draft |
+| FR-035 | PRD-013 | BR-006 | - | - | Draft |
+| FR-036 | PRD-013 | BR-006 | - | - | Draft |
+| FR-037 | PRD-014 | BR-006 | - | - | Draft |
+| FR-038 | PRD-014 | BR-006 | - | - | Draft |
+| FR-039 | PRD-014 | BR-006 | - | - | Draft |
+| FR-040 | PRD-015, PRD-005 | BR-006, BR-002 | - | - | Draft |
+| FR-041 | PRD-015, PRD-006 | BR-006, BR-002 | - | - | Draft |
+| FR-042 | PRD-013, PRD-015 | BR-006 | - | - | Draft |
+| FR-043 | PRD-014, PRD-012 | BR-006 | - | - | Draft |
+| NFR-007 | PRD-012, PRD-014 | BR-006, BR-004 | - | - | Draft |

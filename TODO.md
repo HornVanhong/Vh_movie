@@ -19,7 +19,7 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-021 | Draft requirements for Admin Movie Catalogue Management (BR-006, PRD-012+, FR-030+, NFR-007, PD-027+, change requests; move compliance retention migration to V7). Docs only; stop for owner approval | BR-006 | analyst (Claude) | in-progress | 2026-12-08 |
+| CHORE-021 | Draft requirements for Admin Movie Catalogue Management (BR-006, PRD-012+, FR-030+, NFR-007, PD-027+, change requests; move compliance retention migration to V7). Docs only. **Drafted; awaiting owner approval** of BR-006, PRD-012–PRD-015, FR-030–FR-043, NFR-007, OQ-BR-007, OQ-PRD-007, OQ-FRD-022–OQ-FRD-032 | BR-006 | analyst (Claude) | in-progress | 2026-12-08 |
 | - | CHORE-016 handed off to owner: `docs/compliance/REVIEW-2026-12-07-tmdb-compliance-handoff.md` (Q-O1–Q-O9). D-2/D-3/D-4 pending owner approval (NFR-004 signed off 2026-12-08) | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS

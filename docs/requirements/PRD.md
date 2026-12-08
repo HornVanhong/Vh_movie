@@ -128,6 +128,52 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
   - It has no contact form and collects no data.
 - **Status:** Approved
 
+### PRD-012: Manage VH Movie catalogue entries
+- **Links:** BR-006, BR-004
+- **Story:** As an administrator, I want to add, find, and edit VH Movie's own movie entries, including poster and backdrop artwork and an optional trailer link, so that the site can feature titles that are not driven by TMDB.
+- **Priority:** Must
+- **Acceptance (high level):**
+  - An administrator can create an entry with a title, overview, release date, runtime, and genres; it starts as a draft that the public cannot see.
+  - An administrator can list entries page by page, search them by title, and filter them by status.
+  - An administrator can edit any entry; if another administrator saved a change in the meantime, the edit is refused instead of overwriting it.
+  - An administrator can upload a poster and a backdrop image (JPEG, PNG, or WebP, at most 5 MB and 4096×4096 px) after confirming the right to use it, with an optional credit line. Images are cleaned of hidden metadata.
+  - An administrator can attach one YouTube trailer link; no other video source and no video file is accepted.
+  - TMDB movies cannot be edited, hidden, or deleted from here.
+- **Status:** Draft
+
+### PRD-013: Control the lifecycle of a catalogue entry
+- **Links:** BR-006, BR-004
+- **Story:** As an administrator, I want to publish, archive, and restore catalogue entries, and delete drafts that were never published, so that only finished entries are public and past entries can be withdrawn without losing their history.
+- **Priority:** Must
+- **Acceptance (high level):**
+  - A draft with a title and poster can be published; a published entry can be archived; an archived entry can be published again. Each of these needs a reason.
+  - A draft that was never published can be permanently deleted after a confirmation and a reason; any other entry can only be archived.
+  - Archived entries disappear from the public site; their saved watchlist items and reviews are kept and come back if the entry is published again.
+  - Every create, edit, publish, archive, restore, and delete appears in the audit log with who, when, why (where required), the status before and after, and the names of the fields that changed.
+  - The admin overview shows how many entries are published, draft, and archived.
+- **Status:** Draft
+
+### PRD-014: Discover VH Movie catalogue entries on the public site
+- **Links:** BR-006, BR-001
+- **Story:** As a visitor, I want to find and open VH Movie's own published entries next to TMDB movies so that I can discover titles featured by the site.
+- **Priority:** Must
+- **Acceptance (high level):**
+  - Each published entry has its own detail page with its artwork, details, and trailer, labelled "Added by VH Movie" so it is not mistaken for TMDB data.
+  - The home page shows a "From VH Movie" section of published entries when there are any.
+  - A title search also shows matching published entries in a separate "From VH Movie" block above the TMDB results.
+  - Drafts and archived entries are never shown to visitors.
+- **Status:** Draft
+
+### PRD-015: Save and review VH Movie catalogue entries
+- **Links:** BR-006, BR-002
+- **Story:** As a registered user, I want to add published VH Movie entries to my watchlist and review them like any other movie so that the site works the same for every title.
+- **Priority:** Must
+- **Acceptance (high level):**
+  - A signed-in user can add a published entry to their watchlist and remove it, with the same one-per-movie rule as TMDB movies.
+  - A signed-in user can rate and review a published entry with the same rules, moderation, and "Hidden by moderator" behaviour as TMDB movies.
+  - While an entry is archived, it is left out of watchlists and its reviews are not shown; nothing is deleted.
+- **Status:** Draft
+
 ## 3. User Flows
 
 ### Public discovery
@@ -193,6 +239,14 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 
 - [x] OQ-PRD-006 (`CHORE-018`, change request): PRD-006 acceptance "Any visitor can read public movie reviews and aggregate local rating" would read "…public movie reviews that are not hidden by a moderator, and an aggregate rating of those reviews" (PD-020). Also update the *Administrator (proposed later)* persona to *Administrator* and add an Increment D row (PRD-007–PRD-011) to the Release Plan. *(Approved 2026-12-08; applied.)*
 
+- [ ] OQ-PRD-007 (`CHORE-021`, change request, PD-028–PD-043): On approval of PRD-012–PRD-015:
+  - **PRD-007** acceptance "The overview shows counts of users (…), reviews (…), and watchlist items" adds "and VH Movie catalogue entries (published, draft, archived)" (PD-039).
+  - **PRD-010** acceptance "Every admin state change (suspend, reactivate, hide, restore, bootstrap promotion) records who, what, which target, when, why, and the before/after status" becomes "Every admin state change (suspend, reactivate, hide, restore, bootstrap promotion, and catalogue create, edit, publish, archive, restore, delete) records who, what, which target, and when; why is required for every change except catalogue create and edit; the before/after status, and for catalogue edits the names of the changed fields" (PD-040).
+  - **PRD-005** and **PRD-006**: no text change; their "a movie" also covers published VH Movie entries (PRD-015, PD-030).
+  - **§1 Personas**: Administrator goal adds "maintain VH Movie's own catalogue entries".
+  - **§4 Release Plan**: add row "Increment E | PRD-012 through PRD-015 (admin movie catalogue; public display, watchlist and reviews of catalogue entries) | To be decided".
+  *Proposed; awaiting owner approval.*
+
 ## 7. Change Log
 
 | Date | ID | Change | Approved by |
@@ -201,3 +255,4 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 | 2026-12-07 | PRD-001–PRD-006 | Approved by owner for Phase 2 SPEC design | Human project owner |
 | 2026-12-08 | PRD-007–PRD-011, OQ-PRD-006 | Drafted admin portal stories, public help page, and PRD-006 change request (`CHORE-018`) | Pending |
 | 2026-12-08 | PRD-007–PRD-011, PRD-006 | PRD-007–PRD-011 approved; PRD-006 acceptance, Administrator persona and Release Plan updated per OQ-PRD-006 | Human project owner |
+| 2026-12-08 | PRD-012–PRD-015, OQ-PRD-007 | Drafted admin movie catalogue stories and change request on PRD-007, PRD-010, personas and Release Plan (`CHORE-021`) | Pending |
