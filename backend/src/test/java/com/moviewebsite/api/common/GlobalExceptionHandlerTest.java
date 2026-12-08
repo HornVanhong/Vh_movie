@@ -20,6 +20,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import com.moviewebsite.api.user.repository.UserRepository;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -40,6 +42,10 @@ import org.springframework.web.bind.annotation.RestController;
 @EnableConfigurationProperties(AppSecurityProperties.class)
 @ActiveProfiles("test")
 class GlobalExceptionHandlerTest {
+
+    /** Required by JwtAuthenticationFilter's stored-state lookup (FR-021). */
+    @MockitoBean
+    private UserRepository userRepository;
 
     @Autowired
     private MockMvc mockMvc;

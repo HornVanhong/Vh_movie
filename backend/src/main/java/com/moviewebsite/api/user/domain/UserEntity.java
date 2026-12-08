@@ -85,6 +85,18 @@ public class UserEntity {
         return status;
     }
 
+    public void setStatus(UserStatus status) {
+        this.status = status;
+    }
+
+    public void setRole(UserRole role) {
+        this.role = role;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
