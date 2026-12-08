@@ -51,4 +51,13 @@ describe("AdminDashboardClient (TC-093, FR-018)", () => {
     expect(await screen.findByText("1,204")).toBeInTheDocument();
     expect(adminCalls(calls)).toHaveLength(2);
   });
+
+  it("shows a dash for a count the server did not send instead of failing the page", async () => {
+    const { publishedMovies: _omit, ...older } = SUMMARY;
+    void _omit;
+    installFetch(ADMIN_ME, (c) => (c.path === "/admin/dashboard/summary" ? json(older) : undefined));
+    renderWithAuth(<AdminDashboardClient />);
+    expect(await screen.findByText("1,204")).toBeInTheDocument();
+    expect(screen.getByText("Published movies", { selector: "dt" }).nextElementSibling).toHaveTextContent("—");
+  });
 });

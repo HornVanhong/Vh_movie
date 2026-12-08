@@ -23,6 +23,11 @@ const TILES: Array<{ key: keyof Omit<AdminSummaryDto, "generatedAt">; label: str
   { key: "archivedMovies", label: "Archived movies" },
 ];
 
+/** A count the server did not send (e.g. an older backend) shows "—" instead of breaking the page. */
+function formatCount(value: unknown): string {
+  return typeof value === "number" ? value.toLocaleString("en-US") : "—";
+}
+
 /** Admin overview counts (FR-018). */
 export function AdminDashboardClient() {
   const load = useCallback((signal: AbortSignal) => fetchAdminSummary(signal), []);
@@ -53,7 +58,7 @@ export function AdminDashboardClient() {
               {TILES.map((tile) => (
                 <div key={tile.key} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
                   <dt className="text-sm text-zinc-400">{tile.label}</dt>
-                  <dd className="mt-1 text-2xl font-bold text-white">{data[tile.key].toLocaleString("en-US")}</dd>
+                  <dd className="mt-1 text-2xl font-bold text-white">{formatCount(data[tile.key])}</dd>
                 </div>
               ))}
             </dl>
