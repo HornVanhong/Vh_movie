@@ -53,7 +53,7 @@
 |---------|----------|-----------------------------------|----------------|
 | P1 — Credits page (D-2) | `/credits` static page; footer "Credits" link | NFR-004 amendment (FRD change log), SPEC-001 addendum, TEST-PLAN, traceability | TC-054–TC-057 + NFR-004 owner checklist row |
 | P2 — Direct TMDB images (D-3 R1) | `TmdbImage` wrapper (`unoptimized`); 6 call sites; remove `image.tmdb.org` from `remotePatterns` | SPEC-001/002/004 notes, PD-006 | TC-058–TC-060 |
-| P3 — Snapshot retention (D-3 R4) | V5 migration, entity/repository/service changes, scheduled job, config, nullable title in DTO/UI | FR-007, FR-008, SPEC-004, PD-006, NFR-003 extension, openapi, ERD | TC-061–TC-065 |
+| P3 — Snapshot retention (D-3 R4) | Retention migration (next free version; `V5` is taken by the admin portal, PD-022), entity/repository/service changes, scheduled job, config, nullable title in DTO/UI | FR-007, FR-008, SPEC-004, PD-006, NFR-003 extension, openapi, ERD | TC-061–TC-065 |
 | P4 — Runbooks (D-3 R5/R6) | Backup/log retention and termination cleanup in the deployment docs | Deployment documentation (when authorized) | Manual checklist |
 
 Order: P1 and P2 (independent, small) → send letter → P3 after the reply → P4 with deployment.
@@ -75,7 +75,7 @@ Order: P1 and P2 (independent, small) → send letter → P3 after the reply →
 
 **Backend:**
 - **New:**
-  - `db/migration/V5__watchlist_snapshot_retention.sql`
+  - `db/migration/V<next>__watchlist_snapshot_retention.sql` (`V5` taken by the admin portal, PD-022)
   - `watchlist/service/WatchlistSnapshotRetentionJob.java`
   - scheduling, `Clock` and retention-properties config
 - **Modified:**
@@ -115,7 +115,7 @@ Order: P1 and P2 (independent, small) → send letter → P3 after the reply →
 | TC-060 | P2 | e2e | `/_next/image` rejects TMDB URLs (400) |
 | TC-061 | P3 | unit | 30-day refresh threshold; TMDB failure keeps the snapshot |
 | TC-062 | P3 | unit | 150-day cleanup; ID kept; batch limit |
-| TC-063 | P3 | integration | V5 migration on populated data (backfill, nullability) |
+| TC-063 | P3 | integration | Retention migration on populated data (backfill, nullability) |
 | TC-064 | P3 | integration | Job against WireMock TMDB: 200 / 404 / 429 / timeout |
 | TC-065 | P3 | unit + e2e | `movieTitle: null` UI fallback and accessible names |
 
