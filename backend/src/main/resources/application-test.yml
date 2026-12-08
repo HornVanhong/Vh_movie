@@ -13,6 +13,10 @@ app:
     rate-limit:
       login-max-attempts: 5
       login-window-minutes: 15
+  catalogue:
+    images:
+      max-concurrent-decodes: 2
+      decode-wait-seconds: 20
   tmdb:
     base-url: http://localhost:9999
     api-key: test-placeholder-key

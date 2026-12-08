@@ -132,6 +132,62 @@ class AdminAuditLogIT extends AdminIntegrationTestBase {
         }
     }
 
+    @Test
+    void movieActionsAreFilterableAndCarryNoCatalogueText_TC124() throws Exception {
+        jdbc.update("DELETE FROM admin_audit_log");
+        String create = "{\"title\":\"Secret Title\",\"overview\":\"Secret overview\",\"reason\":\"c1\"}";
+        String created = mockMvc.perform(admin.apply(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                                .post("/api/v1/admin/movies"))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(create))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        UUID movie = UUID.fromString(com.jayway.jsonpath.JsonPath.read(created, "$.id"));
+        mockMvc.perform(admin.apply(imageUpload(movie, "poster",
+                        com.moviewebsite.api.support.TestImages.jpeg(30, 45), "image/jpeg", "true", "Secret Credit")))
+                .andExpect(status().isOk());
+        mockMvc.perform(admin.apply(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                                .put("/api/v1/admin/movies/" + movie))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Secret Title 2\",\"overview\":\"Secret overview 2\",\"version\":1}"))
+                .andExpect(status().isOk());
+        patchJson("/api/v1/admin/movies/" + movie + "/status", "{\"status\":\"PUBLISHED\",\"reason\":\"p\",\"version\":2}");
+        patchJson("/api/v1/admin/movies/" + movie + "/status", "{\"status\":\"ARCHIVED\",\"reason\":\"a\",\"version\":3}");
+        patchJson("/api/v1/admin/movies/" + movie + "/status", "{\"status\":\"PUBLISHED\",\"reason\":\"r\",\"version\":4}");
+        UUID draft = createMovie(admin, "Secret Draft");
+        mockMvc.perform(admin.apply(delete("/api/v1/admin/movies/" + draft))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"d\"}"))
+                .andExpect(status().isNoContent());
+
+        java.util.Map<String, Integer> expected = java.util.Map.of(
+                "MOVIE_CREATED", 2, "MOVIE_UPDATED", 2, "MOVIE_PUBLISHED", 1,
+                "MOVIE_ARCHIVED", 1, "MOVIE_RESTORED", 1, "MOVIE_DELETED", 1);
+        for (var e : expected.entrySet()) {
+            mockMvc.perform(admin.apply(get("/api/v1/admin/audit-log").param("action", e.getKey())))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.totalItems").value(e.getValue()))
+                    .andExpect(jsonPath("$.items[*].action", org.hamcrest.Matchers.everyItem(
+                            org.hamcrest.Matchers.is(e.getKey()))))
+                    .andExpect(jsonPath("$.items[*].targetType", org.hamcrest.Matchers.everyItem(
+                            org.hamcrest.Matchers.is("MOVIE"))));
+        }
+        mockMvc.perform(admin.apply(get("/api/v1/admin/audit-log").param("targetType", "MOVIE")))
+                .andExpect(jsonPath("$.totalItems").value(8));
+        mockMvc.perform(admin.apply(get("/api/v1/admin/audit-log")
+                        .param("action", "MOVIE_UPDATED").param("targetType", "MOVIE").param("targetId", movie.toString())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].changedFields[0]").value("title"))
+                .andExpect(jsonPath("$.items[0].changedFields[1]").value("overview"))
+                .andExpect(jsonPath("$.items[1].changedFields[0]").value("poster"));
+        mockMvc.perform(admin.apply(get("/api/v1/admin/audit-log").param("action", "MOVIE_CREATED")))
+                .andExpect(jsonPath("$.items[0].changedFields.length()").value(0));
+
+        for (var row : jdbc.queryForList("SELECT * FROM admin_audit_log")) {
+            Assertions.assertThat(row.values()).noneMatch(v -> v != null && v.toString().contains("Secret"));
+        }
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     private com.moviewebsite.api.admin.bootstrap.AdminBootstrapService bootstrapService;
 

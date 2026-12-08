@@ -34,6 +34,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import com.moviewebsite.api.catalogue.error.CatalogueFieldException;
+import com.moviewebsite.api.catalogue.error.CatalogueImageNotFoundException;
+import com.moviewebsite.api.catalogue.error.CatalogueMovieNotFoundException;
+import com.moviewebsite.api.catalogue.error.ImageRejectedException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 /** Maps controller and security exceptions into structured {@link ErrorResponse} payloads. */
 @RestControllerAdvice
@@ -117,7 +124,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
         HttpMessageNotReadableException.class,
         MissingServletRequestParameterException.class,
-        MethodArgumentTypeMismatchException.class
+        MethodArgumentTypeMismatchException.class,
+        MissingServletRequestPartException.class,
+        HttpMediaTypeNotSupportedException.class
     })
     public ResponseEntity<ErrorResponse> handleMalformedRequest(
             Exception ex, HttpServletRequest request) {
@@ -251,6 +260,51 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ErrorResponse.of(
                         HttpStatus.CONFLICT.value(), "REVIEW_HIDDEN", ex.getMessage(), request.getRequestURI()));
+    }
+
+    /** SPEC-007 §2.3: unknown, malformed and (for public callers) unpublished entries look the same. */
+    @ExceptionHandler(CatalogueMovieNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCatalogueMovieNotFound(
+            CatalogueMovieNotFoundException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(
+                        HttpStatus.NOT_FOUND.value(), "MOVIE_NOT_FOUND", ex.getMessage(), request.getRequestURI()));
+    }
+
+    @ExceptionHandler(CatalogueImageNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCatalogueImageNotFound(
+            CatalogueImageNotFoundException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(
+                        HttpStatus.NOT_FOUND.value(), "IMAGE_NOT_FOUND", ex.getMessage(), request.getRequestURI()));
+    }
+
+    /** NFR-007 rejections carry their own status and code; the file content is never logged. */
+    @ExceptionHandler(ImageRejectedException.class)
+    public ResponseEntity<ErrorResponse> handleImageRejected(
+            ImageRejectedException ex, HttpServletRequest request) {
+        HttpStatus status = ex.getReason().status();
+        return ResponseEntity.status(status)
+                .body(ErrorResponse.of(status.value(), ex.getReason().code(), ex.getMessage(), request.getRequestURI()));
+    }
+
+    /** SPEC-007 §2.6 step 1: the container's multipart limit (5 MB file / 6 MB request). */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleUploadTooLarge(
+            MaxUploadSizeExceededException ex, HttpServletRequest request) {
+        return handleImageRejected(new ImageRejectedException(ImageRejectedException.Reason.TOO_LARGE), request);
+    }
+
+    @ExceptionHandler(CatalogueFieldException.class)
+    public ResponseEntity<ErrorResponse> handleCatalogueField(
+            CatalogueFieldException ex, HttpServletRequest request) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.validation(
+                        HttpStatus.BAD_REQUEST.value(),
+                        "VALIDATION_ERROR",
+                        "Request validation failed",
+                        request.getRequestURI(),
+                        List.of(new FieldErrorDetail(ex.getField(), ex.getMessage()))));
     }
 
     /** SPEC-006 §2.3: unsupported methods are a client error, not a 500 (FR-028, TC-090). */

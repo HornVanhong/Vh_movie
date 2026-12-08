@@ -150,6 +150,24 @@ class AuthControllerSecurityTest {
         com.moviewebsite.api.audit.repository.AdminAuditRepository adminAuditRepository() {
             return mock(com.moviewebsite.api.audit.repository.AdminAuditRepository.class);
         }
+
+        @Bean
+        @Primary
+        com.moviewebsite.api.catalogue.repository.CatalogueMovieRepository catalogueMovieRepository() {
+            return mock(com.moviewebsite.api.catalogue.repository.CatalogueMovieRepository.class);
+        }
+
+        @Bean
+        @Primary
+        com.moviewebsite.api.catalogue.repository.CatalogueMovieImageRepository catalogueMovieImageRepository() {
+            return mock(com.moviewebsite.api.catalogue.repository.CatalogueMovieImageRepository.class);
+        }
+
+        @Bean
+        @Primary
+        com.moviewebsite.api.catalogue.repository.CatalogueImageDataRepository catalogueImageDataRepository() {
+            return mock(com.moviewebsite.api.catalogue.repository.CatalogueImageDataRepository.class);
+        }
     }
 
     @Autowired

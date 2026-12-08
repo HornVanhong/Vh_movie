@@ -9,7 +9,10 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -19,11 +22,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.data.domain.Persistable;
 
 /** VH Movie catalogue entry (Flyway V6, SPEC-007). Its ID space never overlaps TMDB IDs (PD-029). */
 @Entity
 @Table(name = "catalogue_movies")
-public class CatalogueMovieEntity {
+public class CatalogueMovieEntity implements Persistable<UUID> {
 
     @Id
     private UUID id;
@@ -76,7 +80,26 @@ public class CatalogueMovieEntity {
     @Column(name = "genre", nullable = false, length = 30)
     private Set<CatalogueGenre> genres = new HashSet<>();
 
+    /**
+     * The ID is assigned by the application, so Spring Data cannot tell a new entry from a stored
+     * one by its ID; without this flag {@code save} would merge, and a merged new entry with genres
+     * starts at version 1 instead of 0.
+     */
+    @Transient
+    private boolean newEntry = true;
+
     protected CatalogueMovieEntity() {}
+
+    @Override
+    public boolean isNew() {
+        return newEntry;
+    }
+
+    @PostLoad
+    @PostPersist
+    void markStored() {
+        this.newEntry = false;
+    }
 
     public CatalogueMovieEntity(UUID id, UUID actorId, Instant now) {
         this.id = id;

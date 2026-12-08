@@ -1,9 +1,19 @@
 package com.moviewebsite.api.support;
 
 import com.moviewebsite.api.support.AuthTestClient.Session;
+import com.jayway.jsonpath.JsonPath;
+import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -98,6 +108,78 @@ public abstract class AdminIntegrationTestBase {
         jdbc.update(
                 "INSERT INTO watchlist_items (id, user_id, tmdb_movie_id, movie_title) VALUES (?, ?, ?, ?)",
                 UUID.randomUUID(), userId, tmdbMovieId, "Seed title");
+    }
+
+    // ---- SPEC-007 catalogue helpers ----------------------------------------------------------
+
+    /**
+     * Seeds a catalogue entry directly. {@code PUBLISHED} and {@code ARCHIVED} entries get
+     * {@code first_published_at}; {@code PUBLISHED} also gets {@code published_at = at}.
+     */
+    protected UUID insertCatalogueMovie(String title, String status, Instant at, LocalDate releaseDate) {
+        UUID id = UUID.randomUUID();
+        Timestamp ts = Timestamp.from(at);
+        jdbc.update(
+                "INSERT INTO catalogue_movies (id, title, release_date, status, first_published_at, published_at,"
+                        + " created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                id, title, releaseDate == null ? null : Date.valueOf(releaseDate), status,
+                "DRAFT".equals(status) ? null : ts, "PUBLISHED".equals(status) ? ts : null, ts, ts);
+        return id;
+    }
+
+    protected UUID insertCatalogueMovie(String title, String status) {
+        return insertCatalogueMovie(title, status, Instant.now(), null);
+    }
+
+    /** Seeds a stored (already sanitized) JPEG image of the given kind ({@code POSTER}/{@code BACKDROP}). */
+    protected UUID insertCatalogueImage(UUID movieId, String kind) {
+        UUID id = UUID.randomUUID();
+        byte[] bytes = TestImages.jpeg(20, 30);
+        jdbc.update(
+                "INSERT INTO catalogue_movie_images (id, movie_id, kind, content_type, width, height, byte_size,"
+                        + " rights_confirmed, credit) VALUES (?, ?, ?, 'image/jpeg', 20, 30, ?, TRUE, 'Seed credit')",
+                id, movieId, kind, bytes.length);
+        jdbc.update("INSERT INTO catalogue_image_data (image_id, bytes) VALUES (?, ?)", id, bytes);
+        return id;
+    }
+
+    /** Creates a draft through the admin API and returns its ID. */
+    protected UUID createMovie(Session admin, String title) throws Exception {
+        MvcResult res = mockMvc.perform(admin.apply(MockMvcRequestBuilders.post("/api/v1/admin/movies"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"%s\"}".formatted(title)))
+                .andReturn();
+        if (res.getResponse().getStatus() != 201) {
+            throw new AssertionError("create failed: " + res.getResponse().getContentAsString());
+        }
+        return UUID.fromString(JsonPath.read(res.getResponse().getContentAsString(), "$.id"));
+    }
+
+    protected long movieVersion(UUID movieId) {
+        return jdbc.queryForObject("SELECT version FROM catalogue_movies WHERE id = ?", Long.class, movieId);
+    }
+
+    /** Multipart {@code PUT /admin/movies/{id}/images/{kind}}; null {@code rightsConfirmed}/{@code credit} are omitted. */
+    protected MockMultipartHttpServletRequestBuilder imageUpload(
+            UUID movieId, String kind, byte[] bytes, String contentType, String rightsConfirmed, String credit) {
+        MockMultipartHttpServletRequestBuilder builder = MockMvcRequestBuilders.multipart(
+                HttpMethod.PUT, "/api/v1/admin/movies/" + movieId + "/images/" + kind);
+        builder.file(new MockMultipartFile("file", "upload.bin", contentType, bytes));
+        if (rightsConfirmed != null) {
+            builder.param("rightsConfirmed", rightsConfirmed);
+        }
+        if (credit != null) {
+            builder.param("credit", credit);
+        }
+        return builder;
+    }
+
+    protected ResultActions uploadPoster(Session admin, UUID movieId, byte[] jpeg) throws Exception {
+        return mockMvc.perform(admin.apply(imageUpload(movieId, "poster", jpeg, "image/jpeg", "true", null)));
+    }
+
+    protected int auditCount(String action) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM admin_audit_log WHERE action = ?", Integer.class, action);
     }
 
     protected int auditCount() {

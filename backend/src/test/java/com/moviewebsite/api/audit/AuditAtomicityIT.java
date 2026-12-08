@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -52,6 +53,37 @@ class AuditAtomicityIT extends AdminIntegrationTestBase {
                 .andExpect(status().isInternalServerError());
         assertThat(jdbc.queryForObject("SELECT visibility FROM reviews WHERE id = ?", String.class, review))
                 .isEqualTo("VISIBLE");
+        assertThat(auditCount()).isZero();
+    }
+
+    @Test
+    void failedAuditWriteRollsBackCatalogueCreateUploadAndPublish_TC124() throws Exception {
+        Session admin = adminSession("atomic.catalogue@example.com");
+        when(adminAuditRepository.save(any())).thenThrow(new IllegalStateException("audit store down"));
+
+        mockMvc.perform(admin.apply(post("/api/v1/admin/movies"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Never stored\"}"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM catalogue_movies", Integer.class)).isZero();
+
+        UUID draft = insertCatalogueMovie("Draft", "DRAFT");
+        mockMvc.perform(admin.apply(imageUpload(draft, "poster",
+                        com.moviewebsite.api.support.TestImages.jpeg(30, 45), "image/jpeg", "true", null)))
+                .andExpect(status().isInternalServerError());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM catalogue_movie_images", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM catalogue_image_data", Integer.class)).isZero();
+        assertThat(movieVersion(draft)).isZero();
+
+        insertCatalogueImage(draft, "POSTER");
+        mockMvc.perform(admin.apply(patch("/api/v1/admin/movies/" + draft + "/status"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"PUBLISHED\",\"reason\":\"Go\",\"version\":0}"))
+                .andExpect(status().isInternalServerError());
+        assertThat(jdbc.queryForObject("SELECT status FROM catalogue_movies WHERE id = ?", String.class, draft))
+                .isEqualTo("DRAFT");
+        assertThat(movieVersion(draft)).isZero();
         assertThat(auditCount()).isZero();
     }
 }
