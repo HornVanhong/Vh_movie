@@ -1,7 +1,7 @@
 # TODO — Movie Website
 
 > **Status:** Phase 8 & hardening verification complete (`FR-001`–`FR-015`, `NFR-001`–`NFR-003`, `NFR-005` Verified; `NFR-004` Approved); awaiting owner sign-off before next phase
-> **Last Updated:** 2026-12-07
+> **Last Updated:** 2026-12-08
 
 ## CRITICAL RULES
 
@@ -19,7 +19,8 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| - | No active tasks claimed; CHORE-016 handed off to owner: `docs/compliance/REVIEW-2026-12-07-tmdb-compliance-handoff.md` (Q-O1–Q-O9). D-2/D-3/D-4 pending owner approval; NFR-004 owner sign-off pending | - | - | - | - |
+| CHORE-018 | Admin Portal (Increment D): draft BR-005, PRD-007+, FR-016+, NFR-006, PD-015+ and change requests as Draft; move retention migration off `V5`. Docs only; no SPEC or code until owner approval | BR-005 | analyst (Claude) | in-progress | 2026-12-08 |
+| - | CHORE-016 handed off to owner: `docs/compliance/REVIEW-2026-12-07-tmdb-compliance-handoff.md` (Q-O1–Q-O9). D-2/D-3/D-4 pending owner approval; NFR-004 owner sign-off pending | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS
 
