@@ -5,7 +5,7 @@
 > **Status:** Approved
 > **Last Updated:** 2026-12-08
 
-Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and NFR-001–NFR-005 are Approved or Verified by the human project owner; FR-016–FR-029 and NFR-006 (Increment D) were approved on 2026-12-08. FR-005, FR-011, FR-013, FR-014 and NFR-002 were amended by approved change requests and return to `Approved` until re-verified.
+Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and NFR-001–NFR-005 are Approved or Verified by the human project owner; FR-016–FR-029 and NFR-006 (Increment D) were approved on 2026-12-08. FR-005, FR-011, FR-013, FR-014 and NFR-002 were amended by approved change requests and were re-verified under SPEC-006 on 2026-12-08, together with FR-016–FR-029; NFR-006 stays `Approved` until the owner's manual check (TC-103).
 
 ## 1. Functional Requirements
 
@@ -72,7 +72,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given invalid credentials, when sign-in is attempted, then authentication fails with a generic `401` error.
   - Given repeated failed attempts beyond the threshold, when another attempt occurs, then `429 Too Many Requests` is returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-006: End a user session
 - **Links:** PRD-004
@@ -149,7 +149,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given a user owns a review, when they delete it, then the review is removed.
   - Given a user does not own a review, when they attempt to edit or delete it, then `403 Forbidden` is returned and no data changes.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-012: Browse and filter movies by genre and sort order
 - **Links:** PRD-002
@@ -173,7 +173,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given a movie has submitted reviews, when an anonymous or authenticated visitor opens the movie page, then reviews and aggregate rating summary are returned without user email addresses.
   - Given a movie has no reviews, when reviews are requested, then an empty list and `reviewCount: 0` are returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-014: Refresh an authenticated session
 - **Links:** PRD-004
@@ -185,7 +185,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given a valid unrevoked refresh cookie, when refresh is called, then the old refresh token is revoked and new access + refresh cookies are issued.
   - Given an expired or already-revoked refresh token, when refresh is called, then `401 Unauthorized` is returned and cookies are cleared.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-015: Retrieve current authenticated user profile
 - **Links:** PRD-004
@@ -211,7 +211,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given an active user with role `ADMIN`, when an admin read endpoint is called, then `200` is returned.
   - Given an administrator, when an admin write is sent without a valid CSRF token, then `403` is returned and nothing changes.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-017: Promote the bootstrap administrator at startup
 - **Links:** PRD-007
@@ -224,7 +224,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given the account is already `ADMIN`, when the application starts again, then nothing changes and no audit entry is added.
   - Given the setting is unset or names no account, when the application starts, then no role changes, the application starts, and no log line contains the configured email.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-018: Show admin dashboard summary counts
 - **Links:** PRD-007
@@ -236,7 +236,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given 3 active users (one of them the requesting administrator), 1 suspended user, 4 reviews of which 1 is hidden, and 5 watchlist items saved by 2 users, when an administrator requests the summary, then the response reports `totalUsers: 4`, `activeUsers: 3`, `suspendedUsers: 1`, `adminUsers: 1`, `totalReviews: 4`, `visibleReviews: 3`, `hiddenReviews: 1`, `watchlistItems: 5`, `usersWithWatchlistItems: 2`.
   - Given an empty database apart from the administrator, when the summary is requested, then `totalUsers` and `adminUsers` are `1` and all review and watchlist counts are `0`.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-019: List and search user accounts
 - **Links:** PRD-008
@@ -250,7 +250,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given any search, when the response is inspected, then no field contains a password hash or token value.
   - Given `size=51` or `status=BANNED`, when the request is sent, then `400` is returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-020: Change a user's account status
 - **Links:** PRD-008
@@ -264,7 +264,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given an administrator, when they try to suspend their own account, then `409` is returned, the status is unchanged, and no audit entry is written.
   - Given a blank reason or one of 501 characters, when the request is sent, then `400` is returned and nothing changes.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-021: Apply the stored status and role on every authenticated request
 - **Links:** PRD-008, PRD-007
@@ -278,7 +278,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given that suspended user, when they call a public endpoint such as `GET /api/v1/movies/genres`, then it responds as it does for an anonymous visitor.
   - Given a token whose role claim is `ADMIN` but whose stored role is `USER`, when an admin endpoint is called, then `403` is returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-022: List reviews for moderation
 - **Links:** PRD-009
@@ -291,7 +291,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given reviews for movies `550` and `13`, when an administrator filters `tmdbMovieId=550`, then only reviews for `550` are returned.
   - Given any review list, when the response is inspected, then it contains no email address.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-023: Hide a review
 - **Links:** PRD-009
@@ -303,7 +303,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given a visible review, when an administrator hides it with a reason, then it is `HIDDEN`, its content is unchanged, and one `REVIEW_HIDDEN` audit entry with the reason exists.
   - Given a hidden review, when an administrator hides it again, then `409` is returned and no audit entry is added.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-024: Restore a hidden review
 - **Links:** PRD-009
@@ -315,7 +315,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given a hidden review, when an administrator restores it with a reason, then it is `VISIBLE`, appears again in public lists and averages, and one `REVIEW_RESTORED` audit entry exists.
   - Given a visible review, when an administrator restores it, then `409` is returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-025: Exclude hidden reviews from public reviews and rating summary
 - **Links:** PRD-009, PRD-006
@@ -327,7 +327,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given a movie with reviews rated 5 and 1 where the 1-star review is hidden, when any visitor requests its reviews, then only the 5-star review is listed, `averageRating` is `5.0`, and `reviewCount` is `1`.
   - Given a movie whose only review is hidden, when a visitor requests its reviews, then the list is empty and `reviewCount` is `0`.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-026: Show authors their own hidden review
 - **Links:** PRD-009, PRD-006
@@ -340,7 +340,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given that author, when they submit another review for the same movie, then `409 Conflict` is returned.
   - Given that author, when they edit the hidden review, then `409 Conflict` is returned and it is unchanged; when they delete it, then it is removed and a new review for that movie can be submitted.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-027: Record an audit entry for each admin action
 - **Links:** PRD-010
@@ -353,7 +353,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given saving the audit entry fails, when an administrator suspends a user, then the user's status is unchanged.
   - Given any audit entry, when it is inspected, then it contains no email address, display name, or review text.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-028: View the audit log
 - **Links:** PRD-010
@@ -365,7 +365,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given entries for several actions, when an administrator filters `action=REVIEW_HIDDEN`, then only those entries are returned, newest first.
   - Given an administrator, when they send `PUT`, `PATCH`, or `DELETE` to an audit entry path, then the request is refused and the entry is unchanged.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified
 
 ### FR-029: Show a public help page
 - **Links:** PRD-011
@@ -377,7 +377,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
   - Given an anonymous visitor, when they follow the footer "Help" link, then `/help` shows the five topics above.
   - Given the help page, when it is inspected, then it contains no form fields.
 - **Priority:** Could
-- **Status:** Approved
+- **Status:** Verified
 
 ## 2. Non-Functional Requirements
 
@@ -393,7 +393,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
 - **Category:** Security
 - **Requirement:** Every watchlist read/write operation and review write/edit/delete operation shall enforce authentication and ownership on the backend (`ROLE_USER` / `ROLE_ADMIN`). Authorization uses the user's currently stored role and status, not only token claims, and admin operations require `ROLE_ADMIN`. *(Amended 2026-12-08, OQ-FRD-013; re-verification pending.)*
 - **How verified:** Integration tests for anonymous (`401`), owner (`200`/`201`/`204`), and non-owner (`403`/`404`) requests.
-- **Status:** Approved
+- **Status:** Verified
 
 ### NFR-003: Handle external API failure safely and respect TMDB caching rules
 - **Links:** PRD-001, PRD-002, PRD-003
@@ -485,3 +485,4 @@ Do not store raw passwords, raw refresh tokens, or TMDB secrets in application t
 | 2026-12-08 | FR-016–FR-029, NFR-006 | Approved by owner; OQ-FRD-016–OQ-FRD-021 resolved with the proposed defaults; FR-026 acceptance extended for OQ-FRD-017 | Human project owner |
 | 2026-12-08 | FR-005, FR-011, FR-013, FR-014, NFR-002 | Amended per approved change requests OQ-FRD-013, OQ-FRD-014, OQ-FRD-017; status returned to `Approved` pending re-verification under SPEC-006 | Human project owner |
 | 2026-12-08 | §3 Data Requirements | Increment D additions approved (OQ-FRD-015; Flyway `V5`) | Human project owner |
+| 2026-12-08 | FR-005, FR-011, FR-013, FR-014, FR-016–FR-029, NFR-002 | Promoted to Verified: every linked TC passes (backend TC-066–TC-091, frontend TC-092–TC-102; `VERIFY-2026-12-08-increment-d.md`). Status lines only; requirement text unchanged. NFR-006 stays `Approved` pending owner TC-103 | AI verifier (evidence-backed) |

@@ -19,7 +19,7 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-020 | Implement SPEC-006 frontend: `/admin` route group, admin components, Navbar/Footer links, hidden-review notice, `/help`; TC-092–TC-103 (files: SPEC-006 §8 Frontend). Depends on CHORE-019 API. TC-101 must sweep 768–1023px signed in as `ADMIN` with the Admin link visible (owner note) | FR-016, FR-018–FR-020, FR-022–FR-026, FR-028, FR-029, NFR-006 | developer (Claude) | in-progress | 2026-12-08 |
+| - | Increment D owner sign-off: TC-103 (NFR-006) and NFR-004 manual acceptance — `docs/verify/VERIFY-2026-12-08-increment-d.md`; then review/merge `chore-018-admin-portal-requirements` | - | owner | - | - |
 | - | CHORE-016 handed off to owner: `docs/compliance/REVIEW-2026-12-07-tmdb-compliance-handoff.md` (Q-O1–Q-O9). D-2/D-3/D-4 pending owner approval; NFR-004 owner sign-off pending | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS
