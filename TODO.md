@@ -1,6 +1,6 @@
 # TODO — Movie Website
 
-> **Status:** Increment D (Admin Portal) complete and merged to `main` (2026-12-08). Increment E (Admin Movie Catalogue, BR-006): requirements approved 2026-12-08; `SPEC-007` approved 2026-12-08 (A-1–A-6, Q-1 deferred to the deployment SPEC); backend in progress (CHORE-022). The amended FR-007–FR-011, FR-013, FR-018, FR-022, FR-025–FR-028 and NFR-006 are back to `Approved` until re-verified under SPEC-007. Open: CHORE-016 TMDB compliance decisions (D-2–D-4)
+> **Status:** Increment D (Admin Portal) complete and merged to `main` (2026-12-08). Increment E (Admin Movie Catalogue, BR-006): requirements approved 2026-12-08; `SPEC-007` approved 2026-12-08 (A-1–A-6, Q-1 deferred to the deployment SPEC); backend done (CHORE-022, TC-104–TC-127 Pass); frontend in progress (CHORE-023). The amended FR-007–FR-011, FR-013, FR-018, FR-022, FR-025–FR-028 and NFR-006 are back to `Approved` until re-verified under SPEC-007. Open: CHORE-016 TMDB compliance decisions (D-2–D-4)
 > **Last Updated:** 2026-12-08
 
 ## CRITICAL RULES
@@ -19,8 +19,7 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-022 | Implement SPEC-007 backend: `V6`, `catalogue/**`, watchlist/review/audit/dashboard/moderation changes, TC-104–TC-127 | FR-030–FR-043, NFR-007; amended FR-007–FR-011, FR-013, FR-018, FR-022, FR-025–FR-028 | developer (Claude) | in-progress | 2026-12-08 |
-| CHORE-023 | Implement SPEC-007 frontend: `/admin/movies/**`, `/movies/custom/[id]`, home/search sections, watchlist/review `MovieRef`, TC-128–TC-138 (after CHORE-022) | FR-030–FR-043, NFR-006, NFR-007 | - | blocked (after CHORE-022) | - |
+| CHORE-023 | Implement SPEC-007 frontend: `/admin/movies/**`, `/movies/custom/[id]`, home/search sections, watchlist/review `MovieRef`, TC-128–TC-138 | FR-030–FR-043, NFR-006, NFR-007 | developer (Claude) | in-progress | 2026-12-08 |
 | - | CHORE-016 handed off to owner: `docs/compliance/REVIEW-2026-12-07-tmdb-compliance-handoff.md` (Q-O1–Q-O9). D-2/D-3/D-4 pending owner approval (NFR-004 signed off 2026-12-08) | - | - | - | - |
 
 ## BLOCKED / OPEN QUESTIONS

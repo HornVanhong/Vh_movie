@@ -624,3 +624,17 @@ Product questions are all resolved (PD-027–PD-043, OQ-FRD-028–OQ-FRD-032). T
     - **(b)** Route only `/api/v1/admin/movies/*/images/*` and `/api/v1/catalogue/images/*` through a Vercel rewrite instead of the function. Whether rewrites to an external origin avoid the limit must be checked against Vercel's current documentation first.
     - **(c)** Accept the limitation until deployment.
   - Recommendation: implement to the approved 5 MB now, and decide (a) or (b) in the deployment SPEC.
+
+## 10. Implementation Notes (CHORE-022, 2026-12-08)
+
+Clarifications made while implementing the backend. None changes approved behaviour; they are listed so the owner can review them.
+
+| # | Topic | What the SPEC says | What was implemented, and why |
+|---|-------|--------------------|-------------------------------|
+| N-1 | Names | `CataloguePublicService.requirePublished`; duplicate save → "the existing `WATCHLIST_ITEM_EXISTS` code" | The service is `CatalogueService`. The code that already exists is `WATCHLIST_ALREADY_EXISTS`, and that is what is returned (the SPEC's intent is to reuse the existing code). |
+| N-2 | Unknown `{kind}` | Only `poster` and `backdrop` exist; not specified otherwise | `PUT`/`DELETE /admin/movies/{id}/images/{other}` → generic `404 NOT_FOUND` |
+| N-3 | Truncated images | Decode failure → `400 IMAGE_UNREADABLE` | The image decoders silently accept some truncated files (grey fill, no exception). A structural completeness check runs before decoding: JPEG must contain an end-of-image marker after its scan data, PNG must reach its `IEND` chunk, and WebP must be as long as its RIFF header says. Failing any of these gives `IMAGE_UNREADABLE`. |
+| N-4 | Header dimensions | `ImageReader.getWidth(0)/getHeight(0)` | Same for JPEG and WebP. For PNG the `IHDR` width and height are read directly, because the JDK PNG reader refuses out-of-range sizes such as `0×0` with a generic error before they can be classified. Still no pixel data is decoded before the check. |
+| N-5 | Upload check order | 1 size → 2 rights/credit → 3 signature … | Implemented in that order. The entry is checked to exist (`404 MOVIE_NOT_FOUND`) after rights and credit and before the signature check. Decoding runs outside the database transaction. |
+| N-6 | Malformed upload request | Not specified | A missing `file` part, or a non-multipart body sent to the upload endpoint → `400 MALFORMED_REQUEST`. This was previously a `500` for any endpoint. |
+| N-7 | Test file paths | `catalogue/ImageSanitizerTest.java`, `catalogue/YouTubeLinkParserTest.java` | `catalogue/service/…`, because the tests use package-private constructors. TEST-PLAN paths have been updated. |

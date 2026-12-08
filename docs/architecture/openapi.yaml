@@ -1087,7 +1087,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminMovieDto'
         '400':
-          description: RIGHTS_CONFIRMATION_REQUIRED, IMAGE_DIMENSIONS_INVALID, IMAGE_UNREADABLE or VALIDATION_ERROR
+          description: RIGHTS_CONFIRMATION_REQUIRED, IMAGE_DIMENSIONS_INVALID, IMAGE_UNREADABLE, VALIDATION_ERROR, or MALFORMED_REQUEST (missing file part or not multipart)
           content:
             application/json:
               schema:
