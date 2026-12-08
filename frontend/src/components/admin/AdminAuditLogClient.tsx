@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useState, type FormEvent } from "react";
 import { FieldError, fieldErrorProps } from "@/components/auth/FieldError";
 import { PaginationControls } from "@/components/movies/PaginationControls";
@@ -16,6 +17,18 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   USER_REACTIVATED: "User reactivated",
   REVIEW_HIDDEN: "Review hidden",
   REVIEW_RESTORED: "Review restored",
+  MOVIE_CREATED: "Movie created",
+  MOVIE_UPDATED: "Movie updated",
+  MOVIE_PUBLISHED: "Movie published",
+  MOVIE_ARCHIVED: "Movie archived",
+  MOVIE_RESTORED: "Movie restored",
+  MOVIE_DELETED: "Movie deleted",
+};
+
+const TARGET_TYPE_LABELS: Record<AuditTargetType, string> = {
+  USER: "User",
+  REVIEW: "Review",
+  MOVIE: "Movie",
 };
 
 type FieldErrors = Partial<Record<"targetId" | "actorId", string>>;
@@ -81,8 +94,9 @@ export function AdminAuditLogClient() {
           <label htmlFor="audit-target-type" className={labelClass}>Target type</label>
           <select id="audit-target-type" value={targetType} onChange={(e) => setTargetType(e.target.value as "" | AuditTargetType)} className={inputClass}>
             <option value="">All targets</option>
-            <option value="USER">User</option>
-            <option value="REVIEW">Review</option>
+            {Object.entries(TARGET_TYPE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
           </select>
         </div>
         <div className="space-y-1">
@@ -121,12 +135,30 @@ export function AdminAuditLogClient() {
                   <td className="whitespace-nowrap px-3 py-2">{AUDIT_ACTION_LABELS[e.action] ?? e.action}</td>
                   <td className="px-3 py-2 font-mono text-xs">{e.actorId ?? <span className="font-sans text-sm text-zinc-400">System</span>}</td>
                   <td className="px-3 py-2">
-                    <span className="text-xs text-zinc-400">{e.targetType === "USER" ? "User" : "Review"}</span>
-                    <span className="block font-mono text-xs">{e.targetId}</span>
+                    <span className="text-xs text-zinc-400">{TARGET_TYPE_LABELS[e.targetType] ?? e.targetType}</span>
+                    {e.targetType === "MOVIE" ? (
+                      // A deleted entry's page shows its own not-found state.
+                      <Link
+                        href={`/admin/movies/${encodeURIComponent(e.targetId)}`}
+                        className="block rounded font-mono text-xs text-red-300 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                      >
+                        {e.targetId}
+                      </Link>
+                    ) : (
+                      <span className="block font-mono text-xs">{e.targetId}</span>
+                    )}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2">
-                    {e.beforeState ?? "—"} <span aria-hidden="true">→</span>
-                    <span className="sr-only"> to </span> {e.afterState ?? "—"}
+                  <td className="px-3 py-2">
+                    {(e.beforeState || e.afterState) && (
+                      <span className="block whitespace-nowrap">
+                        {e.beforeState ?? "—"} <span aria-hidden="true">→</span>
+                        <span className="sr-only"> to </span> {e.afterState ?? "—"}
+                      </span>
+                    )}
+                    {e.changedFields?.length > 0 && (
+                      <span className="block text-xs text-zinc-300">Changed: {e.changedFields.join(", ")}</span>
+                    )}
+                    {!e.beforeState && !e.afterState && !e.changedFields?.length && <span className="text-zinc-500">—</span>}
                   </td>
                   <td className="max-w-xs whitespace-pre-wrap break-words px-3 py-2">{e.reason ?? <span className="text-zinc-500">—</span>}</td>
                 </tr>

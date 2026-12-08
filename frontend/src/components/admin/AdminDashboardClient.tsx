@@ -18,6 +18,9 @@ const TILES: Array<{ key: keyof Omit<AdminSummaryDto, "generatedAt">; label: str
   { key: "hiddenReviews", label: "Hidden reviews" },
   { key: "watchlistItems", label: "Watchlist items" },
   { key: "usersWithWatchlistItems", label: "Users with a watchlist" },
+  { key: "publishedMovies", label: "Published movies" },
+  { key: "draftMovies", label: "Draft movies" },
+  { key: "archivedMovies", label: "Archived movies" },
 ];
 
 /** Admin overview counts (FR-018). */

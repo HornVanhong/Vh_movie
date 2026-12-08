@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, Film, RefreshCw, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MovieCard, MovieCardSkeleton } from "@/components/movies/MovieCard";
+import { FromVhMovieSection } from "@/components/movies/FromVhMovieSection";
 import { PaginationControls } from "@/components/movies/PaginationControls";
 import { searchMovies } from "@/lib/movies-api";
 import type { MovieSummaryDto } from "@/types/movie";
@@ -210,6 +211,9 @@ export function SearchClient() {
           </Button>
         </div>
       </form>
+
+      {/* Catalogue matches sit above TMDB results; their errors are separate (FR-039). */}
+      {debouncedQuery && <FromVhMovieSection variant="block" query={debouncedQuery} year={parsedYear} limit={10} />}
 
       {!debouncedQuery && !loading && (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-800/80 bg-zinc-900/40 px-6 py-16 text-center">

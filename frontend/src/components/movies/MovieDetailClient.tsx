@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   Calendar,
   Clock,
-  Film,
   Play,
   RefreshCw,
   Star,
@@ -17,6 +16,7 @@ import {
 import { PosterPlaceholder } from "@/components/movies/PosterPlaceholder";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MovieNotFound } from "@/components/movies/MovieNotFound";
 import { TrailerModal, getSafeTrailers } from "@/components/movies/TrailerModal";
 import { MovieReviewsSection } from "@/components/reviews/MovieReviewsSection";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
@@ -66,7 +66,7 @@ function CastCard({ member }: { member: CastMemberDto }) {
   );
 }
 
-function MovieDetailSkeleton() {
+export function MovieDetailSkeleton() {
   return (
     <div
       aria-busy="true"
@@ -152,32 +152,7 @@ export function MovieDetailClient({ rawId }: MovieDetailClientProps) {
   }
 
   if (notFound) {
-    return (
-      <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-4 py-24 text-center">
-        <Film className="h-12 w-12 text-zinc-600" aria-hidden="true" />
-        <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-red-500">
-          404 · Not Found
-        </p>
-        <h1 className="mt-2 text-3xl font-bold text-white">Movie not found</h1>
-        <p className="mt-2 text-sm text-zinc-400">
-          We could not find a movie matching this identifier.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/discover"
-            className="inline-flex h-10 items-center rounded-lg bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-700"
-          >
-            Browse Catalogue
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex h-10 items-center rounded-lg border border-zinc-700 px-5 text-sm font-semibold text-zinc-200 hover:bg-zinc-900"
-          >
-            Return Home
-          </Link>
-        </div>
-      </div>
-    );
+    return <MovieNotFound />;
   }
 
   if (error || !movie) {
@@ -346,7 +321,7 @@ export function MovieDetailClient({ rawId }: MovieDetailClientProps) {
                     Watch Trailer
                   </Button>
                 )}
-                <WatchlistButton movieId={movie.tmdbMovieId} movieTitle={movie.title} />
+                <WatchlistButton movie={{ source: "TMDB", id: movie.tmdbMovieId }} movieTitle={movie.title} />
               </div>
             </div>
           </div>
@@ -374,7 +349,7 @@ export function MovieDetailClient({ rawId }: MovieDetailClientProps) {
         )}
       </section>
 
-      <MovieReviewsSection movieId={movie.tmdbMovieId} movieTitle={movie.title} />
+      <MovieReviewsSection movie={{ source: "TMDB", id: movie.tmdbMovieId }} movieTitle={movie.title} />
 
       <TrailerModal
         movieTitle={movie.title}

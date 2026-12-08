@@ -1,8 +1,11 @@
 import type { PagedResponse } from "@/types/api";
+import type { MovieSource } from "@/types/catalogue";
 
 export interface ReviewDto {
   id: string;
-  tmdbMovieId: number;
+  movieSource: MovieSource;
+  tmdbMovieId: number | null;
+  catalogueMovieId: string | null;
   authorDisplayName: string;
   rating: number;
   content: string | null;

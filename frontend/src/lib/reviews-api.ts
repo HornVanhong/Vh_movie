@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/api-client";
 import { ensureCsrfToken } from "@/lib/auth-api";
+import type { MovieRef } from "@/types/catalogue";
 import type {
   CreateReviewRequest,
   MovieReviewsResponseDto,
@@ -7,24 +8,31 @@ import type {
   UpdateReviewRequest,
 } from "@/types/review";
 
+/** `/movies/{tmdbId}/reviews` or `/catalogue/movies/{uuid}/reviews` (SPEC-007 §3). */
+function reviewsPath(ref: MovieRef): string {
+  return ref.source === "TMDB"
+    ? `/movies/${ref.id}/reviews`
+    : `/catalogue/movies/${encodeURIComponent(ref.id)}/reviews`;
+}
+
 export function fetchMovieReviews(
-  tmdbMovieId: number,
+  ref: MovieRef,
   page = 1,
   size = 10,
   signal?: AbortSignal
 ): Promise<MovieReviewsResponseDto> {
-  return apiFetch<MovieReviewsResponseDto>(
-    `/movies/${tmdbMovieId}/reviews?page=${page}&size=${size}`,
-    { method: "GET", signal }
-  );
+  return apiFetch<MovieReviewsResponseDto>(`${reviewsPath(ref)}?page=${page}&size=${size}`, {
+    method: "GET",
+    signal,
+  });
 }
 
 export async function createReview(
-  tmdbMovieId: number,
+  ref: MovieRef,
   payload: CreateReviewRequest
 ): Promise<ReviewDto> {
   await ensureCsrfToken();
-  return apiFetch<ReviewDto>(`/movies/${tmdbMovieId}/reviews`, {
+  return apiFetch<ReviewDto>(reviewsPath(ref), {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -47,3 +55,4 @@ export async function deleteReview(reviewId: string): Promise<void> {
     method: "DELETE",
   });
 }
+

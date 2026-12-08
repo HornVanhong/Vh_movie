@@ -88,7 +88,11 @@ describe("SearchClient (SPEC-002 / TC-013)", () => {
 
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => {
+      vi.fn((input: string | URL) => {
+        // The "From VH Movie" block (SPEC-007) makes its own request; answer it with no matches.
+        if (String(input).includes("/catalogue/")) {
+          return Promise.resolve(new Response(JSON.stringify({ results: [] }), { status: 200 }));
+        }
         calls += 1;
         if (calls === 1) {
           return Promise.resolve(

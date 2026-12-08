@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { FromVhMovieSection } from "@/components/movies/FromVhMovieSection";
 import { HeroBanner } from "@/components/movies/HeroBanner";
 import { MovieCarousel } from "@/components/movies/MovieCarousel";
 import { fetchMovieCollection } from "@/lib/movies-api";
@@ -112,6 +113,7 @@ export function HomeDiscoveryClient() {
       />
 
       <div className="space-y-10">
+        <FromVhMovieSection variant="carousel" />
         {COLLECTION_CONFIG.map((item) => {
           const state = collections[item.key];
           return (

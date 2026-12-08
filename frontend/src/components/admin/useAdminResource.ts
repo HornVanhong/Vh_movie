@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { useAuth } from "@/context/auth-context";
 import { ApiClientError } from "@/lib/api-client";
 
@@ -48,5 +48,6 @@ export function useAdminResource<T>(load: (signal: AbortSignal) => Promise<T>): 
     return () => controller.abort();
   }, [load, nonce, refreshUser]);
 
-  return { data, setData, loading, error, retry: () => setNonce((n) => n + 1) };
+  const retry = useCallback(() => setNonce((n) => n + 1), []);
+  return { data, setData, loading, error, retry };
 }

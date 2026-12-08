@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Bookmark, BookmarkCheck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
@@ -11,13 +11,18 @@ import {
   fetchWatchlistStatus,
   removeFromWatchlist,
 } from "@/lib/watchlist-api";
+import { moviePagePath } from "@/lib/catalogue-api";
+import type { MovieRef } from "@/types/catalogue";
 
 interface WatchlistButtonProps {
-  movieId: number;
+  /** TMDB movie or VH Movie catalogue entry (SPEC-007 FR-040). */
+  movie: MovieRef;
   movieTitle: string;
 }
 
-export function WatchlistButton({ movieId, movieTitle }: WatchlistButtonProps) {
+export function WatchlistButton({ movie, movieTitle }: WatchlistButtonProps) {
+  const { source, id } = movie;
+  const ref = useMemo(() => ({ source, id }) as MovieRef, [source, id]);
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [inWatchlist, setInWatchlist] = useState(false);
@@ -36,7 +41,7 @@ export function WatchlistButton({ movieId, movieTitle }: WatchlistButtonProps) {
     setChecking(true);
     setError(null);
 
-    fetchWatchlistStatus(movieId, controller.signal)
+    fetchWatchlistStatus(ref, controller.signal)
       .then((res) => setInWatchlist(res.inWatchlist))
       .catch((err) => {
         if ((err as Error).name !== "AbortError") {
@@ -50,11 +55,11 @@ export function WatchlistButton({ movieId, movieTitle }: WatchlistButtonProps) {
       });
 
     return () => controller.abort();
-  }, [authLoading, user, movieId]);
+  }, [authLoading, user, ref]);
 
   const handleToggle = async () => {
     if (!user) {
-      router.push(`/login?next=${encodeURIComponent(`/movies/${movieId}`)}`);
+      router.push(`/login?next=${encodeURIComponent(moviePagePath(ref))}`);
       return;
     }
 
@@ -63,10 +68,10 @@ export function WatchlistButton({ movieId, movieTitle }: WatchlistButtonProps) {
 
     try {
       if (inWatchlist) {
-        await removeFromWatchlist(movieId);
+        await removeFromWatchlist(ref);
         setInWatchlist(false);
       } else {
-        await addToWatchlist(movieId);
+        await addToWatchlist(ref);
         setInWatchlist(true);
       }
     } catch (err) {
@@ -75,7 +80,7 @@ export function WatchlistButton({ movieId, movieTitle }: WatchlistButtonProps) {
       } else if (err instanceof ApiClientError && err.status === 404 && inWatchlist) {
         setInWatchlist(false);
       } else if (err instanceof ApiClientError && err.status === 401) {
-        router.push(`/login?next=${encodeURIComponent(`/movies/${movieId}`)}`);
+        router.push(`/login?next=${encodeURIComponent(moviePagePath(ref))}`);
       } else {
         setError(
           err instanceof Error ? err.message : "Could not update watchlist."

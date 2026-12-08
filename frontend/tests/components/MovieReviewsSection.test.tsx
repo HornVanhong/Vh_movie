@@ -55,7 +55,7 @@ describe("MovieReviewsSection (SPEC-005)", () => {
 
     render(
       <AuthProvider>
-        <MovieReviewsSection movieId={550} movieTitle="Fight Club" />
+        <MovieReviewsSection movie={{ source: "TMDB", id: 550 }} movieTitle="Fight Club" />
       </AuthProvider>
     );
 
@@ -156,7 +156,7 @@ describe("MovieReviewsSection (SPEC-005)", () => {
 
     render(
       <AuthProvider>
-        <MovieReviewsSection movieId={550} movieTitle="Fight Club" />
+        <MovieReviewsSection movie={{ source: "TMDB", id: 550 }} movieTitle="Fight Club" />
       </AuthProvider>
     );
 
@@ -238,7 +238,7 @@ describe("MovieReviewsSection (SPEC-005)", () => {
       stub(() => true);
       render(
         <AuthProvider>
-          <MovieReviewsSection movieId={550} movieTitle="Fight Club" />
+          <MovieReviewsSection movie={{ source: "TMDB", id: 550 }} movieTitle="Fight Club" />
         </AuthProvider>
       );
       const own = (await screen.findByText("My take")).closest("article")!;
@@ -266,7 +266,7 @@ describe("MovieReviewsSection (SPEC-005)", () => {
       );
       render(
         <AuthProvider>
-          <MovieReviewsSection movieId={550} movieTitle="Fight Club" />
+          <MovieReviewsSection movie={{ source: "TMDB", id: 550 }} movieTitle="Fight Club" />
         </AuthProvider>
       );
       fireEvent.click(await screen.findByRole("button", { name: /^Edit$/ }));

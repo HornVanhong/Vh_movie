@@ -11,10 +11,19 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/auth-context";
 import { ApiClientError } from "@/lib/api-client";
+import { moviePagePath } from "@/lib/catalogue-api";
 import { getTmdbImageUrl } from "@/lib/tmdb-images";
 import { fetchWatchlist, removeFromWatchlist } from "@/lib/watchlist-api";
 import type { PagedResponse } from "@/types/api";
+import type { MovieRef } from "@/types/catalogue";
 import type { WatchlistItemDto } from "@/types/watchlist";
+
+/** TMDB items keep their TMDB link; catalogue items link to `/movies/custom/{id}` (FR-040). */
+function refOf(item: WatchlistItemDto): MovieRef {
+  return item.movieSource === "CATALOGUE" && item.catalogueMovieId
+    ? { source: "CATALOGUE", id: item.catalogueMovieId }
+    : { source: "TMDB", id: item.tmdbMovieId ?? 0 };
+}
 
 function WatchlistCard({
   item,
@@ -23,15 +32,21 @@ function WatchlistCard({
 }: {
   item: WatchlistItemDto;
   removing: boolean;
-  onRemove: (tmdbMovieId: number) => void;
+  onRemove: (item: WatchlistItemDto) => void;
 }) {
   const [imgError, setImgError] = useState(false);
-  const posterUrl = imgError ? null : getTmdbImageUrl(item.posterPath, "w342");
+  const isCatalogue = item.movieSource === "CATALOGUE";
+  const posterUrl = imgError
+    ? null
+    : isCatalogue
+      ? item.posterUrl
+      : getTmdbImageUrl(item.posterPath, "w342");
+  const href = moviePagePath(refOf(item));
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-900/70 transition-colors hover:border-zinc-700">
       <Link
-        href={`/movies/${item.tmdbMovieId}`}
+        href={href}
         aria-label={`${item.movieTitle} poster`}
         className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
       >
@@ -41,6 +56,7 @@ function WatchlistCard({
             alt={`${item.movieTitle} poster`}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 200px"
+            unoptimized={isCatalogue}
             onError={() => setImgError(true)}
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
@@ -57,7 +73,7 @@ function WatchlistCard({
       <div className="flex flex-1 flex-col justify-between gap-3 p-3.5">
         <div>
           <Link
-            href={`/movies/${item.tmdbMovieId}`}
+            href={href}
             className="line-clamp-2 text-sm font-semibold text-white transition-colors hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded"
           >
             {item.movieTitle}
@@ -72,7 +88,7 @@ function WatchlistCard({
           variant="outline"
           size="sm"
           disabled={removing}
-          onClick={() => onRemove(item.tmdbMovieId)}
+          onClick={() => onRemove(item)}
           aria-label={`Remove ${item.movieTitle} from watchlist`}
           className="w-full"
         >
@@ -91,7 +107,7 @@ export function WatchlistClient() {
   const [data, setData] = useState<PagedResponse<WatchlistItemDto> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [removingId, setRemovingId] = useState<number | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
   const wasAuthenticatedRef = useRef(false);
 
@@ -136,11 +152,11 @@ export function WatchlistClient() {
     return () => controller.abort();
   }, [authLoading, user, page, reloadNonce, loadWatchlist]);
 
-  const handleRemove = async (tmdbMovieId: number) => {
-    setRemovingId(tmdbMovieId);
+  const handleRemove = async (item: WatchlistItemDto) => {
+    setRemovingId(item.id);
     setError(null);
     try {
-      await removeFromWatchlist(tmdbMovieId);
+      await removeFromWatchlist(refOf(item));
       setReloadNonce((n) => n + 1);
     } catch (err) {
       setError(
@@ -239,7 +255,7 @@ export function WatchlistClient() {
               <WatchlistCard
                 key={item.id}
                 item={item}
-                removing={removingId === item.tmdbMovieId}
+                removing={removingId === item.id}
                 onRemove={handleRemove}
               />
             ))}

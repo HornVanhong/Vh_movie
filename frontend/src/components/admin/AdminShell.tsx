@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const ADMIN_LINKS = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/users", label: "Users" },
+  { href: "/admin/movies", label: "Movies" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/audit-log", label: "Audit log" },
 ];
@@ -22,7 +23,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Admin portal</p>
         <ul className="flex flex-wrap gap-2 lg:flex-col">
           {ADMIN_LINKS.map((link) => {
-            const active = pathname === link.href;
+            // Sub-pages (e.g. /admin/movies/new) keep their section highlighted.
+            const active = pathname === link.href || (link.href !== "/admin" && pathname.startsWith(`${link.href}/`));
             return (
               <li key={link.href}>
                 <Link

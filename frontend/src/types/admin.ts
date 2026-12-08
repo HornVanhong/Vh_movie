@@ -1,4 +1,5 @@
 import type { UserRole } from "@/types/auth";
+import type { CatalogueMovieStatus, MovieSource } from "@/types/catalogue";
 
 export type UserStatus = "ACTIVE" | "SUSPENDED";
 export type ReviewVisibility = "VISIBLE" | "HIDDEN";
@@ -7,8 +8,14 @@ export type AuditAction =
   | "USER_SUSPENDED"
   | "USER_REACTIVATED"
   | "REVIEW_HIDDEN"
-  | "REVIEW_RESTORED";
-export type AuditTargetType = "USER" | "REVIEW";
+  | "REVIEW_RESTORED"
+  | "MOVIE_CREATED"
+  | "MOVIE_UPDATED"
+  | "MOVIE_PUBLISHED"
+  | "MOVIE_ARCHIVED"
+  | "MOVIE_RESTORED"
+  | "MOVIE_DELETED";
+export type AuditTargetType = "USER" | "REVIEW" | "MOVIE";
 
 export interface AdminSummaryDto {
   totalUsers: number;
@@ -20,6 +27,9 @@ export interface AdminSummaryDto {
   hiddenReviews: number;
   watchlistItems: number;
   usersWithWatchlistItems: number;
+  publishedMovies: number;
+  draftMovies: number;
+  archivedMovies: number;
   generatedAt: string;
 }
 
@@ -34,7 +44,11 @@ export interface AdminUserDto {
 
 export interface AdminReviewDto {
   id: string;
-  tmdbMovieId: number;
+  movieSource: MovieSource;
+  tmdbMovieId: number | null;
+  catalogueMovieId: string | null;
+  catalogueMovieTitle: string | null;
+  catalogueMovieStatus: CatalogueMovieStatus | null;
   authorId: string;
   authorDisplayName: string;
   rating: number;
@@ -54,6 +68,8 @@ export interface AuditEntryDto {
   reason: string | null;
   beforeState: string | null;
   afterState: string | null;
+  /** Field names changed by MOVIE_UPDATED and image changes; never values. */
+  changedFields: string[];
   createdAt: string;
 }
 
@@ -66,6 +82,7 @@ export interface AdminUserFilters {
 export interface AdminReviewFilters {
   visibility?: "ALL" | ReviewVisibility;
   tmdbMovieId?: number;
+  catalogueMovieId?: string;
   authorId?: string;
 }
 

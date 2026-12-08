@@ -43,7 +43,12 @@ export function installFetch(me: object | null | Promise<never>, handler: RouteH
         path: url.pathname.replace("/api/v1", ""),
         params: url.searchParams,
         method: (init?.method ?? "GET").toUpperCase(),
-        body: init?.body ? JSON.parse(String(init.body)) : undefined,
+        body:
+          init?.body instanceof FormData
+            ? init.body
+            : init?.body
+              ? JSON.parse(String(init.body))
+              : undefined,
       };
       calls.push(call);
       if (call.path === "/users/me") {

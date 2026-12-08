@@ -82,7 +82,7 @@ describe("Watchlist Components (SPEC-004)", () => {
 
     const { unmount } = render(
       <AuthProvider>
-        <WatchlistButton movieId={550} movieTitle="Fight Club" />
+        <WatchlistButton movie={{ source: "TMDB", id: 550 }} movieTitle="Fight Club" />
       </AuthProvider>
     );
 
@@ -98,7 +98,7 @@ describe("Watchlist Components (SPEC-004)", () => {
 
     render(
       <AuthProvider>
-        <WatchlistButton movieId={550} movieTitle="Fight Club" />
+        <WatchlistButton movie={{ source: "TMDB", id: 550 }} movieTitle="Fight Club" />
       </AuthProvider>
     );
 

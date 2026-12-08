@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   AlertCircle,
   EyeOff,
@@ -25,9 +25,12 @@ import {
 } from "@/lib/reviews-api";
 import type { MovieReviewsResponseDto, ReviewDto } from "@/types/review";
 import { APP_NAME } from "@/lib/brand";
+import { moviePagePath } from "@/lib/catalogue-api";
+import type { MovieRef } from "@/types/catalogue";
 
 interface MovieReviewsSectionProps {
-  movieId: number;
+  /** TMDB movie or VH Movie catalogue entry (SPEC-007 FR-041). */
+  movie: MovieRef;
   movieTitle: string;
 }
 
@@ -62,9 +65,12 @@ function renderStaticStars(rating: number) {
 }
 
 export function MovieReviewsSection({
-  movieId,
+  movie,
   movieTitle,
 }: MovieReviewsSectionProps) {
+  // Depend on the primitives, not the object, so a new ref with the same movie does not refetch.
+  const { source, id } = movie;
+  const ref = useMemo(() => ({ source, id }) as MovieRef, [source, id]);
   const { user, loading: authLoading } = useAuth();
   const [page, setPage] = useState(1);
   const [data, setData] = useState<MovieReviewsResponseDto | null>(null);
@@ -92,7 +98,7 @@ export function MovieReviewsSection({
       setLoading(true);
       setError(null);
       try {
-        const res = await fetchMovieReviews(movieId, targetPage, 10, signal);
+        const res = await fetchMovieReviews(ref, targetPage, 10, signal);
         setData(res);
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
@@ -103,7 +109,7 @@ export function MovieReviewsSection({
         }
       }
     },
-    [movieId]
+    [ref]
   );
 
   useEffect(() => {
@@ -133,7 +139,7 @@ export function MovieReviewsSection({
 
     setSubmitting(true);
     try {
-      await createReview(movieId, {
+      await createReview(ref, {
         rating: newRating,
         content: trimmed || null,
       });
@@ -249,7 +255,7 @@ export function MovieReviewsSection({
             <span>Have you watched {movieTitle}? Sign in to leave a 1–5 star rating.</span>
           </div>
           <Link
-            href={`/login?next=${encodeURIComponent(`/movies/${movieId}`)}`}
+            href={`/login?next=${encodeURIComponent(moviePagePath(ref))}`}
             className="inline-flex h-9 shrink-0 items-center rounded-lg bg-red-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
           >
             Sign in to write a review

@@ -9,12 +9,25 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
 import { fetchAdminReviews, updateReviewVisibility } from "@/lib/admin-api";
 import type { AdminReviewDto, AdminReviewFilters, ReviewVisibility } from "@/types/admin";
+import { catalogueMoviePath } from "@/lib/catalogue-api";
 import { AdminDataState } from "./AdminDataState";
-import { formatDateTime, inputClass, labelClass } from "./format";
+import { UUID_PATTERN, formatDateTime, inputClass, labelClass } from "./format";
 import { ReasonConfirmDialog } from "./ReasonConfirmDialog";
 import { isAccessLost, useAdminResource } from "./useAdminResource";
 
 const CLAMP_LENGTH = 240;
+
+/** Link target, label and accessible description of the movie a review belongs to. */
+function movieOf(r: AdminReviewDto) {
+  if (r.movieSource === "CATALOGUE" && r.catalogueMovieId) {
+    return {
+      href: catalogueMoviePath(r.catalogueMovieId),
+      label: r.catalogueMovieTitle ?? "VH Movie entry",
+      describe: `VH Movie entry ${r.catalogueMovieTitle ?? r.catalogueMovieId}`,
+    };
+  }
+  return { href: `/movies/${r.tmdbMovieId}`, label: `Movie ${r.tmdbMovieId}`, describe: `movie ${r.tmdbMovieId}` };
+}
 
 function ReviewContent({ content }: { content: string | null }) {
   const [expanded, setExpanded] = useState(false);
@@ -45,6 +58,8 @@ export function AdminReviewsClient() {
   const [visibility, setVisibility] = useState<"ALL" | ReviewVisibility>("ALL");
   const [movieId, setMovieId] = useState("");
   const [movieIdError, setMovieIdError] = useState<string | undefined>();
+  const [catalogueId, setCatalogueId] = useState("");
+  const [catalogueIdError, setCatalogueIdError] = useState<string | undefined>();
   const [filters, setFilters] = useState<AdminReviewFilters>({ visibility: "ALL" });
   const [page, setPage] = useState(1);
   const [target, setTarget] = useState<AdminReviewDto | null>(null);
@@ -55,14 +70,27 @@ export function AdminReviewsClient() {
   const handleFilter = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = movieId.trim();
-    if (trimmed && !/^[1-9]\d{0,9}$/.test(trimmed)) {
-      setMovieIdError("Enter a positive whole number.");
-      document.getElementById("admin-reviews-movie")?.focus();
+    const catalogue = catalogueId.trim();
+    const movieError =
+      trimmed && !/^[1-9]\d{0,9}$/.test(trimmed) ? "Enter a positive whole number." : undefined;
+    const catalogueError =
+      catalogue && !UUID_PATTERN.test(catalogue)
+        ? "Enter a full ID (UUID)."
+        : catalogue && trimmed
+          ? "Filter by a TMDB movie or a VH Movie entry, not both."
+          : undefined;
+    setMovieIdError(movieError);
+    setCatalogueIdError(catalogueError);
+    if (movieError || catalogueError) {
+      document.getElementById(movieError ? "admin-reviews-movie" : "admin-reviews-catalogue")?.focus();
       return;
     }
-    setMovieIdError(undefined);
     setPage(1);
-    setFilters({ visibility, tmdbMovieId: trimmed ? Number(trimmed) : undefined });
+    setFilters({
+      visibility,
+      tmdbMovieId: trimmed ? Number(trimmed) : undefined,
+      catalogueMovieId: catalogue || undefined,
+    });
   };
 
   const confirmVisibility = async (reason: string) => {
@@ -88,7 +116,7 @@ export function AdminReviewsClient() {
         Reviews
       </h1>
 
-      <form onSubmit={handleFilter} aria-label="Filter reviews" className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <form onSubmit={handleFilter} aria-label="Filter reviews" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.5fr_auto] lg:items-start">
         <div className="space-y-1">
           <label htmlFor="admin-reviews-visibility" className={labelClass}>
             Visibility
@@ -118,27 +146,46 @@ export function AdminReviewsClient() {
           />
           <FieldError inputId="admin-reviews-movie" message={movieIdError} />
         </div>
-        <Button type="submit">Apply filters</Button>
+        <div className="space-y-1">
+          <label htmlFor="admin-reviews-catalogue" className={labelClass}>
+            VH Movie entry ID (optional)
+          </label>
+          <input
+            id="admin-reviews-catalogue"
+            value={catalogueId}
+            onChange={(e) => setCatalogueId(e.target.value)}
+            className={inputClass}
+            {...fieldErrorProps("admin-reviews-catalogue", catalogueIdError)}
+          />
+          <FieldError inputId="admin-reviews-catalogue" message={catalogueIdError} />
+        </div>
+        <Button type="submit" className="sm:col-span-2 lg:col-span-1 lg:mt-5">Apply filters</Button>
       </form>
 
       <AdminDataState loading={loading} error={error} isEmpty={items.length === 0} emptyMessage="No reviews match these filters." onRetry={retry}>
         <ul className="space-y-3" aria-label="Reviews, most recently updated first">
           {items.map((r) => {
             const hidden = r.visibility === "HIDDEN";
+            const movie = movieOf(r);
             return (
               <li key={r.id}>
                 <article
-                  aria-label={`Review by ${r.authorDisplayName} for movie ${r.tmdbMovieId}`}
+                  aria-label={`Review by ${r.authorDisplayName} for ${movie.describe}`}
                   className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"
                 >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                     <span className="font-semibold text-white">{r.authorDisplayName}</span>
                     <Link
-                      href={`/movies/${r.tmdbMovieId}`}
+                      href={movie.href}
                       className="rounded text-red-300 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                     >
-                      Movie {r.tmdbMovieId}
+                      {movie.label}
                     </Link>
+                    {r.catalogueMovieStatus === "ARCHIVED" && (
+                      <span className="rounded-full border border-zinc-600 bg-zinc-800 px-2 py-0.5 text-xs font-semibold text-zinc-200">
+                        Archived
+                      </span>
+                    )}
                     <span className="inline-flex items-center gap-1 text-zinc-300">
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                       {r.rating} / 5
@@ -163,7 +210,7 @@ export function AdminReviewsClient() {
                       type="button"
                       size="sm"
                       variant={hidden ? "secondary" : "outline"}
-                      aria-label={`${hidden ? "Restore" : "Hide"} review by ${r.authorDisplayName} for movie ${r.tmdbMovieId}`}
+                      aria-label={`${hidden ? "Restore" : "Hide"} review by ${r.authorDisplayName} for ${movie.describe}`}
                       onClick={() => setTarget(r)}
                     >
                       {hidden ? "Restore" : "Hide"}

@@ -12,6 +12,14 @@ import type {
   ReviewVisibility,
   UserStatus,
 } from "@/types/admin";
+import type {
+  AdminMovieDto,
+  AdminMovieFilters,
+  AdminMovieListItemDto,
+  CatalogueMovieInput,
+  CatalogueMovieStatus,
+  ImageKind,
+} from "@/types/catalogue";
 
 /** Admin API calls (SPEC-006 §3). The backend enforces access; these only call it. */
 
@@ -75,4 +83,81 @@ export function fetchAuditLog(
   signal?: AbortSignal
 ): Promise<PagedResponse<AuditEntryDto>> {
   return apiFetch(`/admin/audit-log?${query({ ...filters, page, size: ADMIN_PAGE_SIZE })}`, { signal });
+}
+
+// ---- Catalogue movies (SPEC-007 §3) ----
+
+export function fetchAdminMovies(
+  filters: AdminMovieFilters,
+  page: number,
+  signal?: AbortSignal
+): Promise<PagedResponse<AdminMovieListItemDto>> {
+  return apiFetch(`/admin/movies?${query({ ...filters, page, size: ADMIN_PAGE_SIZE })}`, { signal });
+}
+
+export function fetchAdminMovie(id: string, signal?: AbortSignal): Promise<AdminMovieDto> {
+  return apiFetch<AdminMovieDto>(`/admin/movies/${encodeURIComponent(id)}`, { signal });
+}
+
+export async function createAdminMovie(input: CatalogueMovieInput): Promise<AdminMovieDto> {
+  await ensureCsrfToken();
+  return apiFetch<AdminMovieDto>("/admin/movies", { method: "POST", body: JSON.stringify(input) });
+}
+
+export async function updateAdminMovie(
+  id: string,
+  input: CatalogueMovieInput,
+  version: number
+): Promise<AdminMovieDto> {
+  await ensureCsrfToken();
+  return apiFetch<AdminMovieDto>(`/admin/movies/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: JSON.stringify({ ...input, version }),
+  });
+}
+
+/** Multipart upload; the browser sets the boundary. The backend validates and re-encodes the image. */
+export async function uploadAdminMovieImage(
+  id: string,
+  kind: ImageKind,
+  file: File,
+  credit: string | null
+): Promise<AdminMovieDto> {
+  await ensureCsrfToken();
+  const body = new FormData();
+  body.append("file", file);
+  body.append("rightsConfirmed", "true");
+  if (credit) body.append("credit", credit);
+  return apiFetch<AdminMovieDto>(`/admin/movies/${encodeURIComponent(id)}/images/${kind}`, {
+    method: "PUT",
+    body,
+  });
+}
+
+export async function removeAdminMovieImage(id: string, kind: ImageKind): Promise<AdminMovieDto> {
+  await ensureCsrfToken();
+  return apiFetch<AdminMovieDto>(`/admin/movies/${encodeURIComponent(id)}/images/${kind}`, {
+    method: "DELETE",
+  });
+}
+
+export async function updateAdminMovieStatus(
+  id: string,
+  status: CatalogueMovieStatus,
+  reason: string,
+  version: number
+): Promise<AdminMovieDto> {
+  await ensureCsrfToken();
+  return apiFetch<AdminMovieDto>(`/admin/movies/${encodeURIComponent(id)}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status, reason, version }),
+  });
+}
+
+export async function deleteAdminMovie(id: string, reason: string): Promise<void> {
+  await ensureCsrfToken();
+  return apiFetch<void>(`/admin/movies/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    body: JSON.stringify({ reason }),
+  });
 }

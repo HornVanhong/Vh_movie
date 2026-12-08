@@ -6,7 +6,8 @@ import { ADMIN_ME, adminCalls, apiError, installFetch, json, renderWithAuth } fr
 const SUMMARY = {
   totalUsers: 1204, activeUsers: 1190, suspendedUsers: 14, adminUsers: 2,
   totalReviews: 530, visibleReviews: 521, hiddenReviews: 9,
-  watchlistItems: 3100, usersWithWatchlistItems: 640, generatedAt: "2026-12-08T10:00:00Z",
+  watchlistItems: 3100, usersWithWatchlistItems: 640,
+  publishedMovies: 12, draftMovies: 3, archivedMovies: 1, generatedAt: "2026-12-08T10:00:00Z",
 };
 
 describe("AdminDashboardClient (TC-093, FR-018)", () => {
@@ -18,7 +19,7 @@ describe("AdminDashboardClient (TC-093, FR-018)", () => {
     expect(screen.getByLabelText("Loading")).toHaveAttribute("aria-busy", "true");
   });
 
-  it("shows nine labelled counts and generatedAt", async () => {
+  it("shows twelve labelled counts, including the three movie counts (TC-135), and generatedAt", async () => {
     installFetch(ADMIN_ME, (c) => (c.path === "/admin/dashboard/summary" ? json(SUMMARY) : undefined));
     renderWithAuth(<AdminDashboardClient />);
     expect(await screen.findByText("1,204")).toBeInTheDocument();
@@ -26,9 +27,10 @@ describe("AdminDashboardClient (TC-093, FR-018)", () => {
       ["Total users", "1,204"], ["Active users", "1,190"], ["Suspended users", "14"], ["Administrators", "2"],
       ["Total reviews", "530"], ["Visible reviews", "521"], ["Hidden reviews", "9"],
       ["Watchlist items", "3,100"], ["Users with a watchlist", "640"],
+      ["Published movies", "12"], ["Draft movies", "3"], ["Archived movies", "1"],
     ];
     const terms = screen.getAllByRole("term");
-    expect(terms).toHaveLength(9);
+    expect(terms).toHaveLength(12);
     for (const [label, value] of expected) {
       const term = screen.getByText(label, { selector: "dt" });
       expect(term.nextElementSibling).toHaveTextContent(value);
