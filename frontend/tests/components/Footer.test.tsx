@@ -10,4 +10,9 @@ describe("Footer (TC-007)", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "TMDB (The Movie Database) logo" })).toBeInTheDocument();
   });
+
+  it("links to the help page (TC-099, FR-029)", () => {
+    render(<Footer />);
+    expect(screen.getByRole("link", { name: "Help" })).toHaveAttribute("href", "/help");
+  });
 });

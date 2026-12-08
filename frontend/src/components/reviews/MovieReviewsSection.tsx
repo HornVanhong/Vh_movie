@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   AlertCircle,
+  EyeOff,
   MessageSquare,
   Pencil,
   RefreshCw,
@@ -15,6 +16,7 @@ import { StarRatingInput } from "@/components/reviews/StarRatingInput";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/auth-context";
+import { ApiClientError } from "@/lib/api-client";
 import {
   createReview,
   deleteReview,
@@ -178,6 +180,13 @@ export function MovieReviewsSection({
       setEditingId(null);
       setReloadNonce((n) => n + 1);
     } catch (err) {
+      if (err instanceof ApiClientError && err.code === "REVIEW_HIDDEN") {
+        // Hidden by a moderator while the form was open (FR-011 amendment): leave edit mode and reload.
+        setEditingId(null);
+        setError("This review was hidden by a moderator and can no longer be edited. You can still delete it.");
+        setReloadNonce((n) => n + 1);
+        return;
+      }
       setEditError(err instanceof Error ? err.message : "Failed to update review.");
     } finally {
       setSavingEdit(false);
@@ -408,6 +417,12 @@ export function MovieReviewsSection({
                             Your review
                           </span>
                         )}
+                        {review.hiddenByModerator && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
+                            <EyeOff className="h-3 w-3" aria-hidden="true" />
+                            Hidden by moderator
+                          </span>
+                        )}
                         <span className="text-xs text-zinc-400">
                           {formatReviewDate(review.createdAt)}
                         </span>
@@ -422,6 +437,16 @@ export function MovieReviewsSection({
                     {review.content && (
                       <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-200">
                         {review.content}
+                      </p>
+                    )}
+
+                    {review.hiddenByModerator && (
+                      <p className="text-xs text-amber-200/90">
+                        Only you can see this review. It does not count toward the average rating and cannot be
+                        edited; you can delete it and write a new one.{" "}
+                        <Link href="/help" className="underline underline-offset-2 hover:text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded">
+                          Learn more
+                        </Link>
                       </p>
                     )}
 
@@ -453,15 +478,17 @@ export function MovieReviewsSection({
                           </div>
                         ) : (
                           <>
-                            <Button
-                              type="button"
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => startEdit(review)}
-                            >
-                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                              Edit
-                            </Button>
+                            {!review.hiddenByModerator && (
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => startEdit(review)}
+                              >
+                                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                Edit
+                              </Button>
+                            )}
                             <Button
                               type="button"
                               variant="outline"

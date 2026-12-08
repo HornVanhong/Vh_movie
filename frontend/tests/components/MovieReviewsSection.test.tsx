@@ -194,4 +194,88 @@ describe("MovieReviewsSection (SPEC-005)", () => {
 
     expect(await screen.findByText(/No reviews yet\./i)).toBeInTheDocument();
   });
+
+  describe("hidden by moderator (TC-098, FR-026, FR-011)", () => {
+    const me = { id: "u1", email: "alice@example.com", displayName: "Alice", role: "USER" };
+    const base = {
+      tmdbMovieId: 550,
+      rating: 2,
+      createdAt: "2026-12-07T00:00:00Z",
+      updatedAt: "2026-12-07T00:00:00Z",
+    };
+    const reviewsResponse = (ownHidden: boolean) => ({
+      averageRating: 4,
+      reviewCount: 1,
+      reviews: {
+        items: [
+          { ...base, id: "own", authorDisplayName: "Alice", content: "My take", isOwner: true, hiddenByModerator: ownHidden },
+          { ...base, id: "other", authorDisplayName: "Bob", rating: 4, content: "Good", isOwner: false, hiddenByModerator: false },
+        ],
+        page: 1,
+        size: 10,
+        totalItems: 2,
+        totalPages: 1,
+      },
+    });
+
+    function stub(ownHidden: () => boolean, onPatch?: () => Response) {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn((input: string | URL, init?: RequestInit) => {
+          const url = String(input);
+          const method = (init?.method ?? "GET").toUpperCase();
+          if (url.endsWith("/users/me")) return Promise.resolve(new Response(JSON.stringify(me), { status: 200 }));
+          if (url.includes("/movies/550/reviews")) {
+            return Promise.resolve(new Response(JSON.stringify(reviewsResponse(ownHidden())), { status: 200 }));
+          }
+          if (url.endsWith("/reviews/own") && method === "PATCH" && onPatch) return Promise.resolve(onPatch());
+          return Promise.resolve(new Response(null, { status: 204 }));
+        })
+      );
+    }
+
+    it("shows the badge and help text, hides Edit, keeps Delete, and uses reviewCount", async () => {
+      stub(() => true);
+      render(
+        <AuthProvider>
+          <MovieReviewsSection movieId={550} movieTitle="Fight Club" />
+        </AuthProvider>
+      );
+      const own = (await screen.findByText("My take")).closest("article")!;
+      expect(own).toHaveTextContent("Hidden by moderator");
+      expect(own).toHaveTextContent("Only you can see this review.");
+      expect(own.querySelector("button")?.textContent).toMatch(/Delete/);
+      expect(screen.queryByRole("button", { name: /^Edit$/ })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^Delete$/ })).toBeInTheDocument();
+      expect(screen.getByText("· 1 review")).toBeInTheDocument();
+      expect(screen.getByText("Bob").closest("article")).not.toHaveTextContent("Hidden by moderator");
+      expect(screen.queryByRole("button", { name: /Submit Review/ })).not.toBeInTheDocument();
+    });
+
+    it("leaves edit mode with a clear message when the save returns 409 REVIEW_HIDDEN", async () => {
+      let hidden = false;
+      stub(
+        () => hidden,
+        () => {
+          hidden = true;
+          return new Response(
+            JSON.stringify({ status: 409, code: "REVIEW_HIDDEN", message: "This review was hidden by a moderator and cannot be edited" }),
+            { status: 409 }
+          );
+        }
+      );
+      render(
+        <AuthProvider>
+          <MovieReviewsSection movieId={550} movieTitle="Fight Club" />
+        </AuthProvider>
+      );
+      fireEvent.click(await screen.findByRole("button", { name: /^Edit$/ }));
+      fireEvent.click(screen.getByRole("button", { name: /Save Changes/ }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "This review was hidden by a moderator and can no longer be edited. You can still delete it."
+      );
+      expect(screen.queryByRole("button", { name: /Save Changes/ })).not.toBeInTheDocument();
+      expect(await screen.findByText("Hidden by moderator")).toBeInTheDocument();
+    });
+  });
 });
