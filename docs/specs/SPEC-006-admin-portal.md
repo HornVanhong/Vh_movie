@@ -4,7 +4,7 @@
 > **Amends (approved change requests):** FR-005, FR-014, NFR-002 (OQ-FRD-013); FR-013 (OQ-FRD-014); FR-011 (OQ-FRD-017); Data Requirements (OQ-FRD-015). Changes the behaviour described in SPEC-003 §2 (request authentication) and SPEC-005 §2.1 (public review reads, owner edit) as stated below; those SPECs are otherwise unchanged.
 > **Decisions:** PD-015–PD-026
 > **Author / role:** Claude / architect (`CHORE-018`)
-> **Status:** Review (awaiting owner approval)
+> **Status:** Approved (owner, 2026-12-08, including A-1–A-5)
 > **Last Updated:** 2026-12-08
 
 ---
@@ -450,7 +450,7 @@ Config and docs:
 
 ## 9. Open Questions
 
-None. All product questions were resolved in PD-015–PD-026 and OQ-FRD-013–OQ-FRD-021. Architect choices the owner may want to check before approving:
+None. All product questions were resolved in PD-015–PD-026 and OQ-FRD-013–OQ-FRD-021. Architect choices, approved by the owner on 2026-12-08:
 
 - **A-1:** Admin pages keep the public site navbar and footer (nested layout) instead of a separate admin-only shell. This avoids moving every existing page into a new route group.
 - **A-2:** Append-only enforced in the application, not by a database trigger (§4).
