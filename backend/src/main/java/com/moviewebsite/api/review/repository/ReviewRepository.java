@@ -1,6 +1,7 @@
 package com.moviewebsite.api.review.repository;
 
 import com.moviewebsite.api.review.domain.ReviewEntity;
+import com.moviewebsite.api.review.domain.ReviewVisibility;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -35,6 +36,8 @@ public interface ReviewRepository extends JpaRepository<ReviewEntity, UUID> {
             countQuery = "SELECT COUNT(r) FROM ReviewEntity r WHERE r.tmdbMovieId = :tmdbMovieId")
     Page<ReviewEntity> findByTmdbMovieIdWithUserOrderByUpdatedAtDesc(
             @Param("tmdbMovieId") long tmdbMovieId, Pageable pageable);
+
+    long countByVisibility(ReviewVisibility visibility);
 
     boolean existsByUserIdAndTmdbMovieId(UUID userId, long tmdbMovieId);
 

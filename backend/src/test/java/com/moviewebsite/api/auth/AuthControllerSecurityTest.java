@@ -144,6 +144,12 @@ class AuthControllerSecurityTest {
         ReviewRepository reviewRepository() {
             return mock(ReviewRepository.class);
         }
+
+        @Bean
+        @Primary
+        com.moviewebsite.api.audit.repository.AdminAuditRepository adminAuditRepository() {
+            return mock(com.moviewebsite.api.audit.repository.AdminAuditRepository.class);
+        }
     }
 
     @Autowired

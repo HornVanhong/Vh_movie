@@ -26,6 +26,10 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import com.moviewebsite.api.admin.error.AdminConflictException;
+import com.moviewebsite.api.admin.error.UserNotFoundException;
+import com.moviewebsite.api.review.error.ReviewHiddenException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -223,6 +227,45 @@ public class GlobalExceptionHandler {
                         "REVIEW_NOT_FOUND",
                         ex.getMessage(),
                         request.getRequestURI()));
+    }
+
+    @ExceptionHandler(AdminConflictException.class)
+    public ResponseEntity<ErrorResponse> handleAdminConflict(
+            AdminConflictException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(
+                        HttpStatus.CONFLICT.value(), ex.getCode(), ex.getMessage(), request.getRequestURI()));
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotFound(
+            UserNotFoundException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(
+                        HttpStatus.NOT_FOUND.value(), "USER_NOT_FOUND", ex.getMessage(), request.getRequestURI()));
+    }
+
+    @ExceptionHandler(ReviewHiddenException.class)
+    public ResponseEntity<ErrorResponse> handleReviewHidden(
+            ReviewHiddenException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(
+                        HttpStatus.CONFLICT.value(), "REVIEW_HIDDEN", ex.getMessage(), request.getRequestURI()));
+    }
+
+    /** SPEC-006 §2.3: unsupported methods are a client error, not a 500 (FR-028, TC-090). */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED);
+        if (ex.getSupportedHttpMethods() != null && !ex.getSupportedHttpMethods().isEmpty()) {
+            builder.allow(ex.getSupportedHttpMethods().toArray(new org.springframework.http.HttpMethod[0]));
+        }
+        return builder.body(ErrorResponse.of(
+                HttpStatus.METHOD_NOT_ALLOWED.value(),
+                "METHOD_NOT_ALLOWED",
+                "HTTP method not supported for this path",
+                request.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)

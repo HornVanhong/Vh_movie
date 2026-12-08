@@ -2,6 +2,8 @@ package com.moviewebsite.api.user.repository;
 
 import com.moviewebsite.api.user.domain.UserAuthState;
 import com.moviewebsite.api.user.domain.UserEntity;
+import com.moviewebsite.api.user.domain.UserRole;
+import com.moviewebsite.api.user.domain.UserStatus;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,6 +18,10 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
     Optional<UserAuthState> findAuthStateById(@Param("id") UUID id);
 
     Optional<UserEntity> findByEmail(String email);
+
+    long countByStatus(UserStatus status);
+
+    long countByRole(UserRole role);
 
     boolean existsByEmail(String email);
 }
