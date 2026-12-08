@@ -4,7 +4,7 @@
 > **Amends (approved change requests):** FR-007, FR-008, FR-009 (OQ-FRD-022); FR-010, FR-011, FR-013, FR-022, FR-025, FR-026 (OQ-FRD-023); FR-018 (OQ-FRD-024); FR-027, FR-028 (OQ-FRD-025); NFR-006 (OQ-FRD-026); Data Requirements (OQ-FRD-027). Changes the behaviour in SPEC-004 (watchlist), SPEC-005 (reviews) and SPEC-006 (dashboard, moderation list, audit log, admin UI) as stated below; those SPECs are otherwise unchanged.
 > **Decisions:** PD-027–PD-043; OQ-FRD-028–OQ-FRD-032 defaults
 > **Author / role:** Claude / architect (`CHORE-021`)
-> **Status:** Draft (awaiting owner approval)
+> **Status:** Approved (owner, 2026-12-08, including A-1–A-6 and the recommended handling of Q-1)
 > **Last Updated:** 2026-12-08
 
 ---
@@ -606,7 +606,7 @@ Docs: `docs/architecture/openapi.yaml`, `docs/architecture/DATABASE-ERD.md`, `do
 
 ## 9. Open Questions
 
-Product questions are all resolved (PD-027–PD-043, OQ-FRD-028–OQ-FRD-032). These architect choices and one deployment risk need the owner's approval with this SPEC:
+Product questions are all resolved (PD-027–PD-043, OQ-FRD-028–OQ-FRD-032). The owner approved A-1–A-6 on 2026-12-08, and for Q-1 the recommendation: implement to 5 MB now and choose (a) or (b) in the deployment SPEC.
 
 - **A-1: New dependency.** TwelveMonkeys ImageIO `imageio-jpeg` and `imageio-webp` (BSD-3-Clause) to read WebP and CMYK JPEG. Without it, WebP uploads cannot be accepted as PD-033 requires.
 - **A-2: Stored format is always JPEG** (quality 0.85, RGB, alpha flattened onto black). This keeps stored size bounded and strips all metadata in one step. The trade-off is that transparent PNG/WebP artwork loses its transparency.

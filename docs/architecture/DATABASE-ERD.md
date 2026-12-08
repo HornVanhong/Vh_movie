@@ -1,6 +1,6 @@
 # Database Design, ERD, and Migration Specification
 
-> **Status:** `V1`–`V5` implemented (`SPEC-001`, `SPEC-003`–`SPEC-006`); `V6` proposed in `SPEC-007` (Admin Movie Catalogue, awaiting SPEC approval)
+> **Status:** `V1`–`V5` implemented (`SPEC-001`, `SPEC-003`–`SPEC-006`); `V6` specified in `SPEC-007` (Admin Movie Catalogue, approved 2026-12-08; implementing in CHORE-022)
 > **Engine:** PostgreSQL 16
 > **Migration Tool:** Flyway (`backend/src/main/resources/db/migration/`)
 > **Hibernate Mode:** `spring.jpa.hibernate.ddl-auto=validate`
