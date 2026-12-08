@@ -1,6 +1,8 @@
 package com.moviewebsite.api.watchlist.service;
 
 import com.moviewebsite.api.auth.error.InvalidCredentialsException;
+import com.moviewebsite.api.catalogue.dto.CatalogueMovieSummaryDto;
+import com.moviewebsite.api.catalogue.service.CatalogueService;
 import com.moviewebsite.api.common.dto.PagedResponse;
 import com.moviewebsite.api.movie.dto.MovieDetailDto;
 import com.moviewebsite.api.movie.error.InvalidMovieRequestException;
@@ -15,6 +17,8 @@ import com.moviewebsite.api.watchlist.error.WatchlistItemNotFoundException;
 import com.moviewebsite.api.watchlist.repository.WatchlistRepository;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -34,14 +38,17 @@ public class WatchlistService {
     private final WatchlistRepository watchlistRepository;
     private final UserRepository userRepository;
     private final MovieService movieService;
+    private final CatalogueService catalogueService;
 
     public WatchlistService(
             WatchlistRepository watchlistRepository,
             UserRepository userRepository,
-            MovieService movieService) {
+            MovieService movieService,
+            CatalogueService catalogueService) {
         this.watchlistRepository = watchlistRepository;
         this.userRepository = userRepository;
         this.movieService = movieService;
+        this.catalogueService = catalogueService;
     }
 
     @Transactional(readOnly = true)
@@ -56,11 +63,20 @@ public class WatchlistService {
         }
 
         Page<WatchlistItemEntity> pageResult =
-                watchlistRepository.findByUserIdOrderByCreatedAtDesc(
-                        userId, PageRequest.of(page - 1, size));
+                watchlistRepository.findVisibleByUserId(userId, PageRequest.of(page - 1, size));
+        Map<UUID, CatalogueMovieSummaryDto> catalogue = catalogueService.publishedSummaries(
+                pageResult.getContent().stream()
+                        .map(WatchlistItemEntity::getCatalogueMovieId)
+                        .filter(Objects::nonNull)
+                        .toList());
 
-        List<WatchlistItemDto> items =
-                pageResult.getContent().stream().map(WatchlistItemDto::from).toList();
+        // An entry archived between the page query and this lookup is skipped rather than shown stale.
+        List<WatchlistItemDto> items = pageResult.getContent().stream()
+                .filter(w -> w.getCatalogueMovieId() == null || catalogue.containsKey(w.getCatalogueMovieId()))
+                .map(w -> w.getCatalogueMovieId() == null
+                        ? WatchlistItemDto.from(w)
+                        : WatchlistItemDto.from(w, catalogue.get(w.getCatalogueMovieId())))
+                .toList();
         return new PagedResponse<>(
                 items,
                 page,
@@ -103,8 +119,45 @@ public class WatchlistService {
     @Transactional(readOnly = true)
     public WatchlistStatusDto getStatus(UUID userId, long tmdbMovieId) {
         validatePositiveMovieId(tmdbMovieId);
-        return new WatchlistStatusDto(
+        return WatchlistStatusDto.tmdb(
                 tmdbMovieId, watchlistRepository.existsByUserIdAndTmdbMovieId(userId, tmdbMovieId));
+    }
+
+    /** FR-040: published entries only; no snapshot is stored (the current entry is shown). */
+    @Transactional
+    public WatchlistItemDto addCatalogueMovie(UUID userId, UUID catalogueMovieId) {
+        catalogueService.requirePublished(catalogueMovieId);
+        if (watchlistRepository.existsByUserIdAndCatalogueMovieId(userId, catalogueMovieId)) {
+            throw new WatchlistAlreadyExistsException();
+        }
+        UserEntity user = userRepository
+                .findById(userId)
+                .orElseThrow(() -> new InvalidCredentialsException("Authentication required"));
+        WatchlistItemEntity entity =
+                WatchlistItemEntity.forCatalogueMovie(UUID.randomUUID(), user, catalogueMovieId, Instant.now());
+        try {
+            WatchlistItemEntity saved = watchlistRepository.saveAndFlush(entity);
+            return WatchlistItemDto.from(
+                    saved, catalogueService.publishedSummaries(List.of(catalogueMovieId)).get(catalogueMovieId));
+        } catch (DataIntegrityViolationException ex) {
+            throw new WatchlistAlreadyExistsException();
+        }
+    }
+
+    /** FR-042: a non-published entry gives 404, like an unknown one. */
+    @Transactional(readOnly = true)
+    public WatchlistStatusDto getCatalogueStatus(UUID userId, UUID catalogueMovieId) {
+        catalogueService.requirePublished(catalogueMovieId);
+        return WatchlistStatusDto.catalogue(
+                catalogueMovieId, watchlistRepository.existsByUserIdAndCatalogueMovieId(userId, catalogueMovieId));
+    }
+
+    @Transactional
+    public void removeCatalogueMovie(UUID userId, UUID catalogueMovieId) {
+        catalogueService.requirePublished(catalogueMovieId);
+        if (watchlistRepository.deleteByUserIdAndCatalogueMovieId(userId, catalogueMovieId) == 0) {
+            throw new WatchlistItemNotFoundException();
+        }
     }
 
     @Transactional

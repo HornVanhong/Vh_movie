@@ -49,6 +49,34 @@ public interface ReviewRepository extends JpaRepository<ReviewEntity, UUID> {
     Page<ReviewEntity> findPublicPage(
             @Param("tmdbMovieId") long tmdbMovieId, @Param("viewerId") UUID viewerId, Pageable pageable);
 
+    /** As {@link #summarizeByMovieId}, for a VH Movie catalogue entry (FR-041). */
+    @Query("""
+            SELECT COUNT(r) AS reviewCount, AVG(r.rating) AS averageRating
+              FROM ReviewEntity r
+             WHERE r.catalogueMovieId = :catalogueMovieId
+               AND r.visibility = com.moviewebsite.api.review.domain.ReviewVisibility.VISIBLE
+            """)
+    RatingAggregate summarizeByCatalogueMovieId(@Param("catalogueMovieId") UUID catalogueMovieId);
+
+    /** As {@link #findPublicPage}, for a VH Movie catalogue entry (FR-041, FR-025, FR-026). */
+    @Query(
+            value = """
+                    SELECT r FROM ReviewEntity r
+                    JOIN FETCH r.user
+                    WHERE r.catalogueMovieId = :catalogueMovieId
+                      AND (r.visibility = com.moviewebsite.api.review.domain.ReviewVisibility.VISIBLE OR r.user.id = :viewerId)
+                    ORDER BY r.updatedAt DESC
+                    """,
+            countQuery = """
+                    SELECT COUNT(r) FROM ReviewEntity r
+                    WHERE r.catalogueMovieId = :catalogueMovieId
+                      AND (r.visibility = com.moviewebsite.api.review.domain.ReviewVisibility.VISIBLE OR r.user.id = :viewerId)
+                    """)
+    Page<ReviewEntity> findPublicPageByCatalogueMovieId(
+            @Param("catalogueMovieId") UUID catalogueMovieId, @Param("viewerId") UUID viewerId, Pageable pageable);
+
+    boolean existsByUserIdAndCatalogueMovieId(UUID userId, UUID catalogueMovieId);
+
     /** Row lock for moderation so concurrent hide/restore requests serialize (SPEC-006 §2.7). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM ReviewEntity r JOIN FETCH r.user WHERE r.id = :id")
@@ -61,6 +89,7 @@ public interface ReviewRepository extends JpaRepository<ReviewEntity, UUID> {
                     JOIN FETCH r.user u
                     WHERE (:visibility IS NULL OR r.visibility = :visibility)
                       AND (:tmdbMovieId IS NULL OR r.tmdbMovieId = :tmdbMovieId)
+                      AND (:catalogueMovieId IS NULL OR r.catalogueMovieId = :catalogueMovieId)
                       AND (:authorId IS NULL OR u.id = :authorId)
                     ORDER BY r.updatedAt DESC, r.id
                     """,
@@ -68,11 +97,13 @@ public interface ReviewRepository extends JpaRepository<ReviewEntity, UUID> {
                     SELECT COUNT(r) FROM ReviewEntity r
                     WHERE (:visibility IS NULL OR r.visibility = :visibility)
                       AND (:tmdbMovieId IS NULL OR r.tmdbMovieId = :tmdbMovieId)
+                      AND (:catalogueMovieId IS NULL OR r.catalogueMovieId = :catalogueMovieId)
                       AND (:authorId IS NULL OR r.user.id = :authorId)
                     """)
     Page<ReviewEntity> adminSearch(
             @Param("visibility") ReviewVisibility visibility,
             @Param("tmdbMovieId") Long tmdbMovieId,
+            @Param("catalogueMovieId") UUID catalogueMovieId,
             @Param("authorId") UUID authorId,
             Pageable pageable);
 

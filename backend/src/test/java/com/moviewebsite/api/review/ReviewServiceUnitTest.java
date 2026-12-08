@@ -51,7 +51,8 @@ class ReviewServiceUnitTest {
         reviewRepository = mock(ReviewRepository.class);
         userRepository = mock(UserRepository.class);
         movieService = mock(MovieService.class);
-        reviewService = new ReviewService(reviewRepository, userRepository, movieService);
+        reviewService = new ReviewService(reviewRepository, userRepository, movieService,
+                mock(com.moviewebsite.api.catalogue.service.CatalogueService.class));
 
         ownerId = UUID.randomUUID();
         otherId = UUID.randomUUID();

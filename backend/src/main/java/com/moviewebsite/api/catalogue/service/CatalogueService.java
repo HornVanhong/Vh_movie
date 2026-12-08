@@ -67,6 +67,44 @@ public class CatalogueService {
                 .orElseThrow(CatalogueMovieNotFoundException::new);
     }
 
+    /** True only for an existing {@code PUBLISHED} entry (FR-042 checks on reviews). */
+    public boolean isPublished(UUID id) {
+        return movies.findStatusById(id).map(s -> s == CatalogueMovieStatus.PUBLISHED).orElse(false);
+    }
+
+    /** Card data of the given entries that are {@code PUBLISHED}, by ID (watchlist rows, FR-040). */
+    public Map<UUID, CatalogueMovieSummaryDto> publishedSummaries(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        List<CatalogueMovieEntity> published = movies.findAllById(ids).stream()
+                .filter(m -> m.getStatus() == CatalogueMovieStatus.PUBLISHED)
+                .toList();
+        return summaries(published).stream()
+                .collect(Collectors.toMap(CatalogueMovieSummaryDto::id, Function.identity()));
+    }
+
+    /** Entries of any status by ID (admin moderation view, FR-022). */
+    public Map<UUID, CatalogueMovieEntity> entries(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return movies.findAllById(ids).stream()
+                .collect(Collectors.toMap(CatalogueMovieEntity::getId, Function.identity()));
+    }
+
+    /** Dashboard counts (FR-018 amended); a status with no entries counts as zero. */
+    public Map<CatalogueMovieStatus, Long> countsByStatus() {
+        Map<CatalogueMovieStatus, Long> counts = new java.util.EnumMap<>(CatalogueMovieStatus.class);
+        for (CatalogueMovieStatus status : CatalogueMovieStatus.values()) {
+            counts.put(status, 0L);
+        }
+        for (Object[] row : movies.countByStatus()) {
+            counts.put((CatalogueMovieStatus) row[0], ((Number) row[1]).longValue());
+        }
+        return counts;
+    }
+
     /** {@code query == null}: homepage list. Otherwise the search block (SPEC-007 §2.9). */
     public CatalogueMovieListResponse list(String query, Integer year, int limit) {
         if (limit < 1 || limit > MAX_LIMIT) {

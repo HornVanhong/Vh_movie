@@ -143,6 +143,17 @@ public abstract class AdminIntegrationTestBase {
         return id;
     }
 
+    protected UUID insertCatalogueReview(UUID userId, UUID movieId, int rating, String content, boolean hidden) {
+        UUID id = UUID.randomUUID();
+        Timestamp now = Timestamp.from(Instant.now());
+        jdbc.update(
+                "INSERT INTO reviews (id, user_id, catalogue_movie_id, rating, content, created_at, updated_at,"
+                        + " visibility, hidden_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                id, userId, movieId, (short) rating, content, now, now,
+                hidden ? "HIDDEN" : "VISIBLE", hidden ? now : null);
+        return id;
+    }
+
     /** Creates a draft through the admin API and returns its ID. */
     protected UUID createMovie(Session admin, String title) throws Exception {
         MvcResult res = mockMvc.perform(admin.apply(MockMvcRequestBuilders.post("/api/v1/admin/movies"))

@@ -52,4 +52,30 @@ class AdminDashboardIT extends AdminIntegrationTestBase {
                 .andExpect(jsonPath("$.watchlistItems").value(0))
                 .andExpect(jsonPath("$.usersWithWatchlistItems").value(0));
     }
+
+    @Test
+    void catalogueCountsByStatus_TC123() throws Exception {
+        Session admin = adminSession("movie.counter@example.com");
+        mockMvc.perform(admin.apply(get("/api/v1/admin/dashboard/summary")))
+                .andExpect(jsonPath("$.publishedMovies").value(0))
+                .andExpect(jsonPath("$.draftMovies").value(0))
+                .andExpect(jsonPath("$.archivedMovies").value(0));
+
+        UUID ann = insertUser("ann.c@example.com", "USER", "ACTIVE");
+        insertReview(ann, 550L, 5, "a", false, Instant.now());
+        insertWatchlistItem(ann, 550L);
+        insertCatalogueMovie("P1", "PUBLISHED");
+        insertCatalogueMovie("P2", "PUBLISHED");
+        insertCatalogueMovie("D1", "DRAFT");
+        insertCatalogueMovie("A1", "ARCHIVED");
+
+        mockMvc.perform(admin.apply(get("/api/v1/admin/dashboard/summary")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalUsers").value(2))
+                .andExpect(jsonPath("$.totalReviews").value(1))
+                .andExpect(jsonPath("$.watchlistItems").value(1))
+                .andExpect(jsonPath("$.publishedMovies").value(2))
+                .andExpect(jsonPath("$.draftMovies").value(1))
+                .andExpect(jsonPath("$.archivedMovies").value(1));
+    }
 }

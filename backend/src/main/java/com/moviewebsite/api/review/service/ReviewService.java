@@ -1,6 +1,7 @@
 package com.moviewebsite.api.review.service;
 
 import com.moviewebsite.api.auth.error.InvalidCredentialsException;
+import com.moviewebsite.api.catalogue.service.CatalogueService;
 import com.moviewebsite.api.common.dto.PagedResponse;
 import com.moviewebsite.api.movie.error.InvalidMovieRequestException;
 import com.moviewebsite.api.movie.service.MovieService;
@@ -19,6 +20,7 @@ import com.moviewebsite.api.user.repository.UserRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -36,20 +38,46 @@ public class ReviewService {
     private final ReviewRepository reviewRepository;
     private final UserRepository userRepository;
     private final MovieService movieService;
+    private final CatalogueService catalogueService;
 
     public ReviewService(
             ReviewRepository reviewRepository,
             UserRepository userRepository,
-            MovieService movieService) {
+            MovieService movieService,
+            CatalogueService catalogueService) {
         this.reviewRepository = reviewRepository;
         this.userRepository = userRepository;
         this.movieService = movieService;
+        this.catalogueService = catalogueService;
     }
 
     @Transactional(readOnly = true)
     public MovieReviewsResponseDto listMovieReviews(
             long tmdbMovieId, UUID currentUserId, int page, int size) {
         validatePositiveMovieId(tmdbMovieId);
+        return listReviews(
+                reviewRepository.summarizeByMovieId(tmdbMovieId),
+                pageable -> reviewRepository.findPublicPage(tmdbMovieId, currentUserId, pageable),
+                currentUserId, page, size);
+    }
+
+    /** FR-041: reviews of a published catalogue entry; any other entry is 404 (FR-042). */
+    @Transactional(readOnly = true)
+    public MovieReviewsResponseDto listCatalogueReviews(
+            UUID catalogueMovieId, UUID currentUserId, int page, int size) {
+        catalogueService.requirePublished(catalogueMovieId);
+        return listReviews(
+                reviewRepository.summarizeByCatalogueMovieId(catalogueMovieId),
+                pageable -> reviewRepository.findPublicPageByCatalogueMovieId(catalogueMovieId, currentUserId, pageable),
+                currentUserId, page, size);
+    }
+
+    private MovieReviewsResponseDto listReviews(
+            RatingAggregate summary,
+            Function<PageRequest, Page<ReviewEntity>> pageQuery,
+            UUID currentUserId,
+            int page,
+            int size) {
         if (page < 1 || page > MAX_PAGE) {
             throw new InvalidMovieRequestException(
                     "VALIDATION_ERROR", "page must be between 1 and " + MAX_PAGE);
@@ -59,16 +87,13 @@ public class ReviewService {
                     "VALIDATION_ERROR", "size must be between 1 and " + MAX_PAGE_SIZE);
         }
 
-        RatingAggregate summary = reviewRepository.summarizeByMovieId(tmdbMovieId);
         long count = summary != null ? summary.getReviewCount() : 0L;
         Double average =
                 (count > 0 && summary != null && summary.getAverageRating() != null)
                         ? Math.round(summary.getAverageRating() * 10.0) / 10.0
                         : null;
 
-        Page<ReviewEntity> pageResult =
-                reviewRepository.findPublicPage(
-                        tmdbMovieId, currentUserId, PageRequest.of(page - 1, size));
+        Page<ReviewEntity> pageResult = pageQuery.apply(PageRequest.of(page - 1, size));
 
         List<ReviewDto> items =
                 pageResult.getContent().stream()
@@ -119,6 +144,26 @@ public class ReviewService {
         }
     }
 
+    /** FR-041: one review per user per published catalogue entry. */
+    @Transactional
+    public ReviewDto createCatalogueReview(UUID userId, UUID catalogueMovieId, CreateReviewRequest request) {
+        catalogueService.requirePublished(catalogueMovieId);
+        if (reviewRepository.existsByUserIdAndCatalogueMovieId(userId, catalogueMovieId)) {
+            throw new ReviewAlreadyExistsException();
+        }
+        UserEntity author = userRepository
+                .findById(userId)
+                .orElseThrow(() -> new InvalidCredentialsException("Authentication required"));
+        ReviewEntity entity = ReviewEntity.forCatalogueMovie(
+                UUID.randomUUID(), author, catalogueMovieId, request.rating().shortValue(), request.content(),
+                Instant.now());
+        try {
+            return ReviewDto.from(reviewRepository.saveAndFlush(entity), userId);
+        } catch (DataIntegrityViolationException ex) {
+            throw new ReviewAlreadyExistsException();
+        }
+    }
+
     @Transactional
     public ReviewDto updateReview(UUID userId, UUID reviewId, UpdateReviewRequest request) {
         ReviewEntity review =
@@ -129,6 +174,7 @@ public class ReviewService {
         if (!review.getUser().getId().equals(userId)) {
             throw new AccessDeniedException("You do not have permission to edit this review");
         }
+        requireMovieVisible(review);
         if (review.isHidden()) {
             // OQ-FRD-017: content cannot change while hidden; deleting stays allowed.
             throw new ReviewHiddenException();
@@ -166,8 +212,19 @@ public class ReviewService {
         if (!review.getUser().getId().equals(userId)) {
             throw new AccessDeniedException("You do not have permission to delete this review");
         }
+        requireMovieVisible(review);
 
         reviewRepository.delete(review);
+    }
+
+    /**
+     * FR-042 / OQ-FRD-023: a review of a catalogue entry that is not {@code PUBLISHED} cannot be
+     * edited or deleted by its author; it answers 404 (checked after ownership, before REVIEW_HIDDEN).
+     */
+    private void requireMovieVisible(ReviewEntity review) {
+        if (review.getCatalogueMovieId() != null && !catalogueService.isPublished(review.getCatalogueMovieId())) {
+            throw new ReviewNotFoundException(review.getId());
+        }
     }
 
     private void validatePositiveMovieId(long tmdbMovieId) {

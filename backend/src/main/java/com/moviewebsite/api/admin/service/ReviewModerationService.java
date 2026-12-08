@@ -1,5 +1,11 @@
 package com.moviewebsite.api.admin.service;
 
+import java.util.stream.Collectors;
+import java.util.Objects;
+import java.util.Map;
+import java.util.List;
+import com.moviewebsite.api.catalogue.service.CatalogueService;
+import com.moviewebsite.api.catalogue.domain.CatalogueMovieEntity;
 import com.moviewebsite.api.admin.dto.AdminReviewDto;
 import com.moviewebsite.api.admin.dto.ReviewVisibilityFilter;
 import com.moviewebsite.api.admin.dto.UpdateReviewVisibilityRequest;
@@ -28,24 +34,35 @@ public class ReviewModerationService {
     private final ReviewRepository reviewRepository;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
+    private final CatalogueService catalogueService;
 
     public ReviewModerationService(
-            ReviewRepository reviewRepository, UserRepository userRepository, AuditLogService auditLogService) {
+            ReviewRepository reviewRepository,
+            UserRepository userRepository,
+            AuditLogService auditLogService,
+            CatalogueService catalogueService) {
         this.reviewRepository = reviewRepository;
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
+        this.catalogueService = catalogueService;
     }
 
     @Transactional(readOnly = true)
     public PagedResponse<AdminReviewDto> search(
-            ReviewVisibilityFilter visibility, Long tmdbMovieId, UUID authorId, int page, int size) {
+            ReviewVisibilityFilter visibility, Long tmdbMovieId, UUID catalogueMovieId, UUID authorId,
+            int page, int size) {
         if (tmdbMovieId != null && tmdbMovieId <= 0) {
             throw new InvalidMovieRequestException("VALIDATION_ERROR", "tmdbMovieId must be positive");
         }
+        if (tmdbMovieId != null && catalogueMovieId != null) {
+            throw new InvalidMovieRequestException(
+                    "VALIDATION_ERROR", "Filter by tmdbMovieId or catalogueMovieId, not both");
+        }
         Page<ReviewEntity> result = reviewRepository.adminSearch(
-                visibility == null ? null : visibility.toVisibility(), tmdbMovieId, authorId, PageParams.of(page, size));
+                visibility == null ? null : visibility.toVisibility(), tmdbMovieId, catalogueMovieId, authorId,
+                PageParams.of(page, size));
         return new PagedResponse<>(
-                result.getContent().stream().map(AdminReviewDto::from).toList(),
+                toDtos(result.getContent()),
                 page, size, result.getTotalElements(), result.getTotalPages());
     }
 
@@ -71,6 +88,17 @@ public class ReviewModerationService {
                 request.reason(),
                 before.name(),
                 request.visibility().name());
-        return AdminReviewDto.from(review);
+        return toDtos(List.of(review)).get(0);
+    }
+
+    /** One batched lookup of the catalogue entries behind the reviews (any status). */
+    private List<AdminReviewDto> toDtos(List<ReviewEntity> reviews) {
+        Map<UUID, CatalogueMovieEntity> entries = catalogueService.entries(reviews.stream()
+                .map(ReviewEntity::getCatalogueMovieId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet()));
+        return reviews.stream()
+                .map(r -> AdminReviewDto.from(r, r.getCatalogueMovieId() == null ? null : entries.get(r.getCatalogueMovieId())))
+                .toList();
     }
 }

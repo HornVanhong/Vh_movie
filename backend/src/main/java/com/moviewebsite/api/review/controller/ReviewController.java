@@ -2,6 +2,7 @@ package com.moviewebsite.api.review.controller;
 
 import com.moviewebsite.api.auth.error.InvalidCredentialsException;
 import com.moviewebsite.api.auth.security.AuthenticatedUser;
+import com.moviewebsite.api.catalogue.service.CatalogueIds;
 import com.moviewebsite.api.review.dto.CreateReviewRequest;
 import com.moviewebsite.api.review.dto.MovieReviewsResponseDto;
 import com.moviewebsite.api.review.dto.ReviewDto;
@@ -51,6 +52,27 @@ public class ReviewController {
             @Valid @RequestBody CreateReviewRequest request) {
         ReviewDto created =
                 reviewService.createReview(requireUserId(principal), tmdbMovieId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @GetMapping("/catalogue/movies/{catalogueMovieId}/reviews")
+    public ResponseEntity<MovieReviewsResponseDto> listCatalogueReviews(
+            @PathVariable String catalogueMovieId,
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        UUID currentUserId = principal != null ? principal.userId() : null;
+        return ResponseEntity.ok(reviewService.listCatalogueReviews(
+                CatalogueIds.parseMovieId(catalogueMovieId), currentUserId, page, size));
+    }
+
+    @PostMapping("/catalogue/movies/{catalogueMovieId}/reviews")
+    public ResponseEntity<ReviewDto> createCatalogueReview(
+            @PathVariable String catalogueMovieId,
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @Valid @RequestBody CreateReviewRequest request) {
+        ReviewDto created = reviewService.createCatalogueReview(
+                requireUserId(principal), CatalogueIds.parseMovieId(catalogueMovieId), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 

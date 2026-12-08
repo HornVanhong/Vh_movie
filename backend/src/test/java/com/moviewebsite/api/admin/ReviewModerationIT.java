@@ -130,4 +130,43 @@ class ReviewModerationIT extends AdminIntegrationTestBase {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(Map.of("visibility", visibility, "reason", reason))));
     }
+
+    @Test
+    void catalogueFilterAndFields_TC125() throws Exception {
+        UUID entry = insertCatalogueMovie("Night Owl", "ARCHIVED");
+        UUID other = insertCatalogueMovie("Day One", "PUBLISHED");
+        UUID onEntry = insertCatalogueReview(ann, entry, 4, "Catalogue review", false);
+        insertCatalogueReview(bob, other, 2, "Other entry", false);
+        insertReview(bob, 550L, 3, "TMDB review", false, base);
+
+        mockMvc.perform(admin.apply(get("/api/v1/admin/reviews").param("catalogueMovieId", entry.toString())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(onEntry.toString()))
+                .andExpect(jsonPath("$.items[0].movieSource").value("CATALOGUE"))
+                .andExpect(jsonPath("$.items[0].catalogueMovieId").value(entry.toString()))
+                .andExpect(jsonPath("$.items[0].catalogueMovieTitle").value("Night Owl"))
+                .andExpect(jsonPath("$.items[0].catalogueMovieStatus").value("ARCHIVED"))
+                .andExpect(jsonPath("$.items[0].tmdbMovieId").doesNotExist());
+
+        mockMvc.perform(admin.apply(get("/api/v1/admin/reviews").param("tmdbMovieId", "550")))
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].movieSource").value("TMDB"))
+                .andExpect(jsonPath("$.items[0].tmdbMovieId").value(550))
+                .andExpect(jsonPath("$.items[0].catalogueMovieId").doesNotExist())
+                .andExpect(jsonPath("$.items[0].catalogueMovieTitle").doesNotExist());
+
+        mockMvc.perform(admin.apply(get("/api/v1/admin/reviews")
+                        .param("tmdbMovieId", "550").param("catalogueMovieId", entry.toString())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+
+        // Hide works on a review of an archived entry (OQ-FRD-031) and keeps the catalogue fields.
+        mockMvc.perform(admin.apply(patch("/api/v1/admin/reviews/" + onEntry + "/visibility"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"visibility\":\"HIDDEN\",\"reason\":\"Spoilers\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.catalogueMovieTitle").value("Night Owl"))
+                .andExpect(jsonPath("$.visibility").value("HIDDEN"));
+    }
 }

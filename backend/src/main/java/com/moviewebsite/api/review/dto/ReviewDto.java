@@ -1,5 +1,6 @@
 package com.moviewebsite.api.review.dto;
 
+import com.moviewebsite.api.common.dto.MovieSource;
 import com.moviewebsite.api.review.domain.ReviewEntity;
 import java.time.Instant;
 import java.util.UUID;
@@ -11,7 +12,9 @@ import java.util.UUID;
  */
 public record ReviewDto(
         UUID id,
-        long tmdbMovieId,
+        MovieSource movieSource,
+        Long tmdbMovieId,
+        UUID catalogueMovieId,
         String authorDisplayName,
         int rating,
         String content,
@@ -24,7 +27,9 @@ public record ReviewDto(
         boolean owner = currentUserId != null && entity.getUser().getId().equals(currentUserId);
         return new ReviewDto(
                 entity.getId(),
+                MovieSource.of(entity.getTmdbMovieId()),
                 entity.getTmdbMovieId(),
+                entity.getCatalogueMovieId(),
                 entity.getUser().getDisplayName(),
                 entity.getRating(),
                 entity.getContent(),

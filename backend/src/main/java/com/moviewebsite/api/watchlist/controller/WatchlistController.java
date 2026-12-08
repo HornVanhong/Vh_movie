@@ -2,6 +2,7 @@ package com.moviewebsite.api.watchlist.controller;
 
 import com.moviewebsite.api.auth.error.InvalidCredentialsException;
 import com.moviewebsite.api.auth.security.AuthenticatedUser;
+import com.moviewebsite.api.catalogue.service.CatalogueIds;
 import com.moviewebsite.api.common.dto.PagedResponse;
 import com.moviewebsite.api.watchlist.dto.AddWatchlistRequest;
 import com.moviewebsite.api.watchlist.dto.WatchlistItemDto;
@@ -44,8 +45,10 @@ public class WatchlistController {
     public ResponseEntity<WatchlistItemDto> addToWatchlist(
             @AuthenticationPrincipal AuthenticatedUser principal,
             @Valid @RequestBody AddWatchlistRequest request) {
-        WatchlistItemDto created =
-                watchlistService.addToWatchlist(requireUserId(principal), request.tmdbMovieId());
+        UUID userId = requireUserId(principal);
+        WatchlistItemDto created = request.catalogueMovieId() != null
+                ? watchlistService.addCatalogueMovie(userId, request.catalogueMovieId())
+                : watchlistService.addToWatchlist(userId, request.tmdbMovieId());
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -61,6 +64,22 @@ public class WatchlistController {
             @AuthenticationPrincipal AuthenticatedUser principal,
             @PathVariable long tmdbMovieId) {
         watchlistService.removeFromWatchlist(requireUserId(principal), tmdbMovieId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/catalogue/{catalogueMovieId}/status")
+    public ResponseEntity<WatchlistStatusDto> getCatalogueWatchlistStatus(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable String catalogueMovieId) {
+        return ResponseEntity.ok(watchlistService.getCatalogueStatus(
+                requireUserId(principal), CatalogueIds.parseMovieId(catalogueMovieId)));
+    }
+
+    @DeleteMapping("/catalogue/{catalogueMovieId}")
+    public ResponseEntity<Void> removeCatalogueMovie(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable String catalogueMovieId) {
+        watchlistService.removeCatalogueMovie(requireUserId(principal), CatalogueIds.parseMovieId(catalogueMovieId));
         return ResponseEntity.noContent().build();
     }
 

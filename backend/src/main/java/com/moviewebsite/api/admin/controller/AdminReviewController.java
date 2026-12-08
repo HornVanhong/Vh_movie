@@ -35,10 +35,11 @@ public class AdminReviewController {
     public ResponseEntity<PagedResponse<AdminReviewDto>> search(
             @RequestParam(defaultValue = "ALL") ReviewVisibilityFilter visibility,
             @RequestParam(required = false) Long tmdbMovieId,
+            @RequestParam(required = false) UUID catalogueMovieId,
             @RequestParam(required = false) UUID authorId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ResponseEntity.ok(moderationService.search(visibility, tmdbMovieId, authorId, page, size));
+        return ResponseEntity.ok(moderationService.search(visibility, tmdbMovieId, catalogueMovieId, authorId, page, size));
     }
 
     @PatchMapping("/{reviewId}/visibility")

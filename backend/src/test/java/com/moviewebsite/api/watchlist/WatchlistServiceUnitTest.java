@@ -42,7 +42,8 @@ class WatchlistServiceUnitTest {
         watchlistRepository = mock(WatchlistRepository.class);
         userRepository = mock(UserRepository.class);
         movieService = mock(MovieService.class);
-        watchlistService = new WatchlistService(watchlistRepository, userRepository, movieService);
+        watchlistService = new WatchlistService(watchlistRepository, userRepository, movieService,
+                mock(com.moviewebsite.api.catalogue.service.CatalogueService.class));
         userId = UUID.randomUUID();
         user = new UserEntity(
                 userId,

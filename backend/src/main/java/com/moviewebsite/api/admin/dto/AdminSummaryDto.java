@@ -13,4 +13,7 @@ public record AdminSummaryDto(
         long hiddenReviews,
         long watchlistItems,
         long usersWithWatchlistItems,
+        long publishedMovies,
+        long draftMovies,
+        long archivedMovies,
         Instant generatedAt) {}
