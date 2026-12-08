@@ -1,16 +1,22 @@
 package com.moviewebsite.api.admin;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.moviewebsite.api.auth.security.AuthCookieService;
 import com.moviewebsite.api.auth.security.JwtService;
 import com.moviewebsite.api.support.AdminIntegrationTestBase;
+import com.moviewebsite.api.support.AuthTestClient;
 import com.moviewebsite.api.support.AuthTestClient.Session;
 import com.moviewebsite.api.user.domain.UserRole;
 import jakarta.servlet.http.Cookie;
 import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -18,10 +24,14 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 /** FR-016 / FR-021 / NFR-002: who may call the admin API (TC-066, TC-067, TC-068, TC-079). */
 class AdminAccessIT extends AdminIntegrationTestBase {
 
-    /** Admin read endpoints; write endpoints are covered in AdminWriteAccessIT once they exist. */
     static final List<String> READ_PATHS = List.of(
             "/api/v1/admin/dashboard/summary",
+            "/api/v1/admin/users",
             "/api/v1/admin/audit-log");
+
+    /** Admin writes as (path template, JSON body); %s is replaced by a real target ID. */
+    static final List<String[]> WRITES = List.<String[]>of(
+            new String[] {"/api/v1/admin/users/%s/status", "{\"status\":\"SUSPENDED\",\"reason\":\"Spam\"}"});
 
     @Autowired
     private JwtService jwtService;
@@ -56,6 +66,60 @@ class AdminAccessIT extends AdminIntegrationTestBase {
     }
 
     @Test
+    void anonymousGets401OnEveryAdminWrite_TC066() throws Exception {
+        UUID target = insertUser("target.anon@example.com", "USER", "ACTIVE");
+        String csrf = csrfToken();
+        for (String[] write : WRITES) {
+            mockMvc.perform(patch(write[0].formatted(target))
+                            .cookie(new Cookie("XSRF-TOKEN", csrf))
+                            .header("X-CSRF-TOKEN", csrf)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(write[1]))
+                    .andExpect(status().isUnauthorized());
+        }
+        assertTargetUntouched(target);
+    }
+
+    @Test
+    void activeUserGets403OnEveryAdminWriteAndNothingChanges_TC067() throws Exception {
+        Session user = userSession("plain.writer@example.com");
+        UUID target = insertUser("target.user@example.com", "USER", "ACTIVE");
+        for (String[] write : WRITES) {
+            mockMvc.perform(user.apply(patch(write[0].formatted(target)))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(write[1]))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        }
+        assertTargetUntouched(target);
+    }
+
+    @Test
+    void adminWriteWithoutValidCsrfIs403AndNothingChanges_TC069() throws Exception {
+        Session admin = adminSession("csrf.admin@example.com");
+        UUID target = insertUser("target.csrf@example.com", "USER", "ACTIVE");
+        for (String[] write : WRITES) {
+            String path = write[0].formatted(target);
+            // No header at all.
+            mockMvc.perform(patch(path)
+                            .cookie(new Cookie(AuthCookieService.ACCESS_COOKIE_NAME, admin.accessToken()),
+                                    new Cookie("XSRF-TOKEN", admin.csrfToken()))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(write[1]))
+                    .andExpect(status().isForbidden());
+            // Wrong header value.
+            mockMvc.perform(patch(path)
+                            .cookie(new Cookie(AuthCookieService.ACCESS_COOKIE_NAME, admin.accessToken()),
+                                    new Cookie("XSRF-TOKEN", admin.csrfToken()))
+                            .header("X-CSRF-TOKEN", "wrong-token")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(write[1]))
+                    .andExpect(status().isForbidden());
+        }
+        assertTargetUntouched(target);
+    }
+
+    @Test
     void storedRoleDecidesNotTheTokenClaim_TC079() throws Exception {
         // Stored USER, token claims ADMIN -> 403.
         userSession("claims.admin@example.com");
@@ -73,6 +137,18 @@ class AdminAccessIT extends AdminIntegrationTestBase {
         jdbc.update("UPDATE users SET status = 'SUSPENDED' WHERE email = ?", "promoted@example.com");
         mockMvc.perform(withAccess(get("/api/v1/admin/audit-log"), promoted.accessToken()))
                 .andExpect(status().isUnauthorized());
+    }
+
+    private void assertTargetUntouched(UUID target) {
+        assertThat(jdbc.queryForObject("SELECT status FROM users WHERE id = ?", String.class, target))
+                .isEqualTo("ACTIVE");
+        assertThat(auditCount()).isZero();
+    }
+
+    private String csrfToken() throws Exception {
+        return AuthTestClient.cookieValue(
+                mockMvc.perform(get("/api/v1/auth/csrf")).andReturn().getResponse().getHeaders(HttpHeaders.SET_COOKIE),
+                "XSRF-TOKEN");
     }
 
     private static MockHttpServletRequestBuilder withAccess(MockHttpServletRequestBuilder b, String token) {
