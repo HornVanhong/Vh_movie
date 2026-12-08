@@ -1,5 +1,6 @@
 package com.moviewebsite.api.auth.service;
 
+import com.moviewebsite.api.common.util.EmailNormalizer;
 import com.moviewebsite.api.auth.domain.RefreshTokenEntity;
 import com.moviewebsite.api.auth.dto.LoginRequest;
 import com.moviewebsite.api.auth.dto.RegisterRequest;
@@ -13,7 +14,6 @@ import com.moviewebsite.api.user.domain.UserStatus;
 import com.moviewebsite.api.user.dto.UserProfileDto;
 import com.moviewebsite.api.user.repository.UserRepository;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -170,6 +170,6 @@ public class AuthService {
     }
 
     private String normalizeEmail(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
+        return EmailNormalizer.normalize(email);
     }
 }

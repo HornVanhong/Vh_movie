@@ -10,6 +10,7 @@ import com.moviewebsite.api.review.dto.MovieReviewsResponseDto;
 import com.moviewebsite.api.review.dto.ReviewDto;
 import com.moviewebsite.api.review.dto.UpdateReviewRequest;
 import com.moviewebsite.api.review.error.ReviewAlreadyExistsException;
+import com.moviewebsite.api.review.error.ReviewHiddenException;
 import com.moviewebsite.api.review.error.ReviewNotFoundException;
 import com.moviewebsite.api.review.repository.ReviewRepository;
 import com.moviewebsite.api.review.repository.ReviewRepository.RatingAggregate;
@@ -66,8 +67,8 @@ public class ReviewService {
                         : null;
 
         Page<ReviewEntity> pageResult =
-                reviewRepository.findByTmdbMovieIdWithUserOrderByUpdatedAtDesc(
-                        tmdbMovieId, PageRequest.of(page - 1, size));
+                reviewRepository.findPublicPage(
+                        tmdbMovieId, currentUserId, PageRequest.of(page - 1, size));
 
         List<ReviewDto> items =
                 pageResult.getContent().stream()
@@ -127,6 +128,10 @@ public class ReviewService {
 
         if (!review.getUser().getId().equals(userId)) {
             throw new AccessDeniedException("You do not have permission to edit this review");
+        }
+        if (review.isHidden()) {
+            // OQ-FRD-017: content cannot change while hidden; deleting stays allowed.
+            throw new ReviewHiddenException();
         }
 
         if (request.getRating() == null && !request.isContentProvided()) {

@@ -13,13 +13,13 @@ export function Footer() {
             <Film className="h-4 w-4 text-red-500" aria-hidden="true" />
             <span>{APP_NAME}</span>
           </div>
-          <p className="max-w-md text-xs text-zinc-400">
+          <p className="max-w-md text-xs text-zinc-400 md:max-w-xs lg:max-w-md">
             {TMDB_ATTRIBUTION_NOTICE}
           </p>
         </div>
 
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
-          <div className="flex items-center gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
             <Link href="/" className="hover:text-white">
               Home
             </Link>
@@ -28,6 +28,9 @@ export function Footer() {
             </Link>
             <Link href="/search" className="hover:text-white">
               Search
+            </Link>
+            <Link href="/help" className="hover:text-white">
+              Help
             </Link>
           </div>
           {/* Official TMDB "Alt short (blue)" logo, unmodified, from

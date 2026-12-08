@@ -77,6 +77,13 @@ class AuthControllerSecurityTest {
                 return entity;
             });
             when(repo.findById(any(UUID.class))).thenAnswer(inv -> Optional.ofNullable(users.get(inv.getArgument(0))));
+            // FR-021: the JWT filter reads the stored role and status on every request.
+            when(repo.findAuthStateById(any(UUID.class))).thenAnswer(inv -> Optional
+                    .ofNullable(users.get(inv.getArgument(0)))
+                    .map(u -> new com.moviewebsite.api.user.domain.UserAuthState() {
+                        public com.moviewebsite.api.user.domain.UserRole getRole() { return u.getRole(); }
+                        public com.moviewebsite.api.user.domain.UserStatus getStatus() { return u.getStatus(); }
+                    }));
             when(repo.findByEmail(any(String.class))).thenAnswer(inv -> {
                 String email = inv.getArgument(0);
                 return users.values().stream().filter(u -> u.getEmail().equals(email)).findFirst();
@@ -136,6 +143,12 @@ class AuthControllerSecurityTest {
         @Primary
         ReviewRepository reviewRepository() {
             return mock(ReviewRepository.class);
+        }
+
+        @Bean
+        @Primary
+        com.moviewebsite.api.audit.repository.AdminAuditRepository adminAuditRepository() {
+            return mock(com.moviewebsite.api.audit.repository.AdminAuditRepository.class);
         }
     }
 

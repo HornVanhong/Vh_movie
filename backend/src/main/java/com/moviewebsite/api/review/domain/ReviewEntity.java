@@ -3,6 +3,8 @@ package com.moviewebsite.api.review.domain;
 import com.moviewebsite.api.user.domain.UserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -11,7 +13,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Persistence entity mapping {@code reviews} managed by Flyway V4. */
+/** Persistence entity mapping {@code reviews} (Flyway V4; moderation columns added in V5). */
 @Entity
 @Table(name = "reviews")
 public class ReviewEntity {
@@ -37,6 +39,17 @@ public class ReviewEntity {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private ReviewVisibility visibility = ReviewVisibility.VISIBLE;
+
+    @Column(name = "hidden_at")
+    private Instant hiddenAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hidden_by_user_id")
+    private UserEntity hiddenBy;
 
     protected ReviewEntity() {}
 
@@ -95,5 +108,35 @@ public class ReviewEntity {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public ReviewVisibility getVisibility() {
+        return visibility;
+    }
+
+    public Instant getHiddenAt() {
+        return hiddenAt;
+    }
+
+    public UserEntity getHiddenBy() {
+        return hiddenBy;
+    }
+
+    public boolean isHidden() {
+        return visibility == ReviewVisibility.HIDDEN;
+    }
+
+    /** Hides the review; rating, content and {@code updatedAt} are left unchanged (SPEC-006 §2.7). */
+    public void hide(UserEntity moderator, Instant at) {
+        this.visibility = ReviewVisibility.HIDDEN;
+        this.hiddenAt = at;
+        this.hiddenBy = moderator;
+    }
+
+    /** Makes the review public again and clears the moderation fields (SPEC-006 §2.7). */
+    public void restore() {
+        this.visibility = ReviewVisibility.VISIBLE;
+        this.hiddenAt = null;
+        this.hiddenBy = null;
     }
 }

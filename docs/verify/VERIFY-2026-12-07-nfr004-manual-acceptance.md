@@ -4,8 +4,10 @@
 > **Requirement IDs:** NFR-004 (TC-006, TC-007, TC-011, TC-013, TC-047–TC-053)
 > **SPEC:** SPEC-001, SPEC-002, SPEC-003, SPEC-004, SPEC-005
 > **Tasks:** CHORE-011 (checklist), BUG-001–BUG-007 (fixes)
-> **Verifier:** AI verifier (agent pre-check). **Owner manual review: pending.**
-> **Result:** **Awaiting owner final review.** All 7 findings from revision 1 (F-1–F-7) are fixed, covered by regression tests, and re-checked by the agent. `NFR-004` stays **`Approved`**. It is **not** `Verified`.
+> **Verifier:** AI verifier (agent pre-check); owner manual review completed 2026-12-08.
+> **Result:** **Pass. `NFR-004` is `Verified`** (owner sign-off 2026-12-08, §13). All 7 findings from revision 1 (F-1–F-7) are fixed and covered by regression tests.
+
+> **Increment D note (`CHORE-020`, 2026-12-08):** SPEC-006 changed the shared header and footer: a navbar Admin link for admins (icon-only, with the account link collapsed to its icon at 768–1023px, SPEC-006 A-6) and a footer Help link with a wrapping link row. Agent re-check: Vitest 60/60, Playwright 22/22 (TC-047 overflow 0 on all 8 routes in both auth states; new TC-101 sweeps 768–1023px as `ADMIN`). The owner re-checked the 768px navbar and footer as part of this sign-off.
 
 > **Revision 2a note (`CHORE-012`, owner decision D-1):** after revision 2, the footer notice changed to the TMDB API Terms §3 wording: "This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." Agent re-check: Vitest 35/35, Playwright 17/17 (TC-047 overflow on all 8 routes in both auth states still 0), typecheck, lint and build pass. Footer captures at 375/768/1280 (overflow 0) are in `docs/verify/evidence/TMDB-COMPLIANCE/footer-d1-*.png`. The 48 route screenshots in §5 were taken before this text change and still show the previous wording. Owner §9 T1 should be checked against the new wording.
 
@@ -190,20 +192,20 @@ The new SVG is a static file with no scripts. No deployment or infrastructure wo
 
 | Field | Value |
 |-------|-------|
-| Reviewer | |
-| Date | |
-| Browser(s) / device(s) used | |
-| Screen reader used (optional) | |
-| §5 Responsive (both auth states) | ☐ Pass ☐ Fail |
-| §6 Keyboard | ☐ Pass ☐ Fail |
-| §7 Focus visibility | ☐ Pass ☐ Fail |
-| §8 Forms | ☐ Pass ☐ Fail |
-| §9 TMDB attribution | ☐ Pass ☐ Fail |
-| §10 Decisions D-1 / D-2 / D-3 / D-4 | |
-| §11 Other Section 4 items | ☐ Pass ☐ Fail |
-| Decision | ☐ Promote NFR-004 to Verified ☐ Keep Approved pending further work |
-| Notes | |
+| Reviewer | Human project owner |
+| Date | 2026-12-08 |
+| Browser(s) / device(s) used | Not recorded in the sign-off |
+| Screen reader used (optional) | Not recorded in the sign-off |
+| §5 Responsive (both auth states) | ☑ Pass ☐ Fail |
+| §6 Keyboard | ☑ Pass ☐ Fail |
+| §7 Focus visibility | ☑ Pass ☐ Fail |
+| §8 Forms | ☑ Pass ☐ Fail |
+| §9 TMDB attribution | ☑ Pass ☐ Fail |
+| §10 Decisions D-1 / D-2 / D-3 / D-4 | D-1 adopted (CHORE-012). D-2–D-4 remain open in the CHORE-016 compliance handoff; they did not block this sign-off |
+| §11 Other Section 4 items | ☑ Pass ☐ Fail |
+| Decision | ☑ Promote NFR-004 to Verified ☐ Keep Approved pending further work |
+| Notes | Passed including the updated 768px navbar and footer from Increment D |
 
 ## Decision
 
-`NFR-004` remains **`Approved`**. The AI verifier does not promote it. All agent-measurable checks pass after `BUG-001`–`BUG-007`. Promotion requires the owner to complete the checklist and sign §13. Items only a human can judge are marked "Owner check" (K9 with a live trailer, A5 screen reader, F2–F4 visual focus, R12–R13).
+**`NFR-004` is `Verified`** after the owner's manual sign-off on 2026-12-08 (§13). Before that, the AI verifier did not promote it; all agent-measurable checks passed after `BUG-001`–`BUG-007`. Items only a human can judge are marked "Owner check" (K9 with a live trailer, A5 screen reader, F2–F4 visual focus, R12–R13).

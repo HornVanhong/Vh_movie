@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Movie Website API
-  version: 1.0.0
+  version: 1.1.0
   description: >
     Versioned JSON REST API for the Movie Discovery Website.
     Authentication uses HttpOnly Secure cookies (short-lived JWT access token +
@@ -18,6 +18,8 @@ tags:
   - name: Users
   - name: Watchlist
   - name: Reviews
+  - name: Admin
+    description: Active administrators only (ROLE_ADMIN, stored role and status). SPEC-006.
 
 paths:
   /health:
@@ -480,6 +482,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
     delete:
       tags: [Reviews]
       summary: Delete own review
@@ -500,6 +504,230 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+
+  /admin/dashboard/summary:
+    get:
+      tags: [Admin]
+      summary: Summary counts of application-owned data (FR-018)
+      operationId: getAdminSummary
+      security:
+        - accessTokenCookie: []
+      responses:
+        '200':
+          description: Counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSummaryDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: List and search user accounts, newest first (FR-019)
+      operationId: listAdminUsers
+      security:
+        - accessTokenCookie: []
+      parameters:
+        - name: q
+          in: query
+          description: Case-insensitive literal match on any part of email or display name; trimmed, blank ignored
+          schema:
+            type: string
+            maxLength: 100
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/UserStatus'
+        - name: role
+          in: query
+          schema:
+            $ref: '#/components/schemas/UserRole'
+        - $ref: '#/components/parameters/AdminPageParam'
+        - $ref: '#/components/parameters/AdminSizeParam'
+      responses:
+        '200':
+          description: Page of user summaries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedAdminUserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/users/{userId}/status:
+    patch:
+      tags: [Admin]
+      summary: Suspend or reactivate a non-admin user (FR-020)
+      description: >
+        Suspending revokes all of the user's active refresh tokens. The change and its
+        audit entry commit together. Self-change, ADMIN targets and unchanged status return
+        409 (codes SELF_STATUS_CHANGE, ADMIN_TARGET_NOT_ALLOWED, STATUS_UNCHANGED) and are not audited.
+      operationId: updateUserStatus
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserStatusRequest'
+      responses:
+        '200':
+          description: Updated user summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/reviews:
+    get:
+      tags: [Admin]
+      summary: List reviews for moderation, most recently updated first (FR-022)
+      operationId: listAdminReviews
+      security:
+        - accessTokenCookie: []
+      parameters:
+        - name: visibility
+          in: query
+          schema:
+            type: string
+            enum: [ALL, VISIBLE, HIDDEN]
+            default: ALL
+        - name: tmdbMovieId
+          in: query
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: authorId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/AdminPageParam'
+        - $ref: '#/components/parameters/AdminSizeParam'
+      responses:
+        '200':
+          description: Page of reviews
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedAdminReviewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/reviews/{reviewId}/visibility:
+    patch:
+      tags: [Admin]
+      summary: Hide or restore a review (FR-023, FR-024)
+      description: >
+        Rating, content and updatedAt are never changed. Requesting the current visibility
+        returns 409 VISIBILITY_UNCHANGED and is not audited.
+      operationId: updateReviewVisibility
+      security:
+        - accessTokenCookie: []
+          csrfTokenHeader: []
+      parameters:
+        - $ref: '#/components/parameters/ReviewIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateReviewVisibilityRequest'
+      responses:
+        '200':
+          description: Updated moderation item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReviewDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/audit-log:
+    get:
+      tags: [Admin]
+      summary: Read-only audit log, newest first (FR-028)
+      description: Append-only. Other methods on this path return 405.
+      operationId: listAuditEntries
+      security:
+        - accessTokenCookie: []
+      parameters:
+        - name: action
+          in: query
+          schema:
+            $ref: '#/components/schemas/AuditAction'
+        - name: targetType
+          in: query
+          schema:
+            $ref: '#/components/schemas/AuditTargetType'
+        - name: targetId
+          in: query
+          description: Requires targetType (400 otherwise)
+          schema:
+            type: string
+            format: uuid
+        - name: actorId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/AdminPageParam'
+        - $ref: '#/components/parameters/AdminSizeParam'
+      responses:
+        '200':
+          description: Page of audit entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedAuditEntryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
 
 components:
   securitySchemes:
@@ -542,7 +770,32 @@ components:
         type: string
         format: uuid
 
+    AdminPageParam:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 500
+        default: 1
+    AdminSizeParam:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+
   responses:
+    MethodNotAllowed:
+      description: HTTP method not supported on this path
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     BadRequest:
       description: Validation or malformed request error
       content:
@@ -556,7 +809,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     Forbidden:
-      description: Ownership check or CSRF validation failed
+      description: Ownership, role (ADMIN) or CSRF validation failed
       content:
         application/json:
           schema:
@@ -568,7 +821,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     Conflict:
-      description: Resource uniqueness conflict
+      description: Uniqueness or state conflict (error code identifies the cause)
       content:
         application/json:
           schema:
@@ -900,7 +1153,7 @@ components:
 
     ReviewDto:
       type: object
-      required: [id, tmdbMovieId, authorDisplayName, rating, createdAt, updatedAt, isOwner]
+      required: [id, tmdbMovieId, authorDisplayName, rating, createdAt, updatedAt, isOwner, hiddenByModerator]
       properties:
         id:
           type: string
@@ -925,6 +1178,9 @@ components:
           format: date-time
         isOwner:
           type: boolean
+        hiddenByModerator:
+          type: boolean
+          description: True only on the viewer's own review hidden by a moderator (SPEC-006 §2.5); the reason is never exposed
 
     MovieReviewsResponseDto:
       type: object
@@ -954,3 +1210,158 @@ components:
               format: int64
             totalPages:
               type: integer
+
+    UserRole:
+      type: string
+      enum: [USER, ADMIN]
+
+    UserStatus:
+      type: string
+      enum: [ACTIVE, SUSPENDED]
+
+    AuditAction:
+      type: string
+      enum: [ADMIN_BOOTSTRAPPED, USER_SUSPENDED, USER_REACTIVATED, REVIEW_HIDDEN, REVIEW_RESTORED]
+
+    AuditTargetType:
+      type: string
+      enum: [USER, REVIEW]
+
+    ModerationReason:
+      type: string
+      description: Trimmed before validation
+      minLength: 1
+      maxLength: 500
+
+    AdminSummaryDto:
+      type: object
+      required: [totalUsers, activeUsers, suspendedUsers, adminUsers, totalReviews, visibleReviews, hiddenReviews, watchlistItems, usersWithWatchlistItems, generatedAt]
+      properties:
+        totalUsers: { type: integer, format: int64 }
+        activeUsers: { type: integer, format: int64 }
+        suspendedUsers: { type: integer, format: int64 }
+        adminUsers: { type: integer, format: int64 }
+        totalReviews: { type: integer, format: int64 }
+        visibleReviews: { type: integer, format: int64 }
+        hiddenReviews: { type: integer, format: int64 }
+        watchlistItems: { type: integer, format: int64 }
+        usersWithWatchlistItems: { type: integer, format: int64 }
+        generatedAt: { type: string, format: date-time }
+
+    AdminUserDto:
+      type: object
+      description: Never contains password hashes or token data
+      required: [id, email, displayName, role, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        role:
+          $ref: '#/components/schemas/UserRole'
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        createdAt: { type: string, format: date-time }
+
+    UpdateUserStatusRequest:
+      type: object
+      required: [status, reason]
+      properties:
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        reason:
+          $ref: '#/components/schemas/ModerationReason'
+
+    AdminReviewDto:
+      type: object
+      description: No author email and no TMDB title
+      required: [id, tmdbMovieId, authorId, authorDisplayName, rating, visibility, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        tmdbMovieId: { type: integer, format: int64 }
+        authorId: { type: string, format: uuid }
+        authorDisplayName: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        content: { type: string, nullable: true }
+        visibility: { type: string, enum: [VISIBLE, HIDDEN] }
+        hiddenAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    UpdateReviewVisibilityRequest:
+      type: object
+      required: [visibility, reason]
+      properties:
+        visibility: { type: string, enum: [VISIBLE, HIDDEN] }
+        reason:
+          $ref: '#/components/schemas/ModerationReason'
+
+    AuditEntryDto:
+      type: object
+      description: IDs only; no personal data beyond actor and target IDs
+      required: [id, action, targetType, targetId, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        actorId: { type: string, format: uuid, nullable: true, description: null for the system actor }
+        action:
+          $ref: '#/components/schemas/AuditAction'
+        targetType:
+          $ref: '#/components/schemas/AuditTargetType'
+        targetId: { type: string, format: uuid }
+        reason: { type: string, nullable: true }
+        beforeState: { type: string, nullable: true }
+        afterState: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    PagedAdminUserResponse:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUserDto'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    PagedAdminReviewResponse:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminReviewDto'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    PagedAuditEntryResponse:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEntryDto'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer

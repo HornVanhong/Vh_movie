@@ -4,6 +4,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -78,6 +79,9 @@ class ReviewControllerIT {
     @Autowired
     private CacheManager cacheManager;
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
     @BeforeAll
     static void startWireMock() {
         wireMock = new WireMockServer(WireMockConfiguration.wireMockConfig().dynamicPort());
@@ -99,6 +103,7 @@ class ReviewControllerIT {
 
     @BeforeEach
     void resetState() {
+        jdbcTemplate.update("DELETE FROM admin_audit_log");
         reviewRepository.deleteAllInBatch();
         refreshTokenRepository.deleteAllInBatch();
         userRepository.deleteAllInBatch();
@@ -272,6 +277,115 @@ class ReviewControllerIT {
                 .andExpect(status().isNoContent());
 
         assertThat(reviewRepository.findById(UUID.fromString(reviewId))).isEmpty();
+    }
+
+    @Test
+    void hiddenReviewsAreExcludedFromPublicListAndSummary_TC084() throws Exception {
+        UserSession fan = registerAndLogin("fan.h@example.com", "FanH");
+        UserSession troll = registerAndLogin("troll.h@example.com", "TrollH");
+        UserSession third = registerAndLogin("third.h@example.com", "ThirdH");
+        String five = createReview(fan, 550L, 5, "Loved it");
+        String one = createReview(troll, 550L, 1, "Rude words");
+        hide(one);
+
+        for (UserSession viewer : new UserSession[] {null, third}) {
+            var request = get("/api/v1/movies/550/reviews");
+            if (viewer != null) request.cookie(viewer.cookies());
+            mockMvc.perform(request)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.reviewCount").value(1))
+                    .andExpect(jsonPath("$.averageRating").value(5.0))
+                    .andExpect(jsonPath("$.reviews.items", hasSize(1)))
+                    .andExpect(jsonPath("$.reviews.items[0].id").value(five));
+        }
+
+        hide(five);
+        mockMvc.perform(get("/api/v1/movies/550/reviews"))
+                .andExpect(jsonPath("$.reviewCount").value(0))
+                .andExpect(jsonPath("$.averageRating").value(nullValue()))
+                .andExpect(jsonPath("$.reviews.items").isEmpty());
+    }
+
+    @Test
+    void authorSeesOwnHiddenReviewOthersDoNotAndCannotPostAgain_TC085() throws Exception {
+        UserSession author = registerAndLogin("author.h@example.com", "AuthorH");
+        UserSession other = registerAndLogin("other.h@example.com", "OtherH");
+        String hiddenId = createReview(author, 550L, 2, "Spoilers everywhere");
+        hide(hiddenId);
+
+        String body = mockMvc.perform(get("/api/v1/movies/550/reviews").cookie(author.cookies()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reviews.items", hasSize(1)))
+                .andExpect(jsonPath("$.reviews.items[0].id").value(hiddenId))
+                .andExpect(jsonPath("$.reviews.items[0].hiddenByModerator").value(true))
+                .andExpect(jsonPath("$.reviews.items[0].isOwner").value(true))
+                .andExpect(jsonPath("$.reviewCount").value(0))
+                .andExpect(jsonPath("$.averageRating").value(nullValue()))
+                .andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(body).doesNotContain(MODERATION_REASON);
+
+        mockMvc.perform(get("/api/v1/movies/550/reviews").cookie(other.cookies()))
+                .andExpect(jsonPath("$.reviews.items").isEmpty());
+
+        mockMvc.perform(post("/api/v1/movies/550/reviews")
+                        .cookie(author.cookies())
+                        .header("X-CSRF-TOKEN", author.csrfToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rating\":5,\"content\":\"Second try\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("REVIEW_ALREADY_EXISTS"));
+    }
+
+    @Test
+    void authorCannotEditHiddenReviewButMayDeleteAndRepost_TC086() throws Exception {
+        UserSession author = registerAndLogin("author.e@example.com", "AuthorE");
+        UserSession stranger = registerAndLogin("stranger.e@example.com", "StrangerE");
+        String hiddenId = createReview(author, 550L, 1, "Original");
+        hide(hiddenId);
+
+        mockMvc.perform(patch("/api/v1/reviews/" + hiddenId)
+                        .cookie(author.cookies())
+                        .header("X-CSRF-TOKEN", author.csrfToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"content\":\"Sneaky rewrite\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("REVIEW_HIDDEN"));
+        mockMvc.perform(patch("/api/v1/reviews/" + hiddenId)
+                        .cookie(stranger.cookies())
+                        .header("X-CSRF-TOKEN", stranger.csrfToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"content\":\"Not mine\"}"))
+                .andExpect(status().isForbidden());
+        org.assertj.core.api.Assertions.assertThat(
+                        jdbcTemplate.queryForObject("SELECT content FROM reviews WHERE id = ?::uuid", String.class, hiddenId))
+                .isEqualTo("Original");
+
+        mockMvc.perform(delete("/api/v1/reviews/" + hiddenId)
+                        .cookie(author.cookies())
+                        .header("X-CSRF-TOKEN", author.csrfToken()))
+                .andExpect(status().isNoContent());
+        // The audit trail outlives the deleted review (no FK, PD-021).
+        org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM admin_audit_log WHERE target_id = ?::uuid", Integer.class, hiddenId))
+                .isEqualTo(1);
+
+        String fresh = createReview(author, 550L, 4, "Calmer take");
+        mockMvc.perform(get("/api/v1/movies/550/reviews").cookie(stranger.cookies()))
+                .andExpect(jsonPath("$.reviewCount").value(1))
+                .andExpect(jsonPath("$.reviews.items[0].id").value(fresh))
+                .andExpect(jsonPath("$.reviews.items[0].hiddenByModerator").value(false));
+    }
+
+    private static final String MODERATION_REASON = "Contains spoilers - TC moderation reason";
+
+    /** Simulates an admin hide (with its audit entry) directly in the database. */
+    private void hide(String reviewId) {
+        jdbcTemplate.update(
+                "UPDATE reviews SET visibility = 'HIDDEN', hidden_at = NOW() WHERE id = ?::uuid", reviewId);
+        jdbcTemplate.update(
+                "INSERT INTO admin_audit_log (id, actor_id, action, target_type, target_id, reason, before_state, after_state)"
+                        + " VALUES (gen_random_uuid(), gen_random_uuid(), 'REVIEW_HIDDEN', 'REVIEW', ?::uuid, ?, 'VISIBLE', 'HIDDEN')",
+                reviewId, MODERATION_REASON);
     }
 
     private String createReview(UserSession session, long tmdbMovieId, int rating, String content)

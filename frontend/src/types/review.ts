@@ -9,6 +9,8 @@ export interface ReviewDto {
   createdAt: string;
   updatedAt: string;
   isOwner: boolean;
+  /** True only on the viewer's own review when a moderator has hidden it (FR-026). */
+  hiddenByModerator: boolean;
 }
 
 export interface MovieReviewsResponseDto {

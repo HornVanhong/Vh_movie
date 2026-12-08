@@ -71,6 +71,9 @@ class MovieControllerWireMockTest {
     @MockitoBean
     private ReviewRepository reviewRepository;
 
+    @MockitoBean
+    private com.moviewebsite.api.audit.repository.AdminAuditRepository adminAuditRepository;
+
     @BeforeAll
     static void startWireMock() {
         wireMock = new WireMockServer(WireMockConfiguration.wireMockConfig().dynamicPort());

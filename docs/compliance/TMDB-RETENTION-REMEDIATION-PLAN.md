@@ -85,7 +85,9 @@ No other table, column, file store or browser storage holds TMDB data. In-memory
 
 The thresholds are configuration, not hard-coded, so they can follow TMDB's answer to Q2/Q3. 150 days leaves a 30-day safety margin under 6 months.
 
-### Migration (proposed `V5__watchlist_snapshot_retention.sql`, not created)
+### Migration (proposed `V<next>__watchlist_snapshot_retention.sql`, not created)
+
+> Renumbered 2026-12-08 (`CHORE-018`): use the next free Flyway version (expected `V6`; `V5` is taken by the admin portal, PD-022). Flyway refuses a lower version added after a higher one has been applied, so do not reuse `V5`.
 
 ```sql
 ALTER TABLE watchlist_items ADD COLUMN snapshot_refreshed_at TIMESTAMPTZ NULL;
@@ -112,7 +114,7 @@ The migration is additive and reversible in practice. It is not destructive: exi
 
 | File | Change |
 |------|--------|
-| `backend/src/main/resources/db/migration/V5__watchlist_snapshot_retention.sql` | **New** (above) |
+| `backend/src/main/resources/db/migration/V<next>__watchlist_snapshot_retention.sql` | **New** (above; number per the note in §4) |
 | `watchlist/domain/WatchlistItemEntity.java` | Add `snapshotRefreshedAt`; `movieTitle` nullable; `refreshSnapshot(...)` and `clearSnapshot()` methods |
 | `watchlist/repository/WatchlistRepository.java` | Queries for stale rows (`snapshotRefreshedAt < :cutoff`, paged) and a bulk clear update |
 | `watchlist/service/WatchlistService.java` | Read-time refresh (bounded, error-tolerant); inject `java.time.Clock` |
@@ -135,7 +137,7 @@ The migration is additive and reversible in practice. It is not destructive: exi
 |----|-------|-------|
 | TC-061 | unit (`WatchlistServiceUnitTest`, fixed `Clock`) | 29 days → no refresh; 31 days → refresh and timestamp updated; TMDB failure → old snapshot kept, request succeeds |
 | TC-062 | unit (job) | Rows older than 150 days are cleaned up (title, poster and year NULL; ID kept); rows at 149 days untouched; batch size respected |
-| TC-063 | integration (Testcontainers PostgreSQL 16) | V5 applies on a populated V4 database: backfill equals `created_at`; `movie_title` nullable; existing rows unchanged |
+| TC-063 | integration (Testcontainers PostgreSQL 16) | The retention migration applies on a populated database at the latest prior version: backfill equals `created_at`; `movie_title` nullable; existing rows unchanged |
 | TC-064 | integration (WireMock + Testcontainers) | Job refresh against TMDB stubs: 200 updates the row; 404 cleans up the snapshot; 429/timeout leaves it unchanged |
 | TC-065 | unit (Vitest) + e2e | Watchlist item with `movieTitle: null` shows "Title unavailable" with accessible names; existing TC-039 still passes |
 
@@ -166,7 +168,7 @@ Documentation only. To be added to the deployment runbook when deployment is aut
 1. Disable all TMDB-dependent features (maintenance banner) and remove `TMDB_API_KEY` from every environment.
 2. Clear the application caches: restart the backend (Caffeine). If R1 is not yet done, delete `.next/cache/images` on every frontend instance.
 3. Database:
-   - `UPDATE watchlist_items SET movie_title = NULL, poster_path = NULL, release_year = NULL;` (needs V5 nullability). Before V5, drop or blank the snapshot columns through an emergency migration.
+   - `UPDATE watchlist_items SET movie_title = NULL, poster_path = NULL, release_year = NULL;` (needs the retention migration's nullability). Before that migration, drop or blank the snapshot columns through an emergency migration.
    - Whether to delete `tmdb_movie_id` in watchlists and reviews depends on TMDB's answer to Q6. If deletion is required, delete the watchlist items and detach or delete the reviews (owner decision).
 4. Purge or expire every backup that contains snapshot data, or restore-then-purge and re-back-up.
 5. Remove the TMDB logo and attribution only after TMDB data is no longer displayed.

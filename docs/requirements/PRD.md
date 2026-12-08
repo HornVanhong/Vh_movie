@@ -13,7 +13,7 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 |---------|------|-----------|
 | Visitor | Discover and search movie titles | Movie information is spread across multiple sites |
 | Registered user | Save movies and manage personal reviews | No personal list within this application |
-| Administrator (proposed later) | Moderate user-generated content | No moderation interface until approved |
+| Administrator | Keep accounts and reviews under control; trace every admin action | No admin interface before Increment D |
 
 ## 2. Product Requirements / User Stories
 
@@ -73,9 +73,59 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 - **Story:** As a visitor or registered user, I want to read public movie reviews and (when signed in) submit and manage my own 1–5 star review so that opinions are shared.
 - **Priority:** Must
 - **Acceptance (high level):**
-  - Any visitor can read public movie reviews and aggregate local rating on movie detail pages.
+  - Any visitor can read public movie reviews that are not hidden by a moderator, and an aggregate local rating of those reviews, on movie detail pages. *(Amended by OQ-PRD-006.)*
   - An authenticated user can submit one 1–5 star rating and optional written review per movie.
   - A user can edit (and delete) only their own review; a user cannot modify another user's review.
+- **Status:** Approved
+
+### PRD-007: Access the admin portal and its overview
+- **Links:** BR-005, BR-004
+- **Story:** As an administrator, I want a protected admin area that opens on summary counts of users, reviews, and watchlists so that I can see the state of the service at a glance.
+- **Priority:** Must
+- **Acceptance (high level):**
+  - Only an active administrator can open the admin area or call its API; visitors and regular users are refused without seeing admin data.
+  - The overview shows counts of users (total, active, suspended, admins), reviews (total, visible, hidden), and watchlist items, using application-owned data only.
+  - The first administrator is created by promoting an existing registered account named in deployment configuration, never through a stored password.
+- **Status:** Approved
+
+### PRD-008: Manage user account status
+- **Links:** BR-005, BR-004
+- **Story:** As an administrator, I want to find user accounts and suspend or reactivate them so that abusive accounts lose access immediately.
+- **Priority:** Must
+- **Acceptance (high level):**
+  - An administrator can search users by email or display name and filter by status and role, page by page.
+  - An administrator can suspend or reactivate another user with a required reason; they cannot change their own status.
+  - A suspended user loses access on their next request and cannot sign in or refresh a session until reactivated.
+  - Password hashes and tokens are never shown.
+- **Status:** Approved
+
+### PRD-009: Moderate user reviews
+- **Links:** BR-005, BR-002
+- **Story:** As an administrator, I want to hide or restore reviews that break the content policy so that public review pages stay appropriate without losing the original record.
+- **Priority:** Must
+- **Acceptance (high level):**
+  - An administrator can list reviews, filtered by visibility and movie, with a link to each movie's page.
+  - An administrator can hide a visible review or restore a hidden one, giving a required reason.
+  - Hidden reviews do not appear in public review lists or rating averages; the author still sees their own hidden review with a "Hidden by moderator" notice.
+- **Status:** Approved
+
+### PRD-010: Review the admin audit trail
+- **Links:** BR-005, BR-004
+- **Story:** As an administrator, I want a read-only log of every administrative action so that each change can be traced to who made it, when, and why.
+- **Priority:** Must
+- **Acceptance (high level):**
+  - Every admin state change (suspend, reactivate, hide, restore, bootstrap promotion) records who, what, which target, when, why, and the before/after status.
+  - The log cannot be edited or deleted through the application and is kept indefinitely for MVP.
+  - Administrators can browse and filter the log in the admin area.
+- **Status:** Approved
+
+### PRD-011: Read a public help page
+- **Links:** BR-001
+- **Story:** As a visitor, I want a help page that answers common questions about accounts, watchlists, reviews, and where movie data comes from so that I can use the site without contacting anyone.
+- **Priority:** Could
+- **Acceptance (high level):**
+  - A static help page is reachable by anyone from the site footer.
+  - It has no contact form and collects no data.
 - **Status:** Approved
 
 ## 3. User Flows
@@ -108,12 +158,21 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 3. Backend validates and stores the review.
 4. Signed-in user can edit or delete only their own review.
 
+### Admin (PRD-007 to PRD-010)
+1. Administrator signs in and opens the admin area.
+2. Backend confirms the account is an active administrator; anyone else is refused.
+3. Administrator reviews the overview counts.
+4. Administrator finds a user or review, chooses suspend/reactivate or hide/restore, and enters a reason.
+5. Backend applies the change and records an audit entry together.
+6. Administrator can see the change in the audit log.
+
 ## 4. Release Plan
 
 | Release | PRD items | Target date |
 |---------|-----------|-------------|
 | MVP | PRD-001 through PRD-006 (discovery, genre browse/filter/sort, search, details, auth, watchlist, reviews) | To be decided |
-| Follow-up | Admin dashboard & moderation workflows, plus approved enhancements | Post-MVP |
+| Increment D | PRD-007 through PRD-011 (admin portal: overview, user status, review moderation, audit log; public help page) | To be decided |
+| Follow-up | Advanced moderation workflows (reporting, appeals), support tickets, plus approved enhancements | Post-MVP |
 
 ## 5. Non-Goals
 
@@ -132,9 +191,13 @@ Answers what the user gets. Each item links to a BR in `BRD.md`.
 - [x] OQ-PRD-004: Should visitors be able to view public reviews without signing in? *(Resolved: Yes, publicly readable; login required to submit.)*
 - [x] OQ-PRD-005: Is an admin dashboard needed for MVP? *(Resolved: Deferred post-MVP; keep architecture ready for future admin role.)*
 
+- [x] OQ-PRD-006 (`CHORE-018`, change request): PRD-006 acceptance "Any visitor can read public movie reviews and aggregate local rating" would read "…public movie reviews that are not hidden by a moderator, and an aggregate rating of those reviews" (PD-020). Also update the *Administrator (proposed later)* persona to *Administrator* and add an Increment D row (PRD-007–PRD-011) to the Release Plan. *(Approved 2026-12-08; applied.)*
+
 ## 7. Change Log
 
 | Date | ID | Change | Approved by |
 |------|----|--------|-------------|
 | 2026-12-07 | PRD-001–PRD-006 | Initial product stories | Pending |
 | 2026-12-07 | PRD-001–PRD-006 | Approved by owner for Phase 2 SPEC design | Human project owner |
+| 2026-12-08 | PRD-007–PRD-011, OQ-PRD-006 | Drafted admin portal stories, public help page, and PRD-006 change request (`CHORE-018`) | Pending |
+| 2026-12-08 | PRD-007–PRD-011, PRD-006 | PRD-007–PRD-011 approved; PRD-006 acceptance, Administrator persona and Release Plan updated per OQ-PRD-006 | Human project owner |

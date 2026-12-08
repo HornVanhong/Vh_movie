@@ -4,6 +4,7 @@
 > **Author / role:** AI architect / architect
 > **Status:** Approved
 > **Last Updated:** 2026-12-07
+> **Amended by:** SPEC-006 (2026-12-08) — request authentication now uses the stored user status and role (SPEC-006 §2.1).
 
 ---
 

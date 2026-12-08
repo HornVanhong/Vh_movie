@@ -59,6 +59,17 @@ Create local environment files only when the application setup defines the exact
 
 Obtain a TMDB API credential only after reviewing the current TMDB API terms, attribution rules, and permitted usage. The credential belongs on the backend.
 
+### First administrator (FR-017)
+
+There is no default admin account and no admin password in configuration or migrations.
+
+1. Start the app and register the account you want to use at `/register`.
+2. Set `ADMIN_BOOTSTRAP_EMAIL` to that email (in `.env`, Railway variables, or the shell) and restart the backend.
+3. At startup the backend promotes that account to `ADMIN` once and records an `ADMIN_BOOTSTRAPPED` audit entry. Restarting with the same value changes nothing.
+4. Sign out and in again (or wait for the next request); the account can then open `/admin`.
+
+If the email matches no account, or the account is suspended, nothing changes and the backend logs a warning without the email. You may clear the variable afterwards.
+
 ## 7. Application commands
 
 The frontend/backend commands are not listed yet because those applications do not exist in this starter. The AI agent must add verified commands to `AGENTS.md` and the README when it creates them.
