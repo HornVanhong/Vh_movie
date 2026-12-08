@@ -5,7 +5,7 @@
 > **Status:** Approved
 > **Last Updated:** 2026-12-08
 
-Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and NFR-001–NFR-005 are Approved or Verified by the human project owner; FR-016–FR-029 and NFR-006 (Increment D) were approved on 2026-12-08. FR-005, FR-011, FR-013, FR-014 and NFR-002 were amended by approved change requests and were re-verified under SPEC-006 on 2026-12-08, together with FR-016–FR-029; NFR-006 stays `Approved` until the owner's manual check (TC-103).
+Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and NFR-001–NFR-005 are Approved or Verified by the human project owner; FR-016–FR-029 and NFR-006 (Increment D) were approved on 2026-12-08. FR-005, FR-011, FR-013, FR-014 and NFR-002 were amended by approved change requests and were re-verified under SPEC-006 on 2026-12-08, together with FR-016–FR-029. NFR-004 and NFR-006 were verified after the owner's manual sign-off on 2026-12-08 (TC-103). All FR-001–FR-029 and NFR-001–NFR-006 are now `Verified`.
 
 ## 1. Functional Requirements
 
@@ -65,7 +65,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
 - **Links:** PRD-004
 - **Description:** The system shall authenticate a registered user via email and password and establish a session using HttpOnly Secure cookies containing a short-lived JWT access token and a DB-backed rotating refresh token.
 - **Inputs / Outputs:** `email`, `password`; `HttpOnly`, `Secure`, `SameSite` auth cookies + safe user summary DTO.
-- **Business rules / validation:** Verify password hash; enforce login rate limiting (max `5` failed attempts per `15` minutes per IP/account key); store only hashed refresh tokens in PostgreSQL; never log credentials or tokens. An account whose status is not `ACTIVE` is refused with the same generic `401`. *(Amended 2026-12-08, OQ-FRD-013; re-verification pending.)*
+- **Business rules / validation:** Verify password hash; enforce login rate limiting (max `5` failed attempts per `15` minutes per IP/account key); store only hashed refresh tokens in PostgreSQL; never log credentials or tokens. An account whose status is not `ACTIVE` is refused with the same generic `401`. *(Amended 2026-12-08, OQ-FRD-013; re-verified under SPEC-006 on 2026-12-08.)*
 - **Errors:** Return `401 Unauthorized` with a generic error for invalid credentials; return `429 Too Many Requests` when rate limit is exceeded.
 - **Acceptance criteria:**
   - Given valid credentials, when a user signs in, then HttpOnly Secure access and refresh cookies are set and the refresh token hash is persisted in PostgreSQL.
@@ -142,7 +142,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
 - **Links:** PRD-006
 - **Description:** The system shall allow an authenticated user to edit or delete only their own review.
 - **Inputs / Outputs:** Authenticated principal, `reviewId`, updated `rating` (`1–5`) and optional `content` (`<= 2000` chars) for edit, or delete request.
-- **Business rules / validation:** Derive user identity from the authenticated principal and verify `review.userId == principal.userId` on both edit and delete; update `updated_at` timestamp on edit. The owner cannot edit a review hidden by a moderator; deleting it is allowed. *(Amended 2026-12-08, OQ-FRD-017; re-verification pending.)*
+- **Business rules / validation:** Derive user identity from the authenticated principal and verify `review.userId == principal.userId` on both edit and delete; update `updated_at` timestamp on edit. The owner cannot edit a review hidden by a moderator; deleting it is allowed. *(Amended 2026-12-08, OQ-FRD-017; re-verified under SPEC-006 on 2026-12-08.)*
 - **Errors:** Return `401 Unauthorized` for anonymous users, `403 Forbidden` if authenticated user is not the review owner, `404 Not Found` if review ID does not exist, and `409 Conflict` when the owner edits a hidden review.
 - **Acceptance criteria:**
   - Given a user owns a review, when they edit it with valid data, then the review is updated.
@@ -167,7 +167,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
 - **Links:** PRD-006
 - **Description:** The system shall allow any visitor (anonymous or authenticated) to read paginated reviews and aggregate local rating statistics for a movie.
 - **Inputs / Outputs:** `tmdbMovieId`, pagination (`page`, `size`); public review DTO list (`id`, `authorDisplayName`, `rating`, `content`, `createdAt`, `updatedAt`, `isOwner`) and summary (`averageRating`, `reviewCount`).
-- **Business rules / validation:** Never expose user emails, password hashes, or internal user roles in public review responses; order newest or recently updated first. Reviews hidden by a moderator are excluded from the list and the summary (FR-025), except that the signed-in author receives their own hidden review (FR-026). *(Amended 2026-12-08, OQ-FRD-014; re-verification pending.)*
+- **Business rules / validation:** Never expose user emails, password hashes, or internal user roles in public review responses; order newest or recently updated first. Reviews hidden by a moderator are excluded from the list and the summary (FR-025), except that the signed-in author receives their own hidden review (FR-026). *(Amended 2026-12-08, OQ-FRD-014; re-verified under SPEC-006 on 2026-12-08.)*
 - **Errors:** Return empty list with `reviewCount: 0` when a movie has no reviews; return `400 Bad Request` for invalid movie ID.
 - **Acceptance criteria:**
   - Given a movie has submitted reviews, when an anonymous or authenticated visitor opens the movie page, then reviews and aggregate rating summary are returned without user email addresses.
@@ -179,7 +179,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
 - **Links:** PRD-004
 - **Description:** The system shall allow a client with a valid HttpOnly refresh cookie to obtain a rotated refresh token and a new short-lived JWT access token.
 - **Inputs / Outputs:** Refresh token cookie (plus CSRF protection); new rotated HttpOnly access and refresh cookies.
-- **Business rules / validation:** Look up hashed refresh token in PostgreSQL; reject expired or revoked tokens; revoke the old token upon rotation; if a previously rotated/revoked token is replayed, revoke active tokens for that token family/user and deny access. Refresh is refused with `401` and cookies cleared when the user is not `ACTIVE`. *(Amended 2026-12-08, OQ-FRD-013; re-verification pending.)*
+- **Business rules / validation:** Look up hashed refresh token in PostgreSQL; reject expired or revoked tokens; revoke the old token upon rotation; if a previously rotated/revoked token is replayed, revoke active tokens for that token family/user and deny access. Refresh is refused with `401` and cookies cleared when the user is not `ACTIVE`. *(Amended 2026-12-08, OQ-FRD-013; re-verified under SPEC-006 on 2026-12-08.)*
 - **Errors:** Return `401 Unauthorized` and clear cookies when refresh token is missing, expired, or revoked.
 - **Acceptance criteria:**
   - Given a valid unrevoked refresh cookie, when refresh is called, then the old refresh token is revoked and new access + refresh cookies are issued.
@@ -391,7 +391,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
 ### NFR-002: Enforce authorization and ownership for private data
 - **Links:** PRD-004, PRD-005, PRD-006
 - **Category:** Security
-- **Requirement:** Every watchlist read/write operation and review write/edit/delete operation shall enforce authentication and ownership on the backend (`ROLE_USER` / `ROLE_ADMIN`). Authorization uses the user's currently stored role and status, not only token claims, and admin operations require `ROLE_ADMIN`. *(Amended 2026-12-08, OQ-FRD-013; re-verification pending.)*
+- **Requirement:** Every watchlist read/write operation and review write/edit/delete operation shall enforce authentication and ownership on the backend (`ROLE_USER` / `ROLE_ADMIN`). Authorization uses the user's currently stored role and status, not only token claims, and admin operations require `ROLE_ADMIN`. *(Amended 2026-12-08, OQ-FRD-013; re-verified under SPEC-006 on 2026-12-08.)*
 - **How verified:** Integration tests for anonymous (`401`), owner (`200`/`201`/`204`), and non-owner (`403`/`404`) requests.
 - **Status:** Verified
 
@@ -407,7 +407,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
 - **Category:** Accessibility & Compliance
 - **Requirement:** Core journeys shall work across mobile (`375px`), tablet (`768px`), and desktop (`1280px+`) viewports; interactive controls shall be keyboard operable with visible focus states and accessible names; TMDB attribution notice and logo/credit rules shall be rendered cleanly without claiming TMDB endorsement.
 - **How verified:** Playwright viewport tests and keyboard/accessibility checklist review.
-- **Status:** Approved
+- **Status:** Verified
 
 ### NFR-005: Maintain automated test coverage of critical behaviour
 - **Links:** PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006
@@ -421,7 +421,7 @@ Defines exact system behaviour. Every FR/NFR links to a PRD. FR-001–FR-015 and
 - **Category:** Accessibility & Usability
 - **Requirement:** Admin portal screens and the help page shall work at `375px`, `768px`, and `1280px+` without the page scrolling sideways (wide tables may scroll inside their own container). Every control shall be keyboard operable with a visible focus state and an accessible name. Every admin data view shall show loading, empty, and error states, and the error state shall offer a retry. Suspend, reactivate, hide, and restore shall each require a confirmation step that collects the reason and can be cancelled by keyboard. Visitors and non-administrators who open `/admin` shall see an access-denied or sign-in screen with no admin data (the backend still enforces access, FR-016).
 - **How verified:** Playwright viewport and keyboard tests and a keyboard/accessibility checklist review, as for NFR-004.
-- **Status:** Approved
+- **Status:** Verified
 
 ## 3. Data Requirements
 
@@ -486,3 +486,5 @@ Do not store raw passwords, raw refresh tokens, or TMDB secrets in application t
 | 2026-12-08 | FR-005, FR-011, FR-013, FR-014, NFR-002 | Amended per approved change requests OQ-FRD-013, OQ-FRD-014, OQ-FRD-017; status returned to `Approved` pending re-verification under SPEC-006 | Human project owner |
 | 2026-12-08 | §3 Data Requirements | Increment D additions approved (OQ-FRD-015; Flyway `V5`) | Human project owner |
 | 2026-12-08 | FR-005, FR-011, FR-013, FR-014, FR-016–FR-029, NFR-002 | Promoted to Verified: every linked TC passes (backend TC-066–TC-091, frontend TC-092–TC-102; `VERIFY-2026-12-08-increment-d.md`). Status lines only; requirement text unchanged. NFR-006 stays `Approved` pending owner TC-103 | AI verifier (evidence-backed) |
+| 2026-12-08 | NFR-004, NFR-006 | Promoted to Verified after owner manual sign-off: NFR-004 checklist (incl. the updated 768px navbar and footer) and TC-103 admin checklist pass (`VERIFY-2026-12-07-nfr004-manual-acceptance.md` §13, `VERIFY-2026-12-08-increment-d.md`) | Human project owner |
+| 2026-12-08 | FR-005, FR-011, FR-013, FR-014, NFR-002 | Stale inline "re-verification pending" notes replaced with "re-verified under SPEC-006 on 2026-12-08" (owner request; amendment history kept) | Human project owner |

@@ -4,7 +4,7 @@
 > **Requirement IDs:** FR-016–FR-029, NFR-006; amended FR-005, FR-011, FR-013, FR-014, NFR-002
 > **SPEC:** SPEC-006
 > **Verifier:** Claude (developer + tester roles, `CHORE-019` backend, `CHORE-020` frontend)
-> **Result:** Pass for all automated test cases (TC-066–TC-102). **TC-103 (manual, owner) not run**, so NFR-006 stays `Approved`.
+> **Result:** **Pass.** All automated test cases (TC-066–TC-102) pass, and the owner passed the manual TC-103 checklist on 2026-12-08. NFR-006 is `Verified`.
 
 ## Scope
 
@@ -52,7 +52,7 @@ All of SPEC-006 on branch `chore-018-admin-portal-requirements`:
 | TC-100 | Pass | `tests/e2e/admin.spec.ts`: whole flow by keyboard only. Each control is reached by pressing Tab; Enter activates it |
 | TC-101 | Pass | `tests/e2e/admin-responsive-a11y.spec.ts`: 4 admin pages at 375/768/1280 and `/help` signed out; **owner sweep: every width 768–1023px on `/`, `/admin`, `/admin/users` signed in as ADMIN with the Admin link visible**, plus every 15px with quick search focused; also asserts the primary nav does not run under the right-hand cluster; every Tab stop on the admin pages and `/help` has an outline or ring |
 | TC-102 | Pass | `tests/e2e/admin.spec.ts`: signed-out sign-in screen; USER "Access denied" with no `/api/v1/admin/*` request; Admin link absent for USER (desktop + mobile), present for ADMIN |
-| TC-103 | **Not run** | Manual owner checklist (TEST-PLAN §4); see "Owner sign-off needed" |
+| TC-103 | Pass | Owner manual checklist passed 2026-12-08 (TEST-PLAN §4; boxes below) |
 
 Backend TC-066–TC-091: all Pass (backend report).
 
@@ -65,7 +65,7 @@ Backend TC-066–TC-091: all Pass (backend report).
 
 ## Implementation notes and deviations
 
-- **Account name collapses to an icon for admins below `lg`** (fix 1). This is a small visible UX change that SPEC-006 does not describe; please confirm it when you sign off.
+- **Account name collapses to an icon for admins below `lg`** (fix 1). Approved by the owner on 2026-12-08 and recorded in SPEC-006 §2.11 and §9 (A-6).
 - `ReasonConfirmDialog` has its own copy of the focus-trap and focus-guard logic used by `TrailerModal`, rather than a shared helper, because `TrailerModal.tsx` is not in SPEC-006 §8. It is a candidate for a later DRY chore.
 - New helper files are not listed in SPEC-006 §8:
   - `src/components/admin/useAdminResource.ts` and `format.ts` (inside the listed `components/admin/**`);
@@ -79,12 +79,12 @@ Backend TC-066–TC-091: all Pass (backend report).
 |---|---|---|
 | FR-005, FR-011, FR-013, FR-014, NFR-002 (amended) | **Verified** | All linked TCs Pass, incl. TC-078, TC-079, TC-084, TC-086, TC-098 |
 | FR-016–FR-029 | **Verified** | All linked TCs Pass (TC-066–TC-102) |
-| NFR-006 | Approved | TC-092–TC-102 Pass; **TC-103 manual pending** |
-| NFR-004 | Approved | Unchanged; owner sign-off still pending (see below) |
+| NFR-006 | **Verified** | TC-092–TC-102 Pass; TC-103 passed by the owner (2026-12-08) |
+| NFR-004 | **Verified** | Owner manual sign-off 2026-12-08, incl. the updated 768px navbar and footer |
 
-FRD status lines and `docs/traceability.md` are updated, and there is an FRD change-log row. No requirement text was changed. The amended FR-005, FR-011, FR-013, FR-014 and NFR-002 still have an inline "*(Amended … re-verification pending.)*" note in their text; I left it for you to decide whether to update it.
+FRD status lines and `docs/traceability.md` are updated, and there is an FRD change-log row. No requirement text was changed. At the owner's request, the inline notes on FR-005, FR-011, FR-013, FR-014 and NFR-002 now read "re-verified under SPEC-006 on 2026-12-08".
 
-## Owner sign-off needed
+## Owner sign-off (completed 2026-12-08)
 
 ### 1. TC-103 / NFR-006: admin keyboard and accessibility checklist (TEST-PLAN §4, "Admin portal and help page")
 
@@ -96,20 +96,20 @@ Run against the real stack:
 
 Then check at 375px, 768px and 1280px+:
 
-- [ ] `/admin`, `/admin/users`, `/admin/reviews`, `/admin/audit-log` and `/help` have no page-level horizontal scroll.
-- [ ] Admin nav, filters, tables, pagination and every action button work by keyboard with visible focus.
-- [ ] The reason dialog traps focus, announces its title, requires a reason, and Escape returns focus to the trigger.
-- [ ] Loading, empty and error-with-Retry states are clear on every admin view (stop the backend to see the error state).
-- [ ] **Screen reader spot check** (VoiceOver: Cmd+F5): table captions, column headers and status/visibility badges are announced.
-- [ ] Signed-out and `USER` visitors see no admin data; the navbar Admin link appears only for admins.
-- [ ] A review author sees "Hidden by moderator" on their hidden review and never the moderation reason.
-- [ ] Confirm the admin-only navbar change at 768–1023px: the account link shows only its icon.
+- [x] `/admin`, `/admin/users`, `/admin/reviews`, `/admin/audit-log` and `/help` have no page-level horizontal scroll.
+- [x] Admin nav, filters, tables, pagination and every action button work by keyboard with visible focus.
+- [x] The reason dialog traps focus, announces its title, requires a reason, and Escape returns focus to the trigger.
+- [x] Loading, empty and error-with-Retry states are clear on every admin view (stop the backend to see the error state).
+- [x] **Screen reader spot check** (VoiceOver: Cmd+F5): table captions, column headers and status/visibility badges are announced.
+- [x] Signed-out and `USER` visitors see no admin data; the navbar Admin link appears only for admins.
+- [x] A review author sees "Hidden by moderator" on their hidden review and never the moderation reason.
+- [x] Confirm the admin-only navbar change at 768–1023px: the account link shows only its icon (approved, A-6).
 
-### 2. NFR-004: existing manual acceptance (still pending)
+### 2. NFR-004: existing manual acceptance (passed 2026-12-08)
 
 - Sign off `VERIFY-2026-12-07-nfr004-manual-acceptance.md` (core routes × 375/768/1280, keyboard, focus, forms, TMDB attribution).
 - Increment D changed the shared header and footer (Admin link, Help link, wrapping footer links), so please look at the navbar and footer again at 768px on a couple of core pages while signing off. The automated NFR-004 suite (TC-047, all routes in both auth states, 768–1023px sweep) still passes.
 
 ## Decision
 
-Increment D passes all automated verification. Nineteen requirements are promoted to `Verified`. NFR-006 becomes `Verified` once TC-103 passes, and NFR-004 once you sign it off. The branch is ready for your review. It is not merged, as agreed.
+Increment D is complete. All automated and manual checks pass. FR-005, FR-011, FR-013, FR-014, FR-016–FR-029 and NFR-002 were promoted to `Verified` on evidence, and NFR-004 and NFR-006 after the owner's sign-off on 2026-12-08. The owner approved merging `chore-018-admin-portal-requirements` into `main`.

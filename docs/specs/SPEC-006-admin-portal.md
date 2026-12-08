@@ -4,7 +4,7 @@
 > **Amends (approved change requests):** FR-005, FR-014, NFR-002 (OQ-FRD-013); FR-013 (OQ-FRD-014); FR-011 (OQ-FRD-017); Data Requirements (OQ-FRD-015). Changes the behaviour described in SPEC-003 §2 (request authentication) and SPEC-005 §2.1 (public review reads, owner edit) as stated below; those SPECs are otherwise unchanged.
 > **Decisions:** PD-015–PD-026
 > **Author / role:** Claude / architect (`CHORE-018`)
-> **Status:** Approved (owner, 2026-12-08, including A-1–A-5)
+> **Status:** Approved (owner, 2026-12-08, including A-1–A-5; A-6 approved 2026-12-08 during verification)
 > **Last Updated:** 2026-12-08
 
 ---
@@ -207,7 +207,7 @@ Other frontend changes:
 |---|---|
 | `src/lib/admin-api.ts` | Typed calls through the existing `api-client` (adds `X-CSRF-TOKEN` on writes) |
 | `src/types/admin.ts` | DTO types |
-| `Navbar.tsx` | "Admin" link only when `user.role === "ADMIN"`, in both desktop and mobile menus. Must not overflow at 768px when signed in (LESSONS_LEARNED F-1). |
+| `Navbar.tsx` | "Admin" link only when `user.role === "ADMIN"`, in both desktop and mobile menus. Must not overflow at 768px when signed in (LESSONS_LEARNED F-1). Below `lg` (768–1023px) the Admin link is icon-only and, for admins only, the account link collapses to its icon; both keep their text as the accessible name and tooltip (A-6). |
 | `Footer.tsx` | "Help" link to `/help` |
 | `MovieReviewsSection.tsx` | Own review with `hiddenByModerator` shows a "Hidden by moderator" badge and help text "Only you can see this review." It hides Edit and keeps Delete. The headline count uses `reviewCount`. |
 | `src/types/review.ts` | `hiddenByModerator` |
@@ -457,3 +457,4 @@ None. All product questions were resolved in PD-015–PD-026 and OQ-FRD-013–OQ
 - **A-3:** Moderation does not change `updated_at`, so hiding and restoring do not reorder reviews or mark them "Edited".
 - **A-4:** Admins may moderate their own reviews.
 - **A-5:** No rate limit on admin endpoints.
+- **A-6** (approved by the owner on 2026-12-08, after the TC-101 sweep): for admins at 768–1023px, the navbar Admin link and the account link show only their icons, so the signed-in header fits without the primary nav running under the right-hand cluster. Regular users' header is unchanged. Implemented in `CHORE-020`.

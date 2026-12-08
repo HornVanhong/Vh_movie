@@ -109,7 +109,7 @@
 | TC-100 | FR-018, FR-019, FR-020, FR-022, FR-023, FR-028 | SPEC-006 | e2e | Playwright with mocked `/api/v1`: admin signs in, opens Admin from the navbar, reads the overview, searches a user and suspends them with a reason, hides a review with a reason, opens the audit log — using only the keyboard | Each step reachable by Tab/Enter; confirmations require a reason; the audit view lists the two new entries | `frontend/tests/e2e/admin.spec.ts` | Pass |
 | TC-101 | NFR-006, FR-029 | SPEC-006 | e2e | Signed in as admin, open `/admin`, `/admin/users`, `/admin/reviews`, `/admin/audit-log`, plus `/help` (signed out) at 375, 768 and 1280px; also, signed in as `ADMIN` with the navbar Admin link visible, sweep every width from 768 to 1023px on `/`, `/admin` and `/admin/users` (owner request 2026-12-08; LESSONS_LEARNED F-1) | `scrollWidth − innerWidth = 0` on every page (tables scroll inside their own region); every focusable element shows a visible focus indicator | `frontend/tests/e2e/admin-responsive-a11y.spec.ts` | Pass |
 | TC-102 | FR-016, NFR-006 | SPEC-006 | e2e | Open `/admin/users` signed out, and signed in as `USER`; inspect the navbar for `USER` and `ADMIN` | Signed out: sign-in screen; `USER`: "Access denied", and no request to `/api/v1/admin/*` is made; Admin link present only for `ADMIN` | `frontend/tests/e2e/admin.spec.ts` | Pass |
-| TC-103 | NFR-006 | SPEC-006 | manual | Owner runs the admin keyboard/accessibility checklist (Section 4) at 375/768/1280 with a screen reader spot check | All checklist items pass; findings recorded in the Increment D verify report | Manual (screen-reader judgement cannot be automated) | Not run |
+| TC-103 | NFR-006 | SPEC-006 | manual | Owner runs the admin keyboard/accessibility checklist (Section 4) at 375/768/1280 with a screen reader spot check | All checklist items pass; findings recorded in the Increment D verify report | Manual (screen-reader judgement cannot be automated) | Pass |
 
 ## 3. Test Data & Environments
 
@@ -120,22 +120,22 @@
 
 ## 4. Manual Test Checklist
 
-> Expanded per-route checklist with agent pre-check results and owner sign-off: `docs/verify/VERIFY-2026-12-07-nfr004-manual-acceptance.md` (owner review pending; boxes below stay unchecked until owner sign-off).
+> Expanded per-route checklist with agent pre-check results and owner sign-off: `docs/verify/VERIFY-2026-12-07-nfr004-manual-acceptance.md` (owner signed off 2026-12-08: NFR-004 and TC-103 pass).
 
-- [ ] Core pages (`/`, `/discover`, `/search`, `/movies/[id]`, `/login`, `/register`, `/watchlist`, `/account`) work at mobile (`375px`), tablet (`768px`), and desktop (`1280px+`) viewport sizes.
-- [ ] Keyboard-only navigation can reach and operate navbar, search, filters, trailer modal, watchlist toggle, and review star picker.
-- [ ] Loading skeletons, empty, not-found, and provider-error retry states are clear.
-- [ ] Anonymous users cannot access protected operations or read another user's watchlist.
-- [ ] Users cannot modify or delete another user's watchlist or reviews.
-- [ ] No secrets appear in browser bundles, client logs, or server logs.
-- [ ] TMDB attribution notice and logo comply with TMDB brand & API terms without implying endorsement.
+- [x] Core pages (`/`, `/discover`, `/search`, `/movies/[id]`, `/login`, `/register`, `/watchlist`, `/account`) work at mobile (`375px`), tablet (`768px`), and desktop (`1280px+`) viewport sizes.
+- [x] Keyboard-only navigation can reach and operate navbar, search, filters, trailer modal, watchlist toggle, and review star picker.
+- [x] Loading skeletons, empty, not-found, and provider-error retry states are clear.
+- [x] Anonymous users cannot access protected operations or read another user's watchlist.
+- [x] Users cannot modify or delete another user's watchlist or reviews.
+- [x] No secrets appear in browser bundles, client logs, or server logs.
+- [x] TMDB attribution notice and logo comply with TMDB brand & API terms without implying endorsement.
 
 ### Admin portal and help page (NFR-006, TC-103)
 
-- [ ] `/admin`, `/admin/users`, `/admin/reviews`, `/admin/audit-log` and `/help` work at `375px`, `768px`, `1280px+` without page-level horizontal scroll.
-- [ ] Admin nav, filters, tables, pagination and every action button can be reached and operated by keyboard with visible focus.
-- [ ] The reason dialog traps focus, announces its title, requires a reason, and Escape returns focus to the trigger.
-- [ ] Loading, empty and error-with-Retry states are clear on every admin view.
-- [ ] A screen reader announces table captions, column headers and status/visibility badges.
-- [ ] Signed-out and `USER` visitors see no admin data; the navbar Admin link appears only for admins.
-- [ ] A review author sees "Hidden by moderator" on their hidden review and never the moderation reason.
+- [x] `/admin`, `/admin/users`, `/admin/reviews`, `/admin/audit-log` and `/help` work at `375px`, `768px`, `1280px+` without page-level horizontal scroll.
+- [x] Admin nav, filters, tables, pagination and every action button can be reached and operated by keyboard with visible focus.
+- [x] The reason dialog traps focus, announces its title, requires a reason, and Escape returns focus to the trigger.
+- [x] Loading, empty and error-with-Retry states are clear on every admin view.
+- [x] A screen reader announces table captions, column headers and status/visibility badges.
+- [x] Signed-out and `USER` visitors see no admin data; the navbar Admin link appears only for admins.
+- [x] A review author sees "Hidden by moderator" on their hidden review and never the moderation reason.
