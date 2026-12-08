@@ -19,7 +19,7 @@ Status values: `ready` · `in-progress` · `handoff→<role>` · `blocked` · `d
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |----|------|---------|-------|--------|---------|
-| CHORE-019 | Implement SPEC-006 backend: V5 migration, stored-state auth filter, admin API, moderation, audit log, bootstrap, review visibility; TC-066–TC-091 (files: SPEC-006 §8 Backend + config) | FR-016–FR-028, FR-005, FR-011, FR-013, FR-014, NFR-002 | - | ready | - |
+| CHORE-019 | Implement SPEC-006 backend: V5 migration, stored-state auth filter, admin API, moderation, audit log, bootstrap, review visibility; TC-066–TC-091 (files: SPEC-006 §8 Backend + config) | FR-016–FR-028, FR-005, FR-011, FR-013, FR-014, NFR-002 | developer (Claude) | in-progress | 2026-12-08 |
 | CHORE-020 | Implement SPEC-006 frontend: `/admin` route group, admin components, Navbar/Footer links, hidden-review notice, `/help`; TC-092–TC-103 (files: SPEC-006 §8 Frontend). Depends on CHORE-019 API. TC-101 must sweep 768–1023px signed in as `ADMIN` with the Admin link visible (owner note) | FR-016, FR-018–FR-020, FR-022–FR-026, FR-028, FR-029, NFR-006 | - | ready (after CHORE-019) | - |
 | - | CHORE-016 handed off to owner: `docs/compliance/REVIEW-2026-12-07-tmdb-compliance-handoff.md` (Q-O1–Q-O9). D-2/D-3/D-4 pending owner approval; NFR-004 owner sign-off pending | - | - | - | - |
 
