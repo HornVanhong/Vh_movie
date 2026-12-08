@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { horizontalOverflow, mockAdminApi } from "./admin-mocks";
+import { horizontalOverflow, mockAdminApi, publishedMovie } from "./admin-mocks";
 
 const ADMIN_PAGES = ["/admin", "/admin/users", "/admin/reviews", "/admin/audit-log"];
 const VIEWPORTS = [
@@ -105,4 +105,35 @@ test("TC-101: every focusable element on the admin pages and /help shows a visib
   await page.goto("/help");
   await expect(page.getByRole("heading", { level: 1, name: "Help" })).toBeVisible();
   expect(await elementsWithoutFocusIndicator(page), "/help").toEqual([]);
+});
+
+test("TC-137: movie admin pages and the catalogue detail page fit 375/768/1280 and show focus indicators", async ({ page }) => {
+  test.setTimeout(180_000);
+  const state = await mockAdminApi(page, "ADMIN");
+  const entry = publishedMovie("A Very Long Catalogue Title That Should Wrap Rather Than Overflow On Phones", {
+    backdrop: { url: "/api/v1/catalogue/images/00000000-0000-4000-8000-0000000000ff", contentType: "image/jpeg", width: 1280, height: 720, byteSize: 1000, credit: "Harbour Films" },
+  });
+  state.movies.push(entry);
+  const routes = ["/admin/movies", "/admin/movies/new", `/admin/movies/${entry.id}`, `/movies/custom/${entry.id}`];
+  for (const viewport of VIEWPORTS) {
+    await page.setViewportSize(viewport);
+    for (const route of routes) {
+      await page.goto(route);
+      await waitForPage(page);
+      expect(await horizontalOverflow(page), `${route} @ ${viewport.width}px`).toBeLessThanOrEqual(0);
+    }
+  }
+  // The list table scrolls inside its own region at 375px.
+  await page.setViewportSize(VIEWPORTS[0]);
+  await page.goto("/admin/movies");
+  await waitForPage(page);
+  const region = page.getByRole("region", { name: /Catalogue movies/ });
+  expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const route of routes) {
+    await page.goto(route);
+    await waitForPage(page);
+    expect(await elementsWithoutFocusIndicator(page, 120), route).toEqual([]);
+  }
 });

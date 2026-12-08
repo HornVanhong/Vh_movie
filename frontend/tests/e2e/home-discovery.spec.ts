@@ -34,6 +34,11 @@ test.describe("Homepage & Movie Discovery (TC-011, TC-006)", () => {
       await route.fulfill({ status: 401 });
     });
 
+    // The "From VH Movie" section (SPEC-007) has no entries here, so it stays hidden.
+    await page.route("**/api/v1/catalogue/movies*", async (route) => {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ results: [] }) });
+    });
+
     await page.route("**/_next/image*", async (route) => {
       const reqUrl = route.request().url();
       const isBackdrop = reqUrl.includes("mock-backdrop");
